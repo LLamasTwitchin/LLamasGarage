@@ -50,7 +50,7 @@
   const tireRadius=((17*25.4+2*225*.65)/2000)*dimensionScale;
   const wheelCenterY=(tireRadius+.075)/root.scale.y;
   const bodyGroup=new THREE.Group(),bayGroup=new THREE.Group(),markerGroup=new THREE.Group(),wireframeGroup=new THREE.Group();root.add(bodyGroup,bayGroup,markerGroup);scene.add(wireframeGroup);
-  const wheelGroups=[];let wireframeOn=false,xrayOn=false;
+  const wheelGroups=[];let wireframeOn=false,xrayOn=false,altBody=null,altUnder=null;
   const meshesByPart={};
   function groupFor(id){if(!meshesByPart[id]){meshesByPart[id]=new THREE.Group();meshesByPart[id].userData.componentId=id;bayGroup.add(meshesByPart[id]);}return meshesByPart[id];}
   function box(parent,size,position,material,id=null,bevel=.025){
@@ -241,6 +241,7 @@
   bayBox('rear',[.44,.34,.44],bayRear,[0,0,0]);
   bayBox('harness',[.18,.18,.9],trim,[-.52,-.18,-.10]);
   // Approximate selectable anchors: visual teaching markers, never connector symbols.
+  ['tipm','radiator','alternator','abs','rear','harness'].forEach(id=>{if(!components[id]&&meshesByPart[id])meshesByPart[id].visible=false;});
   const anchorMeshes={};
   for(const id of Object.keys(components)){
     const point=anchor(id),g=new THREE.Group();g.position.copy(point);g.userData.componentId=id;root.add(g);anchorMeshes[id]=g;
@@ -248,6 +249,52 @@
     const dot=new THREE.Mesh(new THREE.SphereGeometry(.075,16,12),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.27,transparent:true,opacity:.84}));g.add(dot);
     const ring=new THREE.Mesh(new THREE.TorusGeometry(.12,.012,6,22),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.67}));ring.rotation.x=Math.PI/2;g.add(ring);
     const hit=new THREE.Mesh(new THREE.SphereGeometry(.19,8,6),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.userData.componentId=id;g.add(hit);
+  }
+
+  const standInNote='Approximate procedural body. Not factory CAD and not the Grand Caravan mesh.';
+  const bodyStyle=profile.model.bodyStyle||'minivan';
+  if(bodyStyle!=='minivan'){
+    bodyGroup.visible=false;cabin.visible=false;underbodyGroup.visible=false;
+    const s=profile.model.standIn||{nose:-2,tail:2,width:.96};
+    const ax=profile.model.axles||{front:axleFront,rear:axleRear,trackFront:trackFront,trackRear:trackRear};
+    const nose=s.nose,tail=s.tail,span=tail-nose,mid=(nose+tail)/2,w=s.width;
+    altBody=new THREE.Group();altBody.userData.note=standInNote;root.add(altBody);
+    roundedBlock(altBody,w,.28,span*.92,[0,.48,mid],paint,.05);
+    for(const z of [ax.front,ax.rear])for(const side of [-1,1])roundedBlock(altBody,.2,.16,.42,[side*(w*.5+.02),.5,z],paint,.04);
+    if(bodyStyle==='pickup'){
+      const cabEnd=ax.front+1.25;
+      roundedBlock(altBody,w*.94,.16,1.05,[0,.9,nose+.62],paint,.04);
+      roundedBlock(altBody,w*.96,.62,cabEnd-(nose+.5),[0,1.12,(nose+.5+cabEnd)/2],paint,.05);
+      panel(altBody,[[-w*.28,1.28,nose+.78],[w*.28,1.28,nose+.78],[w*.24,1.02,nose+.42],[-w*.24,1.02,nose+.42]],glass);
+      const bed0=cabEnd+.06,bed1=tail-.08;
+      roundedBlock(altBody,w*.9,.07,bed1-bed0,[0,.7,(bed0+bed1)/2],dark,.02);
+      for(const side of [-1,1])roundedBlock(altBody,.07,.26,bed1-bed0,[side*w*.44,.84,(bed0+bed1)/2],paint,.02);
+      roundedBlock(altBody,w*.9,.26,.07,[0,.84,bed1],paint,.02);
+    }else if(bodyStyle==='crossover'){
+      roundedBlock(altBody,w*.94,.16,1.35,[0,.95,nose+.85],paint,.05);
+      roundedBlock(altBody,w*.92,.5,span*.62,[0,1.08,mid+.15],paint,.06);
+      panel(altBody,[[-w*.3,1.22,nose+.95],[w*.3,1.22,nose+.95],[w*.26,.98,nose+.45],[-w*.26,.98,nose+.45]],glass);
+      panel(altBody,[[-w*.28,1.28,mid+.2],[w*.28,1.28,mid+.2],[w*.34,1.05,tail-.15],[-w*.34,1.05,tail-.15]],glass);
+    }else{
+      roundedBlock(altBody,w*.96,.55,span*.7,[0,1.12,mid+.05],paint,.05);
+      roundedBlock(altBody,w*.9,.14,1.15,[0,.98,nose+.7],paint,.04);
+      panel(altBody,[[-w*.3,1.28,nose+.9],[w*.3,1.28,nose+.9],[w*.26,1.02,nose+.48],[-w*.26,1.02,nose+.48]],glass);
+      for(let i=0;i<7;i++)box(altBody,[w*.42,.012,.04],[0,.78+i*.035,nose+.02],trim);
+    }
+    for(const side of [-1,1]){box(altBody,[.2,.08,.05],[side*w*.28,.78,nose+.01],lamp);box(altBody,[.16,.12,.05],[side*w*.3,.7,tail-.02],red);}
+    altUnder=new THREE.Group();altUnder.userData.note='Generic frame for this stand-in. Not this vehicle\'s chassis and not the Grand Caravan underside.';root.add(altUnder);
+    roundedBlock(altUnder,.07,.07,span*.78,[-.26,.28,mid],trim,.02);
+    roundedBlock(altUnder,.07,.07,span*.78,[.26,.28,mid],trim,.02);
+    roundedBlock(altUnder,.62,.1,.5,[0,.3,ax.rear-.3],dark,.04);
+    if(bodyStyle==='pickup'){roundedBlock(altUnder,.05,.05,span*.4,[0,.32,.15],alloy,.01);roundedBlock(altUnder,w*.7,.08,.1,[0,.3,ax.rear],trim,.02);}
+    else if(bodyStyle==='crossover')roundedBlock(altUnder,.48,.14,.38,[0,.34,ax.front+.2],trim,.03);
+    else roundedBlock(altUnder,.34,.12,.5,[0,.32,ax.front+.35],trim,.03);
+    wheelGroups.forEach(wheel=>{
+      const front=wheel.userData.axle==='front';
+      wheel.userData.z=front?ax.front:ax.rear;
+      wheel.userData.track=front?ax.trackFront:ax.trackRear;
+      wheel.position.set(wheel.userData.side*wheel.userData.track,wheelCenterY,wheel.userData.z);
+    });
   }
 
   // Service-bay floor, radial light pool and two restrained guide grids.
@@ -259,8 +306,8 @@
   const views=profile.model.cameraViews||{};
   const originals={exterior:{position:new THREE.Vector3(...(views.exterior?.position||[4.5,2.8,-5.4])),target:new THREE.Vector3(...(views.exterior?.target||[0,.82,0]))},underhood:{position:new THREE.Vector3(...(views.underhood?.position||[1.45,2.7,-3.85])),target:new THREE.Vector3(...(views.underhood?.target||[0,.72,-1.2]))},underside:{position:new THREE.Vector3(...(views.underside?.position||[.35,-3.55,.85])),target:new THREE.Vector3(...(views.underside?.target||[0,.34,.2]))},exploded:{position:new THREE.Vector3(6.15,3.7,-7.05),target:new THREE.Vector3(0,.62,0)}};
   function setGhostMaterials(visible){bodyGroup.traverse(o=>{if(!o.isMesh)return;if(visible){if(!o.userData.wireOriginalMaterial)o.userData.wireOriginalMaterial=o.material;if(!o.userData.wireGhostMaterial){o.userData.wireGhostMaterial=o.material.clone();o.userData.wireGhostMaterial.transparent=true;o.userData.wireGhostMaterial.opacity=o.material===glass?.12:o.material===paint?.32:.22;o.userData.wireGhostMaterial.depthWrite=false;}o.material=o.userData.wireGhostMaterial;}else if(o.userData.wireOriginalMaterial){o.material=o.userData.wireOriginalMaterial;}});}
-  function refreshWireframe(){while(wireframeGroup.children.length){const o=wireframeGroup.children[0];wireframeGroup.remove(o);if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();}wireframeGroup.visible=wireframeOn&&sceneMode!=='underhood';setGhostMaterials(wireframeGroup.visible&&sceneMode!=='underside');if(!wireframeGroup.visible)return;const edgeMat=new THREE.LineBasicMaterial({color:'#20292b',transparent:true,opacity:.94,depthTest:true});root.updateMatrixWorld(true);const targets=sceneMode==='underside'?[underbodyGroup]:[bodyGroup,cabin];for(const group of targets)group.traverse(o=>{if(o.isMesh&&o.geometry){o.updateWorldMatrix(true,false);const edges=new THREE.EdgesGeometry(o.geometry,34);const lines=new THREE.LineSegments(edges,edgeMat);lines.matrixAutoUpdate=false;lines.matrix.copy(o.matrixWorld);lines.matrixWorldNeedsUpdate=true;lines.renderOrder=5;wireframeGroup.add(lines);}});}
-  function applyScene(name){sceneMode=name;const exploded=name==='exploded',underside=name==='underside',underParts=new Set(['fuelTank','transaxle','exhaust','frontSuspension','rearSuspension']);bodyGroup.position.set(0,exploded?.62:0,0);cabin.position.set(0,exploded?-1.15:0,exploded?.22:0);bayGroup.position.set(0,exploded?-.92:0,exploded?-.32:0);bayGroup.visible=name==='underhood'||exploded;bodyGroup.visible=name!=='underhood'&&!underside;cabin.visible=name!=='underhood'&&!underside;underbodyGroup.visible=underside;wheelGroups.forEach(w=>{const s=w.userData.side;w.position.set(s*(exploded?w.userData.track+.36:w.userData.track),exploded?.08:wheelCenterY,w.userData.z);});Object.entries(anchorMeshes).forEach(([id,g])=>{const p=anchor(id);const bay=['battery','tipm','engine','radiator','alternator','abs','rear'].includes(id);g.position.set(p.x,p.y+(exploded?(bay?-.92:.62):0),p.z+(exploded&&bay?-.32:0));g.visible=(underside?underParts.has(id):!underParts.has(id))&&!hiddenComponents.has(id)});floor.visible=!underside;grid.visible=!underside;shadow.visible=!underside;controls.minPolarAngle=underside?1.62:name==='underhood'?.12:.25;controls.maxPolarAngle=underside?3.02:name==='underhood'?1.38:1.48;controls.target.copy(originals[name].target);camera.position.copy(originals[name].position);controls.update();refreshWireframe();if(xrayOn)setXray(true);syncZoomSlider();updatePinPositions();}
+  function refreshWireframe(){while(wireframeGroup.children.length){const o=wireframeGroup.children[0];wireframeGroup.remove(o);if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();}wireframeGroup.visible=wireframeOn&&sceneMode!=='underhood';setGhostMaterials(wireframeGroup.visible&&sceneMode!=='underside');if(!wireframeGroup.visible)return;const edgeMat=new THREE.LineBasicMaterial({color:'#20292b',transparent:true,opacity:.94,depthTest:true});root.updateMatrixWorld(true);const targets=sceneMode==='underside'?(altUnder?[altUnder]:[underbodyGroup]):(altBody?[altBody]:[bodyGroup,cabin]);for(const group of targets)group.traverse(o=>{if(o.isMesh&&o.geometry){o.updateWorldMatrix(true,false);const edges=new THREE.EdgesGeometry(o.geometry,34);const lines=new THREE.LineSegments(edges,edgeMat);lines.matrixAutoUpdate=false;lines.matrix.copy(o.matrixWorld);lines.matrixWorldNeedsUpdate=true;lines.renderOrder=5;wireframeGroup.add(lines);}});}
+  function applyScene(name){sceneMode=name;const exploded=name==='exploded',underside=name==='underside',underParts=new Set(['fuelTank','transaxle','exhaust','frontSuspension','rearSuspension'].concat(Object.keys(components).filter(id=>components[id].zone==='under')));bodyGroup.position.set(0,exploded?.62:0,0);cabin.position.set(0,exploded?-1.15:0,exploded?.22:0);bayGroup.position.set(0,exploded?-.92:0,exploded?-.32:0);bayGroup.visible=name==='underhood'||exploded;bodyGroup.visible=name!=='underhood'&&!underside;cabin.visible=name!=='underhood'&&!underside;underbodyGroup.visible=underside;wheelGroups.forEach(w=>{const s=w.userData.side;w.position.set(s*(exploded?w.userData.track+.36:w.userData.track),exploded?.08:wheelCenterY,w.userData.z);});Object.entries(anchorMeshes).forEach(([id,g])=>{const p=anchor(id);const bay=['battery','tipm','engine','radiator','alternator','abs','rear'].includes(id)||(components[id]&&components[id].zone==='bay');g.position.set(p.x,p.y+(exploded?(bay?-.92:.62):0),p.z+(exploded&&bay?-.32:0));g.visible=(underside?underParts.has(id):!underParts.has(id))&&!hiddenComponents.has(id)});floor.visible=!underside;grid.visible=!underside;shadow.visible=!underside;controls.minPolarAngle=underside?1.62:name==='underhood'?.12:.25;controls.maxPolarAngle=underside?3.02:name==='underhood'?1.38:1.48;controls.target.copy(originals[name].target);camera.position.copy(originals[name].position);controls.update();refreshWireframe();if(altBody){bodyGroup.visible=false;cabin.visible=false;altBody.visible=name!=='underhood'&&!underside;altBody.position.set(0,exploded?.55:0,0);if(altUnder){underbodyGroup.visible=false;altUnder.visible=underside;}}if(xrayOn)setXray(true);syncZoomSlider();updatePinPositions();}
   function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;if(w!==lastWidth||h!==lastHeight){lastWidth=w;lastHeight=h;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);updatePinPositions();}}
   function updatePinPositions(){const buttons=document.querySelectorAll('.component-pin');buttons.forEach(b=>{const id=Object.keys(components).find(k=>components[k].label===b.textContent);if(!id)return;const pin=anchorMeshes[id]||{position:anchor(id)},pos=pin.position.clone().project(camera);const w=wrap.clientWidth,h=wrap.clientHeight;const inFrame=!hiddenComponents.has(id)&&pos.z>-1&&pos.z<1&&Math.abs(pos.x)<1.08&&Math.abs(pos.y)<1.08;b.style.visibility=inFrame?'visible':'hidden';b.style.left=`${(pos.x*.5+.5)*w}px`;b.style.top=`${(-pos.y*.5+.5)*h}px`;b.style.transform='translate(-50%,-50%)';b.setAttribute('aria-pressed',String(id===selected));});}
   function project(id,w,h){const p=(anchorMeshes[id]?.position||anchor(id)).clone().project(camera);return{x:(p.x*.5+.5)*w,y:(-p.y*.5+.5)*h};}
@@ -277,7 +324,7 @@
     if(pathLine){scene.remove(pathLine);pathLine.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});pathLine=null;}
     if(!show){if(anchorMeshes[selected])anchorMeshes[selected].scale.setScalar(1.7);return;}
     // Amber supply and blue simplified return are drawn above the shell so they stay readable. The return end is near the battery for teaching only. It is not a ground-stud location.
-    const dest=anchor(selected),a=anchor('battery'),b=anchor('tipm');
+    const dest=anchor(selected),a=anchor('battery'),b=anchor(components.tipm?'tipm':components.pcmDiode?'pcmDiode':'engine');
     const lift=(v,y)=>new THREE.Vector3(v.x,v.y+y,v.z);
     const group=new THREE.Group();
     const supply=new THREE.CatmullRomCurve3([a,lift(a,.55),b,lift(b,.55),lift(dest,.48),dest]);
@@ -304,7 +351,7 @@
   function restoreXray(m){if(!m||m.userData.xrayBaseOpacity==null)return;m.opacity=m.userData.xrayBaseOpacity;m.transparent=m.userData.xrayBaseTransparent;m.depthWrite=m.userData.xrayBaseDepth;m.needsUpdate=true;}
   function setXray(value){
     xrayOn=Boolean(value);
-    [bodyGroup,cabin].forEach(group=>group.traverse(o=>{
+    (altBody?[altBody]:[bodyGroup,cabin]).forEach(group=>group.traverse(o=>{
       if(!o.isMesh)return;
       [o.material,o.userData.wireOriginalMaterial,o.userData.wireGhostMaterial].forEach(entry=>{
         const list=Array.isArray(entry)?entry:[entry];
