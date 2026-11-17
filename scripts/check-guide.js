@@ -28,7 +28,14 @@ if(!lab.includes('not a professional certificate'))fail('quiz must say it is not
 if(!lab.includes('not connector pin numbers'))fail('component roles must reject pin numbers');
 if(/\bpin\s*\d+/i.test(lab))fail('component library invented a pin number');
 if(!comms.includes('10051775')||!comms.includes('not a fuse'))fail('manufacturer communication record is missing its limit');
-if(!sw.includes('gc-guide-v24'))fail('service worker cache name changed unexpectedly');
+if(!sw.includes('gc-guide-v25'))fail('service worker cache is not gc-guide-v25');
+if(!sw.includes('./assets/added-vehicles.js'))fail('added vehicle profiles are not in the offline cache');
+if(!html.includes('assets/added-vehicles.js')||!html.includes('id="vehicle-switch"'))fail('vehicle switch is not wired from index.html');
+const added=fs.readFileSync(path.join(root,'assets','added-vehicles.js'),'utf8');
+if(!added.includes('jeep-grand-cherokee-2004')||!added.includes('mazda-b4000-1994')||!added.includes('chevy-equinox-2012'))fail('a vehicle profile id is missing');
+if(!added.includes("bodyStyle:'suv'")||!added.includes("bodyStyle:'pickup'")||!added.includes("bodyStyle:'crossover'"))fail('a stand-in body style is missing');
+if(/kill[\s-]*switch|starter interrupt/i.test(added))fail('a hidden starter interrupt does not belong on this site');
+if(!webgl.includes('not the Grand Caravan mesh')||!webgl.includes('altBody'))fail('stand-in body is not labeled');
 if(!sw.includes('./quiz.html'))fail('quiz page is not in the offline cache');
 if(!html.includes('href="./quiz.html"'))fail('quiz is not linked from index.html');
 const vin=/\b[A-HJ-NPR-Z0-9]{17}\b/;
@@ -49,7 +56,7 @@ if(!walk.includes('J13')||!walk.includes('60 A IOD'))fail('cluster walk is missi
 if(/M17 is the instrument cluster/i.test(walk))fail('tail-lamp fuse was described as the cluster fuse');
 if(vin.test(walk))fail('possible VIN-like token in walkthrough');
 if(!html.includes('manifest.webmanifest'))fail('manifest is not linked');
-for(const [name,text] of [['index',html],['diagrams',diagrams],['recalls',recalls],['lab',lab],['comms',comms]]){
+for(const [name,text] of [['index',html],['diagrams',diagrams],['recalls',recalls],['lab',lab],['comms',comms],['added',added]]){
   if(vin.test(text))fail('possible VIN-like token in '+name);
 }
 if(failed)process.exit(1);

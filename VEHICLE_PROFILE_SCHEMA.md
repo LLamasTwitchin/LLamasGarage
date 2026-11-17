@@ -1,6 +1,6 @@
 # Vehicle profile schema, version 1
 
-The guide is organized as a shared viewer with one or more `vehicleProfiles`. The first profile is `dodge-grand-caravan-2012`. It is the default (`body[data-vehicle-profile]`) and remains the only selectable profile until another fully reviewed profile is integrated. Do not add a selector for a profile that is not present.
+The guide is organized as a shared viewer with one or more `vehicleProfiles`. The default is `dodge-grand-caravan-2012` (`body[data-vehicle-profile]`). A vehicle list is shown for profiles that are actually loaded. The 2004 Jeep Grand Cherokee, 1994 Mazda B4000, and 2012 Chevrolet Equinox entries are owner case studies: no VIN, no sourced fuse crosswalk, and an approximate procedural body. They must not display the Grand Caravan TIPM rows, diagrams, walks, or quiz. Do not add a selector for a profile that is not present.
 
 ## Required fields
 
@@ -64,7 +64,7 @@ The guide is organized as a shared viewer with one or more `vehicleProfiles`. Th
 3. Add owner-guide citations, per-feature uncertainty, and coverage notes. Keep all unverified fields explicit.
 4. Add approximate model component definitions and only sourced component roles. Keep one generic geometry/template until legitimate profile geometry data exists; do not imply exact factory CAD.
 5. Add symptom guides and synthetic training scenarios only with the boundary labels above.
-6. Add the profile object to `vehicleProfiles`; run shared search, guide, print, and model rendering from the active profile. Only expose vehicle switching after both profiles have complete, reviewed data and all controls consume the selected profile.
+6. Add the profile object to `vehicleProfiles`; run shared search, guide, print, and model rendering from the active profile. Expose switching when the profile is loaded and every control consumes it. A case-study profile may ship with an empty fuse list and a labeled coverage gap. Do not fill that gap with another vehicle's fuse rows.
 
 ## Current profile coverage
 
