@@ -69,6 +69,95 @@
           remedy:'Rollx was to work with Q\'Straint to inspect and replace retractors as needed. Owner letters were mailed 5 February 2026. It does not apply to a van without that restraint.'
         }
       ]
+    },
+    'kia-sorento-2011':{
+      retrieved:'13 December 2026',
+      sourceUrl:'https://api.nhtsa.gov/recalls/recallsByVehicle?make=kia&model=sorento&modelYear=2011',
+      vehicleUrl:'https://www.nhtsa.gov/vehicle/2011/KIA/SORENTO',
+      vehicleName:'a 2011 Kia Sorento',
+      intro:'The owner lookup pasted 13 December 2026 lists two incomplete recalls on this Sorento. The VIN is not stored. Park outside and away from structures until 23V652 is completed. The first two cards are those campaigns. The rest are the other rows from the public 2011 Sorento recall file retrieved the same day. This is not a ranking, and a year-file row is not an open campaign on this vehicle.',
+      recalls:[
+        {
+          date:'25 September 2023',
+          id:'23V652',
+          makerId:'Kia SC284 · lookup also lists SC284XM · incomplete',
+          component:'Hydraulic electronic control unit · fire risk',
+          affects:'The owner lookup marks this recall incomplete on this Sorento. The lookup population is certain 2011-2014 Sorento vehicles. The public file also names other Kia models in 23V652. This page did not store the VIN.',
+          issue:'NHTSA summary: the hydraulic electronic control unit may short and start an engine-compartment fire while parked or while driving.',
+          risk:'An engine-compartment fire while parked or driving can increase the risk of injury.',
+          remedy:'Park outside and away from structures until the repair is done. Dealers replace the HECU fuse at no charge. Kia campaign SC284. Customer service 1-800-333-4542. Interim letters were mailed 14 November 2023. Owner letters were mailed 29 March 2024 through 18 June 2024. Do not treat a fuse pulled from this page as the recall repair.'
+        },
+        {
+          date:'21 December 2023',
+          id:'23V877',
+          makerId:'Kia SC291 · incomplete',
+          component:'Engine · fire risk while driving',
+          affects:'The owner lookup marks this recall incomplete on this Sorento. The public summary says certain 2011 Sorento vehicles. It does not name a 2.4L, a 3.5L, a bearing, or a build date. A dealer VIN check decides inclusion. This page did not store the VIN.',
+          issue:'NHTSA summary: an engine-compartment fire can occur while driving.',
+          risk:'A fire increases the risk of injury.',
+          remedy:'Dealers install knock-sensor detection software and replace the engine if necessary, at no charge. Owner letters were mailed 9 February 2024. Kia campaign SC291. This campaign does not prove the stall is an engine failure.'
+        },
+        {
+          date:'10 June 2015',
+          id:'15V626',
+          makerId:'Kia SC124 · not confirmed open on this vehicle',
+          component:'Automatic transmission · brake-shift interlock',
+          affects:'Certain 2011-2013 Sorento vehicles built from 19 October 2009 through 31 January 2013. A year-file row. The owner lookup did not mark this one incomplete.',
+          issue:'NHTSA summary: the brake-shift interlock can chip or crack, so the shifter can leave Park without the brake pedal.',
+          risk:'The vehicle may roll and increase the risk of a crash.',
+          remedy:'Dealers were to replace the brake-shift interlock at no charge. Kia SC124.'
+        },
+        {
+          date:'4 January 2013',
+          id:'13V114',
+          makerId:'Kia SC098 · not confirmed open on this vehicle',
+          component:'Stop lamp switch',
+          affects:'The file includes certain 2007-2011 Sorento vehicles among other Kia models. Not marked incomplete on the owner lookup.',
+          issue:'NHTSA summary: the stop-lamp switch may fail, so the brake lights can stay dark, cruise may not cancel, and push-button start or the shift interlock can misbehave.',
+          risk:'Dark brake lights or cruise that will not cancel can increase the risk of a crash.',
+          remedy:'Dealers were to replace the stop-lamp switch at no charge. Kia SC098.'
+        },
+        {
+          date:'25 April 2011',
+          id:'11V258',
+          makerId:'Kia SC089 · not confirmed open on this vehicle',
+          component:'Driveshaft · intermediate shaft',
+          affects:'Certain 2011 Sorento 2WD vehicles with an automatic transmission and a 2.4L engine, built from the start of production through 22 May 2010. This page does not know the drivetrain or the engine.',
+          issue:'NHTSA summary: intermediate-shaft wear can damage the automatic transmission.',
+          risk:'Transmission damage may cause a loss of power and increase the risk of a crash.',
+          remedy:'Dealers were to replace the right-side output gear and intermediate shaft at no charge. Kia SC089.'
+        },
+        {
+          date:'31 August 2010',
+          id:'10V388',
+          makerId:'Kia SC083 · not confirmed open on this vehicle',
+          component:'Interior accent lighting',
+          affects:'Certain 2011 Sorento vehicles built from 7 September 2009 through 30 July 2010. Not marked incomplete on the owner lookup.',
+          issue:'NHTSA summary: some door-trim accent-lighting harnesses may have been soldered badly.',
+          risk:'A short while the lights are on can result in a fire.',
+          remedy:'Dealers were to replace the accent-lighting harness at no charge. Kia SC083.'
+        },
+        {
+          date:'24 November 2010',
+          id:'10V599',
+          makerId:'Kia SC087 · not confirmed open on this vehicle',
+          component:'Rear brake calipers',
+          affects:'Certain 2011 Sorento vehicles built from 14 September 2010 through 4 October 2010 only. Not marked incomplete on the owner lookup.',
+          issue:'NHTSA summary: some rear calipers may have been machined wrong, so brake fluid can leak.',
+          risk:'A soft pedal and reduced braking can increase the risk of a crash.',
+          remedy:'Dealers were to inspect the rear calipers and replace them if needed, at no charge. Kia SC087.'
+        },
+        {
+          date:'10 June 2011',
+          id:'11E041',
+          makerId:'Curt · aftermarket · not a Kia campaign',
+          component:'Aftermarket tow-harness converter',
+          affects:'Only vehicles that had Curt tow-harness part 56024 installed. This is not a Kia production recall, and it was not marked incomplete on the owner lookup.',
+          issue:'NHTSA summary: the converter is not watertight, so moisture can defeat its circuit protection.',
+          risk:'The module can overheat and possibly start a fire.',
+          remedy:'Curt was to replace that harness at no charge. Contact Curt, not a Kia dealer, if that part was installed.'
+        }
+      ]
     }
   };
 
@@ -77,10 +166,13 @@
   const root=document.querySelector('#recalls');
   if(!root)return;
   if(!pack){root.hidden=true;return;}
+  root.hidden=false;
+  root.classList.add('profile-recalls');
+  document.querySelectorAll('[data-scroll="recalls"]').forEach(tab=>{tab.classList.remove('caravan-only');tab.hidden=false;});
   window.vehicleRecallLibrary=library;
 
   const intro=root.querySelector('#recall-intro');
-  intro.textContent='NHTSA returned '+pack.recalls.length+' recall records for a 2012 Dodge Grand Caravan on '+pack.retrieved+'. They are listed by report date. This is not a ranking by how often a problem occurs, how severe it is, or whether a particular van is included. A campaign can name many models, a short build window, or one engine. The complaint categories elsewhere on this page are a different dataset: owner reports, not recalls.';
+  intro.textContent=pack.intro||('NHTSA returned '+pack.recalls.length+' recall records for '+(pack.vehicleName||'a 2012 Dodge Grand Caravan')+' on '+pack.retrieved+'. They are listed by report date. This is not a ranking by how often a problem occurs, how severe it is, or whether a particular van is included. A campaign can name many models, a short build window, or one engine. The complaint categories elsewhere on this page are a different dataset: owner reports, not recalls.');
 
   const links=root.querySelector('#recall-links');
   const api=document.createElement('a');
