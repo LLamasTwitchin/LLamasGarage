@@ -25,7 +25,7 @@ Primary vehicle reference: [2012 Dodge Grand Caravan Owner Guide](https://vehicl
 
 ## Live guide
 
-https://llamastwitchin.github.io/grand-caravan-guide/
+https://llamastwitchin.github.io/grand-caravan-guide/#vehicle=kia-sorento-2011
 
 Check the screenshot-index and cavity split with `node scripts/check-guide.js`.
 
