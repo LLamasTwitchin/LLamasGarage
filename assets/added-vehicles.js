@@ -1,9 +1,13 @@
-/* Owner case-study profiles. No VIN is stored. Fuse arrays stay empty until a cover is transcribed. */
+/* Owner case-study profiles. No VIN is stored. Fuse arrays stay empty until a cover is transcribed, except the 2011 Sorento engine-bay rows, which are a labeled secondary transcription. */
 (function(){
   const meters=4.4/5.151;
   function axle(frontM,rearM,trackFrontM,trackRearM){
     const half=m=>((m/2)*meters)/1.16;
     return {front:frontM,rear:rearM,trackFront:half(trackFrontM),trackRear:half(trackRearM||trackFrontM)};
+  }
+  const sorentoLimit='StartMyCar engine-bay table for the 2011 Sorento (XM), which cites the 2011 owner manual. Retrieved 13 December 2026. Not a photo of this cover. The cover label wins. Two interior tables on that page disagree, so they are not listed.';
+  function bayFuse(n,amp,name,extra){
+    return Object.assign({n:n,amp:amp,name:name,group:'Powertrain',cavity:String(n),panel:'Engine compartment',limit:sorentoLimit},extra||{});
   }
   window.extraVehicleProfiles={
     'jeep-grand-cherokee-2004':{
@@ -408,6 +412,234 @@
         manual:null,
         report:'Owner repair log. VIN excluded. Powertrain, stuck-in-reverse linkage, ABS codes, brake-booster relay, and radiator-fan relay are that log. Fan-relay part numbers are recorded and flagged as Mopar.',
         dimensions:'https://www.kbb.com/chevrolet/equinox/2012/specs/'
+      },
+      trainingDataSynthetic:true
+    },
+    'kia-sorento-2011':{
+      schemaVersion:1,
+      id:'kia-sorento-2011',
+      identity:{year:2011,make:'Kia',model:'Sorento',market:null,trim:null,powertrain:null},
+      coverage:{
+        ownerGuide:'No Kia owner PDF is loaded. Engine-bay fuse rows are a secondary transcription.',
+        userFuseImages:false,
+        serviceManual:false,
+        trimVerified:false,
+        options:'Engine is not known. Kelley Blue Book lists a 2.4L inline-four and a 3.5L V6 for 2011. This page does not choose. The owner report is a start-then-die after an alternator replacement, with a battery that tested good, plus two incomplete recalls.'
+      },
+      model:{
+        kind:'three-webgl-procedural',
+        bodyStyle:'crossover',
+        mark:'KS',
+        geometry:'Approximate procedural crossover from the 183.9 x 74.2 x 67.3 inch Kelley Blue Book row. Not factory CAD, not the Equinox mesh, and not the Grand Caravan mesh. SX length and height on that table differ.',
+        proportions:{width:1.885,length:4.671,height:1.709},
+        standIn:{nose:-1.995,tail:1.995,width:1.0},
+        axles:axle(-1.153,1.153,1.63,1.63),
+        palette:{body:'#5e6a72',wheel:'#858e8b',interior:'#30383a'},
+        cameraViews:{
+          exterior:{position:[4.8,2.4,-5.3],target:[0,.78,0]},
+          underhood:{position:[1.5,2.4,-3.6],target:[0,.72,-.9]},
+          underside:{position:[.4,-3.4,.8],target:[0,.32,.1]}
+        },
+        scenes:['exterior','underhood','underside','exploded']
+      },
+      data:{
+        fuses:[
+          bayFuse(8,15,'F/PUMP fuel pump'),
+          bayFuse('R2',0,'F/PUMP fuel pump relay',{kind:'relay'}),
+          bayFuse(1,20,'ECU 3 engine control'),
+          bayFuse(6,15,'TCU1 / ECU1'),
+          bayFuse(9,30,'ECU engine control'),
+          bayFuse(12,7.5,'ECU 2 engine control'),
+          bayFuse(2,10,'SENSOR 1'),
+          bayFuse(3,10,'SENSOR 2'),
+          bayFuse(4,10,'SENSOR 3'),
+          bayFuse(5,15,'SENSOR 4'),
+          bayFuse(17,40,'IGN2 ignition'),
+          bayFuse(20,30,'IGN1 ignition'),
+          bayFuse(33,175,'ALT battery and charging'),
+          bayFuse('R8',0,'START1 starter relay',{kind:'relay'}),
+          bayFuse('R13',0,'START2 starter relay',{kind:'relay'}),
+          bayFuse('R14',0,'START3 starter relay',{kind:'relay'})
+        ],
+        groupInfo:{},
+        guides:[
+          {
+            title:'Park outside — two open recalls',
+            reason:'The owner lookup pasted 13 December 2026 lists two incomplete recalls. One of them says an engine-compartment fire can start while the vehicle is parked. That instruction comes before the stall diagnosis. The VIN is not stored here.',
+            checks:[
+              '23V652, Kia SC284. The same lookup lists manufacturer recall number SC284XM. Status on that lookup: Recall Incomplete. The hydraulic electronic control unit may short and start a fire in the engine compartment while parked or while driving.',
+              'Until that repair is done, park outside and away from structures. The stated remedy is a dealer replacement of the HECU fuse, at no charge. Kia customer service is 1-800-333-4542.',
+              '23V877, Kia SC291. Status on that lookup: Recall Incomplete. The record says an engine-compartment fire can occur while driving. The stated remedy is knock-sensor detection software and an engine replacement if Kia finds it necessary, at no charge.',
+              'The NHTSA summary retrieved the same day does not name an engine size, a connecting-rod bearing, or a build date for 23V877. A dealer check is what decides inclusion.'
+            ],
+            meaning:'An incomplete recall is a campaign the lookup still shows as open. It does not prove the HECU has shorted, and it does not prove the engine is the reason this Sorento dies after it starts. It does mean the park-outside instruction is current.',
+            branch:'If the lookup still says incomplete, the next step for those two campaigns is the dealer, not a fuse pulled from this page. The stall observations below are a separate list.',
+            stop:'Park outside and away from structures until 23V652 is completed. Do not keep diagnosing a stall in a garage while that fire instruction is open. Do not replace an engine from this page.',
+            refs:[],
+            aliases:['recall','23V652','23V877','SC284','SC291','fire','HECU','park outside']
+          },
+          {
+            title:'Starts, then dies',
+            reason:'The owner report says the engine will not stay running. The alternator was just replaced and the battery tested good. That report does not clear the charging path, and it does not name the failed part.',
+            checks:[
+              'Write down how long it runs: about two seconds, a few seconds of driving, or only at idle. Write down whether it dies again on the next start.',
+              'On the next start-and-die, look at the security lamp. A lamp that flashes as it dies is the immobilizer pattern on this page. A lamp that stays off does not clear that system. It only means this observation was not seen.',
+              'Key to ON, before cranking, listen at the rear for a short fuel-pump prime. Silence sends you to the fuel-pump row. A hum only means the pump ran. It does not measure pressure.',
+              'While a helper cranks, watch the tachometer. A needle that stays at zero is a reason to scan for a crankshaft-position code such as P0335. A needle that moves means this observation was not the one in front of you.',
+              'Scan and save pending and history codes before anyone clears them. This page cannot read the car.'
+            ],
+            meaning:'A new alternator and a good battery test remove two easy answers. They do not prove the engine, the fuel pump, the immobilizer, or a sensor has failed. Each observation above picks a different next check.',
+            branch:'Flashing security lamp: security-light guide. No prime sound: fuel-pump guide. Tach stays at zero: tach guide. None of those: record what you saw and scan before replacing a part.',
+            stop:'If it dies in traffic, do not keep driving it to reproduce the stall. Park outside while 23V652 is incomplete. Do not bypass the immobilizer, jumper the fuel pump, or unplug the crankshaft sensor as a test from this page.',
+            refs:[8,'R2',33],
+            aliases:['stall','dies','will not stay running','starts then dies','no stay running']
+          },
+          {
+            title:'No fuel-pump prime',
+            reason:'An engine can start on leftover pressure and then die when the pump does not keep running. The secondary engine-bay table lists a 15 A F/PUMP fuse at number 8 and a fuel-pump relay at R2.',
+            checks:[
+              'Key ON, engine off. Listen at the tank for a short hum. Have a second person listen if the cabin is noisy.',
+              'Ignition off. On the engine-compartment cover, find the label that says F/PUMP or fuel pump. The transcription says fuse 8 is 15 A and relay R2 is the fuel-pump relay. If the cover disagrees, follow the cover.',
+              'If that fuse is open, replace it once with the same rating printed on the cover. If the new fuse opens, stop.',
+              'A relay that matches the cover can be swapped once with an identical relay from the same box, then put back if nothing changes. That swap is a test, not a diagnosis of the pump.'
+            ],
+            meaning:'No prime sound means the pump did not audibly run. The fuse, the relay, the pump, or the wiring can each do that. A hum does not prove the pressure holds after start.',
+            branch:'If you hear the prime and the engine still dies, leave the pump relay alone and use the start-then-die observations. Pressure testing is a shop step. This page does not give one.',
+            stop:'Do not jumper the fuel-pump relay or run a wire to the pump. Do not replace the pump because the relay label exists. Fuel vapor plus the open fire recall is a reason to stop and have it towed.',
+            refs:[8,'R2'],
+            aliases:['fuel pump','R2','F/PUMP','prime','no fuel']
+          },
+          {
+            title:'Security light flashes',
+            reason:'On this pattern the engine starts and the control unit then stops injecting fuel because it did not keep a valid key-code signal. The usual hardware people name is the antenna ring at the key cylinder, or the SMARTRA unit that reads it. This page has no Kia bulletin for that test, and it has no bypass.',
+            checks:[
+              'Watch the security or immobilizer lamp during the start and the stall. Write down whether it flashes, stays on, or never lights.',
+              'Try the other key the car was supplied with, if you still have it. A second key that keeps running points at the first key. Both keys dying the same way points away from one key and toward the reader.',
+              'Look at the ring around the key cylinder for a cracked housing or a connector that was disturbed. Look only. Do not cut or unplug it while cranking.',
+              'If a scanner shows an immobilizer code, save the scanner description with the code. This page does not define a Kia-specific immobilizer code number.'
+            ],
+            meaning:'A flashing lamp during the stall supports an immobilizer cut. It does not prove the antenna, the SMARTRA unit, or the key has failed. No flash does not prove the system is healthy.',
+            branch:'If the lamp never flashes, do not buy an antenna ring from this guide. Go back to the prime-sound and tach observations.',
+            stop:'Do not clone a key, bridge the antenna, or defeat the immobilizer. That work is not on this page. A shop with the Kia immobilizer procedure can test the ring and the module.',
+            refs:[],
+            aliases:['immobilizer','SMARTRA','security light','antitheft','chip key','antenna']
+          },
+          {
+            title:'Tach stays at zero',
+            reason:'The crankshaft position sensor is what tells the control unit that the engine is turning. If that signal is missing, a tachometer can sit at zero while the starter is spinning, and the engine can stall or not restart.',
+            checks:[
+              'Have a helper crank while you watch the tachometer. Write down whether the needle moves.',
+              'Scan for P0335 and any other crankshaft-position code. Save pending and history, not only the codes with the light on.',
+              'The sensor location depends on the engine. This page does not know whether this Sorento has the 2.4L or the 3.5L, so it does not mark a sensor spot as a service location.',
+              'A connector knocked loose during the alternator job is a visual check in that area, not a reason to replace the sensor yet.'
+            ],
+            meaning:'P0335 names the crankshaft position sensor A circuit. The sensor, the connector, the wiring, and the tone wheel are all in that circuit. The code does not prove which one failed. A tach that moves means this observation is not the one to chase.',
+            branch:'If the tach moves and there is no crankshaft code, stop treating the sensor as the cause. Use the security-lamp and fuel-pump observations.',
+            stop:'Do not unplug the sensor and crank the engine as a test. Do not replace it because the tach twitched or because a forum said this year eats that sensor.',
+            refs:[1,12],
+            aliases:['CKP','P0335','crank sensor','tach','rpm','no rpm']
+          },
+          {
+            title:'Alternator was just replaced',
+            reason:'The owner report says the alternator is new and the battery tested good. A new alternator can still be wired wrong, and a battery test does not watch the voltage while the engine is dying.',
+            checks:[
+              'With the key off, look at the alternator connector, the B+ cable nut, and the battery terminals. They should be seated, tight, and not green or melted. Look. Do not pull the 175 A ALT fuse with the cable connected as a casual step.',
+              'The secondary table lists fuse 33 as a 175 A ALT feed, fuse 20 as 30 A IGN1, and fuse 17 as 40 A IGN2. Confirm those labels on the cover before you touch them.',
+              'A charge warning that comes on as the engine dies belongs in the notes. A warning that never comes on does not prove the new alternator is charging.',
+              'A Remy-alternator software campaign was not in the 2011 Sorento recall file retrieved 13 December 2026. It is not used on this page.'
+            ],
+            meaning:'Replacing the alternator answers the question of a worn alternator only if the new one is actually connected and charging. This report does not include a running voltage. The stall can still be fuel, immobilizer, a sensor, or the open engine campaign.',
+            branch:'If a connector at the alternator is loose, seat it and see whether the stall changes. If the connections look intact, the alternator job is not the next part to buy. Use the other observations.',
+            stop:'Do not short the alternator output to the case to "test" it. Do not run the engine with the B+ cable off. A loose charging cable can spark, and 23V652 already says park outside.',
+            refs:[33,17,20],
+            aliases:['alternator','charging','battery','ALT','IGN1','IGN2']
+          }
+        ],
+        components:{
+          battery:{label:'Battery',zone:'bay',pos:[-.55,-1.45,1.12],role:'The owner report says the battery tested good. This marker is approximate. A good test does not measure voltage while the engine is dying.',refs:['Owner report · battery test'],color:'#d5b444'},
+          alternator:{label:'Alternator',zone:'bay',pos:[.55,-1.15,.85],role:'The owner report says the alternator was just replaced. The marker is not a measured mount. Check the connector and the B+ cable by looking. The secondary table lists a 175 A ALT fuse.',refs:['Owner report · new alternator','Engine-bay transcription · fuse 33'],color:'#d08a3a'},
+          engine:{label:'Engine',zone:'bay',pos:[.15,-.85,.95],role:'Engine size is not known. Kelley Blue Book lists a 2.4L and a 3.5L for 2011. 23V877 can include an engine replacement if Kia finds it necessary. This marker is not a teardown and it does not mean the engine has failed.',refs:['NHTSA 23V877 · Kia SC291'],color:'#608f87'},
+          fuelPump:{label:'Fuel pump',zone:'under',pos:[0,.85,.36],role:'Listen here, at the tank, for a short prime when the key is turned ON. The marker is the tank area, not a pump diagram. Silence is the reason to look at fuse 8 and relay R2 on the cover.',refs:['Engine-bay transcription · F/PUMP'],color:'#c4a242'},
+          fuelRelay:{label:'R2 pump relay',zone:'bay',pos:[.35,-1.55,.7],role:'Secondary transcription: engine-compartment relay R2 is the fuel-pump relay, next to 15 A fuse 8. This marker is not the box location. The cover label wins.',refs:['Engine-bay transcription · R2'],color:'#df7540'},
+          immobilizer:{label:'Key reader',zone:'bay',pos:[-.15,-.15,1.15],role:'Teaching marker for the antenna ring at the key cylinder. A flashing security lamp during the stall is the pattern that points here. The marker is not a connector and there is no bypass on this page.',refs:['Owner-level pattern · no Kia bulletin loaded'],color:'#ad6e73'},
+          ckp:{label:'Crank sensor',zone:'bay',pos:[.42,-.55,.72],role:'Teaching marker only. A tach that stays at zero while cranking, or a stored P0335, is a reason to test the crankshaft-position circuit. The engine is unknown, so this is not a service location.',refs:['Generic OBD · P0335'],color:'#8e9c9b'},
+          fuelTank:{label:'Fuel tank',zone:'under',pos:[0,.7,.34],role:'Kelley Blue Book lists 18 gallons for the 2011 Sorento trims in its table. The tank marker is where you listen for the prime.',refs:['https://www.kbb.com/kia/sorento/2011/specs/'],color:'#c4a242'}
+        },
+        scenarios:{
+          stall:{
+            needs:['lamp','prime','tach'],
+            name:'Starts, then dies',
+            level:'CASE STUDY · OBSERVATIONS',
+            copy:'Practice the three observations for an engine that starts and then dies. The readings are written for the lesson. They are not from this Sorento. The open fire recall is not diagnosed here.',
+            target:'fuelRelay',
+            symptom:'Starts, then dies',
+            cause:'the lesson only records which observation showed up. It does not condemn the pump, the key reader, or the crankshaft sensor',
+            interrupt:'PATTERN ONLY · NO PART CONDEMNED',
+            tests:[
+              ['lamp','Security lamp','NOT FLASHING','In this lesson the security lamp stays off during the stall. That does not clear the immobilizer. It means this lesson does not follow the antenna-ring pattern.'],
+              ['prime','Key ON, before crank','SILENT','No hum from the tank. The lesson then looks at the cover for the fuel-pump fuse and relay. The transcription says 15 A fuse 8 and relay R2. The cover wins if it disagrees.'],
+              ['tach','While cranking','NEEDLE MOVES','The tach moves, so this lesson does not treat the crankshaft sensor as the cause. P0335 is not stored in the lesson text.']
+            ],
+            hint:'One observation at a time. A silent pump, a flashing lamp, and a dead tach are different complaints.',
+            code:{PCM:'Training note: no powertrain code is stored in this lesson. A real stall still gets a scan before parts are bought.',ABS:'No ABS code is loaded for the stall lesson.'},
+            repair:'No parts replaced in this lesson',
+            done:'The lesson recorded a silent prime and left the relay in place. It did not jumper the pump.',
+            path:['Key ON','No prime sound','Cover label','Fuse 8 or relay R2']
+          },
+          recalls:{
+            needs:['park','dealer'],
+            name:'Two incomplete recalls',
+            level:'CASE STUDY · PARK OUTSIDE',
+            copy:'Practice the owner lookup. Two campaigns are still incomplete. The VIN is not in the lesson.',
+            target:'engine',
+            symptom:'Recall incomplete',
+            cause:'the lesson treats 23V652 as a park-outside instruction and 23V877 as a dealer software and engine inspection, not as a part you buy from the stall notes',
+            interrupt:'PARK OUTSIDE · TRAINING',
+            tests:[
+              ['park','Where it sits','OUTSIDE','23V652 says an engine-compartment fire can start while parked or driving. Until the HECU fuse is replaced, the vehicle stays outside and away from structures.'],
+              ['dealer','Who does the repair','KIA','Both campaigns are no-charge dealer repairs. SC284 is the HECU fuse. SC291 is knock-sensor software and an engine if Kia finds that necessary. This page does not perform either repair.']
+            ],
+            hint:'The stall notes do not close a recall.',
+            code:{PCM:'Training note: 23V877 is not a scan code. It is a campaign number.',ABS:'Training note: 23V652 names the hydraulic electronic control unit. It is not an ABS code you clear.'},
+            repair:'No repair performed. Dealer campaigns only.',
+            done:'Nothing was replaced. The lesson ends with the vehicle parked outside.',
+            path:['Owner lookup','23V652 incomplete','Park outside','Dealer']
+          }
+        }
+      },
+      caseLog:{
+        kicker:'OWNER CASE STUDY',
+        title:'2011 Kia Sorento',
+        lede:'The engine starts and then dies. The alternator was just replaced and the battery tested good. The owner lookup also shows two incomplete recalls, one of which says park outside because of a fire risk. No VIN is stored. The body is a procedural crossover, not factory CAD.',
+        blocks:[
+          {h:'Park outside first',p:['The lookup pasted 13 December 2026 says two recalls are unrepaired. Status on both: Recall Incomplete.','23V652, reported 25 September 2023. The lookup lists manufacturer recall number SC284XM, and the remedy text says Kia campaign SC284. Certain 2011-2014 Sorento vehicles are in the population the lookup states. The public NHTSA file also names other Kia models for the same campaign. The hydraulic electronic control unit may short and start an engine-compartment fire while parked or driving. Park outside, away from structures, until the dealer replaces the HECU fuse at no charge. Kia customer service is 1-800-333-4542.','This marker is not the HECU. Do not pull a fuse from this page and call the recall done.'],items:[]},
+          {h:'Second open campaign',p:['23V877, reported 21 December 2023. Manufacturer recall number SC291. Certain 2011 Sorento vehicles. An engine-compartment fire can occur while driving. The dealer installs knock-sensor detection software and replaces the engine if necessary, at no charge. Owner letters were mailed 9 February 2024.','The NHTSA summary retrieved 13 December 2026 does not name a 2.4L, a 3.5L, a connecting-rod bearing, or a build date. Inclusion is a dealer VIN check. This page does not store a VIN, so it does not say this engine is included beyond what the owner lookup already marked incomplete.'],items:[]},
+          {h:'Starts, then dies',p:['Order of observation, after the car is parked outside: security lamp during the stall, fuel-pump prime with the key ON, tachometer while cranking, then a scan saved before anyone clears it.','A flashing security lamp is the immobilizer pattern. The reader is the antenna ring at the key cylinder or the SMARTRA unit. Try the other key if you have one. There is no bypass on this page.','No prime hum: the secondary table says engine-bay fuse 8 is the 15 A fuel pump and relay R2 is the fuel-pump relay. Follow the cover if it disagrees. Replace an open fuse once at the cover rating. Do not jumper the pump.','Tach stays at zero, or a stored P0335: test the crankshaft-position circuit. The code does not prove the sensor failed. The engine size is unknown, so there is no sensor location on the model.','A new alternator and a good battery test are the owner report. Look at the connector and the B+ cable. Do not use that report as a running-voltage measurement.'],items:[]},
+          {h:'Engine-bay fuse transcription',p:['StartMyCar publishes an engine-compartment table for the 2011 Sorento XM and cites the 2011 owner manual. Retrieved 13 December 2026. It is not a photograph of this cover. Rows used here: fuse 8, 15 A, F/PUMP; relay R2, F/PUMP; fuses 1, 6, 9, and 12 for ECU or TCU; fuses 2 through 5 for sensors; fuse 17, 40 A, IGN2; fuse 20, 30 A, IGN1; fuse 33, 175 A, ALT; relays R8, R13, and R14 for the starter.','The same page shows two different interior panels. Their numbers do not match, so no interior row is listed. A smart-key or starter fuse may exist. Read it on the cover.','Multi-fuse blocks on that engine table have no amp rating in the transcription. They are omitted rather than guessed.'],items:[]},
+          {h:'Other 2011 campaigns, not confirmed open here',p:['The public NHTSA recalls-by-vehicle file for a 2011 Kia Sorento, retrieved 13 December 2026, returned eight rows. The two above are the ones the owner lookup marked incomplete. These six are not claimed as open on this vehicle. This is not a ranking.'],items:[
+            '15V626, Kia SC124. Brake-shift interlock. Certain 2011-2013 Sorento vehicles built 19 October 2009 through 31 January 2013. The shifter may come out of Park without the brake.',
+            '13V114, Kia SC098. Stop-lamp switch. The file includes certain 2007-2011 Sorento vehicles. Brake lights, cruise, shift interlock, and push-button start can misbehave.',
+            '11V258, Kia SC089. Certain 2011 Sorento 2WD vehicles with an automatic and a 2.4L, built through 22 May 2010. Intermediate shaft wear can damage the transmission and cause a loss of power. This page does not know the drivetrain.',
+            '10V388, Kia SC083. Door accent-lighting harness. Certain 2011 Sorento vehicles built 7 September 2009 through 30 July 2010.',
+            '10V599, Kia SC087. Rear brake calipers. Certain 2011 Sorento vehicles built 14 September 2010 through 4 October 2010.',
+            '11E041. Curt aftermarket tow-harness converter, not a Kia production campaign. Only if that Curt harness was installed.'
+          ]},
+          {h:'Published exterior',p:['Kelley Blue Book lists 183.9 inches long, 74.2 inches wide, and 67.3 inches high for three trims, and 183.5 by 74.2 by 68.3 for the SX. Wheelbase is 106.3 inches on all four rows. Fuel is 18 gallons. The width column is also labeled width with mirrors at 74.2. The model uses 183.9, 74.2, and 67.3, converted for the stand-in as 4.671 m, 1.885 m, and 1.709 m. Track is not on that table. Wheel spacing of 1.63 m is a teaching placement, not a Sorento specification. Paint is unknown. The gray is a teaching color.'],items:[]},
+          {h:'What this profile does not have',p:['No VIN, no owner-manual PDF, and no photo of this fuse cover. The Grand Caravan TIPM, walks, and quiz are a different vehicle. A service campaign about a Remy alternator and an ECM update was not in the recall file retrieved 13 December 2026, so it is not used. The stall notes do not say which part failed.'],items:[]}
+        ],
+        links:[
+          {href:'https://api.nhtsa.gov/recalls/recallsByVehicle?make=kia&model=sorento&modelYear=2011',label:'NHTSA 2011 Sorento recall file'},
+          {href:'https://www.nhtsa.gov/vehicle/2011/KIA/SORENTO',label:'NHTSA 2011 Sorento vehicle page'},
+          {href:'https://www.startmycar.com/us/kia/sorento/info/fusebox/2011',label:'StartMyCar 2011 Sorento fuse transcription'},
+          {href:'https://www.kbb.com/kia/sorento/2011/specs/',label:'Kelley Blue Book 2011 Sorento specs'}
+        ]
+      },
+      provenance:{
+        manual:null,
+        report:'Owner stall report and owner recall lookup, pasted 13 December 2026. VIN excluded. Alternator replaced, battery tested good, 23V652 and 23V877 incomplete.',
+        fuseTranscription:'https://www.startmycar.com/us/kia/sorento/info/fusebox/2011',
+        dimensions:'https://www.kbb.com/kia/sorento/2011/specs/',
+        recalls:'NHTSA recallsByVehicle, Kia Sorento, 2011, retrieved 13 December 2026. Count 8. Not a VIN lookup. Open status of 23V652 and 23V877 is the owner lookup.'
       },
       trainingDataSynthetic:true
     }

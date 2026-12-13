@@ -96,6 +96,7 @@ html{scroll-padding-top:var(--nav-h,108px)}
 .alt-only{display:none}
 html.alt-vehicle .alt-only{display:block}
 html.alt-vehicle .caravan-only{display:none!important}
+html.alt-vehicle #recalls.profile-recalls{display:block!important}
 html.alt-vehicle a.alt-only{display:block}
 .case-block{border:1px solid #c9c4ba;background:#fffdfa;padding:12px 14px;margin:10px 0}
 .case-block h3{margin:0 0 6px;font-size:16px}

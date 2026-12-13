@@ -28,11 +28,14 @@ if(!lab.includes('not a professional certificate'))fail('quiz must say it is not
 if(!lab.includes('not connector pin numbers'))fail('component roles must reject pin numbers');
 if(/\bpin\s*\d+/i.test(lab))fail('component library invented a pin number');
 if(!comms.includes('10051775')||!comms.includes('not a fuse'))fail('manufacturer communication record is missing its limit');
-if(!sw.includes('gc-guide-v25'))fail('service worker cache is not gc-guide-v25');
+if(!sw.includes('gc-guide-v26'))fail('service worker cache is not gc-guide-v26');
 if(!sw.includes('./assets/added-vehicles.js'))fail('added vehicle profiles are not in the offline cache');
 if(!html.includes('assets/added-vehicles.js')||!html.includes('id="vehicle-switch"'))fail('vehicle switch is not wired from index.html');
 const added=fs.readFileSync(path.join(root,'assets','added-vehicles.js'),'utf8');
-if(!added.includes('jeep-grand-cherokee-2004')||!added.includes('mazda-b4000-1994')||!added.includes('chevy-equinox-2012'))fail('a vehicle profile id is missing');
+if(!added.includes('jeep-grand-cherokee-2004')||!added.includes('mazda-b4000-1994')||!added.includes('chevy-equinox-2012')||!added.includes('kia-sorento-2011'))fail('a vehicle profile id is missing');
+if(!added.includes('23V652')||!added.includes('23V877')||!added.includes('F/PUMP')||!added.includes("'R2'"))fail('Sorento recall or fuel-pump row is missing');
+if(!html.includes('kia-sorento-2011'))fail('Sorento is not in the vehicle switch');
+if(!recalls.includes('23V652')||!recalls.includes('23V877')||!/park outside/i.test(recalls))fail('Sorento recall snapshot is missing');
 if(!added.includes("bodyStyle:'suv'")||!added.includes("bodyStyle:'pickup'")||!added.includes("bodyStyle:'crossover'"))fail('a stand-in body style is missing');
 if(/kill[\s-]*switch|starter interrupt/i.test(added))fail('a hidden starter interrupt does not belong on this site');
 if(!webgl.includes('not the Grand Caravan mesh')||!webgl.includes('altBody'))fail('stand-in body is not labeled');

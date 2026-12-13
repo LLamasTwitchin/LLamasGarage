@@ -1,6 +1,6 @@
 # Vehicle profile schema, version 1
 
-The guide is organized as a shared viewer with one or more `vehicleProfiles`. The default is `dodge-grand-caravan-2012` (`body[data-vehicle-profile]`). A vehicle list is shown for profiles that are actually loaded. The 2004 Jeep Grand Cherokee, 1994 Mazda B4000, and 2012 Chevrolet Equinox entries are owner case studies: no VIN, no sourced fuse crosswalk, and an approximate procedural body. They must not display the Grand Caravan TIPM rows, diagrams, walks, or quiz. Do not add a selector for a profile that is not present.
+The guide is organized as a shared viewer with one or more `vehicleProfiles`. The default is `dodge-grand-caravan-2012` (`body[data-vehicle-profile]`). A vehicle list is shown for profiles that are actually loaded. The 2004 Jeep Grand Cherokee, 1994 Mazda B4000, 2012 Chevrolet Equinox, and 2011 Kia Sorento entries are owner case studies: no VIN, and an approximate procedural body. The first three have no fuse rows. The Sorento engine-bay rows are a secondary transcription and must say the cover label wins. They must not display the Grand Caravan TIPM rows, diagrams, walks, or quiz. Do not add a selector for a profile that is not present.
 
 ## Required fields
 
