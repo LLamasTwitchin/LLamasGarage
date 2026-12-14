@@ -1,5 +1,5 @@
 /* Offline cache for the guide. Relative paths keep GitHub Pages and a local server in the same scope. */
-const CACHE='gc-guide-v26';
+const CACHE='gc-guide-v27';
 const FILES=[
   './',
   './index.html',
