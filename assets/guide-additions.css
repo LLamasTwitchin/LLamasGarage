@@ -118,6 +118,35 @@ html.contrast .tabbar{background:#000;border-bottom-color:#fff}
 .walk-page-links{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .walk-page-link{display:inline-block;margin:0;padding:10px 12px;background:#1f2a2d;color:#fff;text-decoration:none;font:800 12px ui-monospace,Consolas,monospace;letter-spacing:.03em}
 .walk-page-link:hover{background:#cb562a;color:#fff}
+.charge-worksheet{margin:18px 0;padding:0;background:#172124;color:#f4f1ea;border:1px solid #475356;box-shadow:0 12px 32px #10171920}
+.charge-worksheet-head{padding:20px 22px 14px;border-bottom:1px solid #ffffff20;background:linear-gradient(115deg,#1d2a2d,#273638 70%,#47352a)}
+.charge-eyebrow{margin:0 0 7px;color:#f6ad72;font:850 10px ui-monospace,Consolas,monospace;letter-spacing:.13em}
+.charge-worksheet-head h4{margin:0;color:#fff;font-size:22px;letter-spacing:-.035em}
+.charge-worksheet-head>p:last-child{max-width:760px;margin:7px 0 0;color:#d3dfdc;font-size:13px;line-height:1.5}
+.charge-setup-alert{margin:14px 18px 0;padding:10px 12px;border-left:3px solid #f2a35f;background:#33291f;color:#ffe1c5;font-size:12px;line-height:1.5}
+.charge-worksheet-grid{display:grid;grid-template-columns:minmax(210px,.75fr) minmax(0,1.25fr);gap:12px;padding:14px 18px}
+.charge-step{min-width:0;margin:0;padding:12px;border:1px solid #536164;background:#202c2f}
+.charge-step legend{padding:0 5px;color:#ffc18f;font:850 10px ui-monospace,Consolas,monospace;letter-spacing:.07em;text-transform:uppercase}
+.charge-check{display:flex;gap:9px;align-items:flex-start;margin:7px 0;color:#eef2ef;font-size:12px;line-height:1.4}
+.charge-check input{margin:2px 0 0;accent-color:#f18b4b}
+.charge-field{display:grid;gap:5px;margin:10px 0;color:#f0f3ef;font-size:12px;font-weight:750}
+.charge-field input,.charge-field select{box-sizing:border-box;width:100%;min-height:40px;padding:8px 10px;border:1px solid #738083;border-radius:2px;background:#11191b;color:#fff;font:700 14px ui-monospace,Consolas,monospace}
+.charge-field input:focus,.charge-field select:focus,.charge-worksheet button:focus-visible{outline:3px solid #ffb77e;outline-offset:2px}
+.charge-reading-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.charge-help{display:block;color:#c1ceca;font-size:10px;font-weight:500;line-height:1.45}
+.charge-actions{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 14px}
+.charge-actions button{min-height:40px;padding:9px 13px;border:1px solid #f3a067;background:#ed8748;color:#1b211f;font:850 11px ui-monospace,Consolas,monospace;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.charge-actions .charge-reset{border-color:#687679;background:transparent;color:#e4ece8}
+.charge-result{margin:0 18px 12px;padding:12px 14px;border:1px solid #526165;background:#202d30;color:#eaf0ed;font-size:12px;line-height:1.5}
+.charge-result strong{display:block;margin:0 0 5px;color:#fff;font-size:15px}
+.charge-result p{margin:5px 0}
+.charge-result.is-good{border-color:#6aa69b;background:#203631}
+.charge-result.is-watch{border-color:#d2a45d;background:#362f21}
+.charge-result.is-stop{border-color:#dd8078;background:#3a2625}
+.charge-delta{font:800 11px ui-monospace,Consolas,monospace;color:#ffc18f}
+.charge-worksheet-foot{margin:0;padding:0 18px 16px;color:#aebcb8;font-size:10px;line-height:1.45}
+@media(max-width:700px){.charge-worksheet-grid{grid-template-columns:1fr}.charge-reading-grid{grid-template-columns:1fr}.charge-worksheet-head{padding:17px 16px 12px}}
+@media print{.charge-worksheet{break-inside:avoid;background:#fff;color:#182124;border:1px solid #999;box-shadow:none}.charge-worksheet-head,.charge-setup-alert,.charge-step,.charge-result{background:#fff;color:#182124}.charge-worksheet-head h4,.charge-result strong{color:#182124}.charge-eyebrow,.charge-step legend,.charge-delta{color:#7b3a18}.charge-field input,.charge-field select{background:#fff;color:#182124}.charge-actions{display:none}}
 #walk-print,#quiz-print{display:none}
 html.contrast body{background:#000;color:#fff}
 html.contrast .surface,html.contrast .lab-panel,html.contrast .learning-hub,html.contrast .simdock,html.contrast .diagram-detail{background:#fff;color:#000}

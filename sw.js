@@ -1,5 +1,5 @@
 /* Offline cache for the guide. Relative paths keep GitHub Pages and a local server in the same scope. */
-const CACHE='gc-guide-v27';
+const CACHE='gc-guide-v28';
 const FILES=[
   './',
   './index.html',
@@ -13,6 +13,7 @@ const FILES=[
   './assets/training-lab.js',
   './assets/vehicle-webgl.js',
   './assets/added-vehicles.js',
+  './assets/sorento-charge-worksheet.js',
   './assets/three-r145.min.js',
   './assets/OrbitControls-r145.js',
   './assets/icon-192.png',

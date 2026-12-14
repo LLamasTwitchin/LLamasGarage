@@ -686,3 +686,8 @@
     }
   };
 })();
+if(document.body.dataset.vehicleProfile==='kia-sorento-2011'){
+  const chargeTool=document.createElement('script');
+  chargeTool.src='./assets/sorento-charge-worksheet.js';
+  document.head.appendChild(chargeTool);
+}
