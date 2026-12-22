@@ -243,6 +243,7 @@
 </main>
 <script src="./assets/three-r145.min.js"></script>
 <script src="./assets/OrbitControls-r145.js"></script>
+<script src="./assets/vehicle-bodies.js"></script>
 <script src="./assets/added-vehicles.js"></script>
 <script>
 const dodgeFuses = [
@@ -333,11 +334,11 @@ const parts=activeProfile.data.components,cases=activeProfile.data.scenarios;
 let sceneMode='exterior',mode='explore',activeTool='meter',meterMode='voltage',scenario=cases.crank?'crank':Object.keys(cases)[0],selected='battery',yaw=.72,pitch=.55,zoom=1,drag=null,showPath=false,completed=new Set(),removedParts=new Set(),hintShown=false,repaired=false,reading=null,scanned=false,traced=false,orbitTimer=null,injectedFault='none';
 function sceneLabel(wire){
   const alt=(activeProfile.model&&activeProfile.model.bodyStyle||'minivan')!=='minivan';
-  if(wire)return alt?'WIRE OVERLAY / APPROXIMATE PROCEDURAL BODY · NOT FACTORY CAD':'WIRE OVERLAY / PROCEDURAL BODY STRUCTURE';
+  if(wire)return alt?'WIRE OVERLAY / PUBLISHED-DIMENSION BODY · NOT FACTORY CAD':'WIRE OVERLAY / PROCEDURAL BODY STRUCTURE';
   if(sceneMode==='underhood')return alt?'UNDER HOOD / APPROXIMATE COMPONENT BLOCKS · NOT A FACTORY BAY':'UNDER-HOOD VIEW / APPROXIMATE COMPONENT BLOCKS';
-  if(sceneMode==='underside')return alt?'UNDERSIDE / GENERIC FRAME · NOT THIS VEHICLE CHASSIS':'UNDERSIDE VIEW / APPROXIMATE UNDERBODY PARTS';
-  if(sceneMode==='exploded')return alt?'EXPLODED / STAND-IN BODY LIFTED · NOT FACTORY CAD':'EXPLODED VIEW / BODY, CABIN, AND BAY SEPARATED · APPROXIMATE';
-  return alt?'EXTERIOR / APPROXIMATE PROCEDURAL BODY · NOT FACTORY CAD':'EXTERIOR / HIGH-DETAIL PROCEDURAL MODEL · APPROXIMATE';
+  if(sceneMode==='underside')return alt?'UNDERSIDE / RAILS AT THE PUBLISHED TRACK · NOT THIS CHASSIS':'UNDERSIDE VIEW / APPROXIMATE UNDERBODY PARTS';
+  if(sceneMode==='exploded')return alt?'EXPLODED / PUBLISHED-DIMENSION BODY · NOT FACTORY CAD':'EXPLODED VIEW / BODY, CABIN, AND BAY SEPARATED · APPROXIMATE';
+  return alt?'EXTERIOR / PUBLISHED-DIMENSION BODY · NOT FACTORY CAD':'EXTERIOR / HIGH-DETAIL PROCEDURAL MODEL · APPROXIMATE';
 }
 const el=(s)=>document.querySelector(s);const identity=activeProfile.identity;const cov=activeProfile.coverage||{};
 const trimBit=identity.trim?`reported trim: ${identity.trim} (from the supplied report; configuration not independently verified)`:'trim not stated on this profile';
@@ -351,7 +352,7 @@ function facePoly(out,points,color,part=null,opacity=1){out.push({points,color,p
 function box(out,center,size,color,part=null){const[x,y,z]=center,[a,b,c]=size,x0=x-a/2,x1=x+a/2,y0=y-b/2,y1=y+b/2,z0=z-c/2,z1=z+c/2;const v=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],fs=[[0,1,2,3],[4,7,6,5],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]],cols=[shade(color,.68),shade(color,1.13),shade(color,.78),shade(color,.93),shade(color,.72),shade(color,.84)];fs.forEach((f,i)=>facePoly(out,f.map(j=>v[j]),cols[i],part));}
 function shade(hex,k){const n=parseInt(hex.slice(1),16),r=Math.min(255,((n>>16)&255)*k),g=Math.min(255,((n>>8)&255)*k),b=Math.min(255,(n&255)*k);return`rgb(${r|0},${g|0},${b|0})`}
 function polygon3(out,points,color,part=null,opacity=1){facePoly(out,points,color,part,opacity)}
-function standInFaces(){const f=[],wheels=[],style=activeProfile.model.bodyStyle,ax=activeProfile.model.axles||{front:-1.38,rear:1.25,trackFront:.62,trackRear:.62},s=activeProfile.model.standIn||{nose:-2,tail:2,width:.96},mid=(s.nose+s.tail)/2,span=Math.max(.2,s.tail-s.nose);for(const z of [ax.front,ax.rear])for(const x of [-1,1])wheels.push({p:[x*(ax.trackFront||.6),z,.43],r:.36});box(f,[0,mid,.48],[s.width,span*.92,.26],shade(fallbackAppearance.body,.9));if(style==='pickup'){box(f,[0,s.nose+.85,1.12],[s.width*.92,1.15,.62],shade(fallbackAppearance.body,.82));box(f,[0,(s.tail+s.nose+1.6)/2,.72],[s.width*.88,span*.42,.16],'#30383a');}else if(style==='crossover'){box(f,[0,mid+.1,1.02],[s.width*.94,span*.62,.48],shade(fallbackAppearance.body,.84));}else{box(f,[0,mid,1.12],[s.width*.96,span*.7,.62],shade(fallbackAppearance.body,.84));}return{faces:f,wheels};}
+function standInFaces(){const f=[],wheels=[],style=activeProfile.model.bodyStyle,ax=activeProfile.model.axles,s=activeProfile.model.standIn,spec=activeProfile.model.bodyIn,STAGE=4.4/5.151,SX=1.16;const span=s.tail-s.nose,mid=(s.nose+s.tail)/2,width=s.width*SX,height=(spec.height*0.0254)*STAGE,ground=0.075;const rad=((spec.tire[2]*25.4+2*spec.tire[0]*(spec.tire[1]/100))/2000)*STAGE;const paint=shade(fallbackAppearance.body,.9);for(const [z,track] of [[ax.front,ax.trackFront],[ax.rear,ax.trackRear]])for(const x of [-1,1])wheels.push({p:[x*track*SX,z,rad+ground],r:rad});if(style==='pickup'){const bed=(spec.bedFloor+2)*0.0254*STAGE,bulk=s.tail-bed;box(f,[0,(s.nose+bulk)/2,ground+height*0.48],[width*.96,bulk-s.nose,height*.62],paint);box(f,[0,(bulk+s.tail)/2,ground+spec.bedFloorIn*0.0254*STAGE],[width*.86,bed,.08],'#30383a');}else{box(f,[0,mid,ground+height*0.42],[width,span*.98,height*.46],paint);box(f,[0,mid+span*(style==='suv'?0.02:.04),ground+height*0.72],[width*(style==='suv'?.9:.82),span*(style==='suv'?.58:.48),height*.38],shade(fallbackAppearance.body,.84));}return{faces:f,wheels};}
 function vehicleFaces(){if((activeProfile.model.bodyStyle||'minivan')!=='minivan')return standInFaces();const f=[],wheels=[];for(const x of [-.76,.76])for(const y of [-1.37,1.48])wheels.push({p:[x,y,.43],r:.36});if(sceneMode==='underside'){box(f,[0,.05,.31],[.72,2.95,.09],'#252c2e');box(f,[-.38,-.03,.30],[.35,1.55,.07],'#30383a');box(f,[.38,-.03,.30],[.35,1.55,.07],'#30383a');box(f,[0,.5,.39],[.9,.92,.16],'#444d4d','fuelTank');box(f,[0,-1.24,.36],[.6,.68,.24],'#515a59','transaxle');box(f,[0,-.96,.28],[.26,.3,.14],'#89918f','exhaust');box(f,[-.08,1.47,.28],[.52,.56,.17],'#89918f','exhaust');const exhaustLine=[[0,-1.34,.3],[.1,-1.05,.28],[.14,-.7,.27],[.11,-.22,.27],[.08,.3,.27],[.1,.82,.27],[.13,1.25,.27],[.17,1.72,.27]];f.push({line:exhaustLine,color:'#aab4b1',width:4,part:'exhaust'});for(const side of [-1,1]){f.push({line:[[side*.2,-1.28,.34],[side*.42,-1.34,.32],[side*.66,-1.37,.36]],color:'#aab4b1',width:3,part:'transaxle'});f.push({line:[[side*.52,-1.48,.32],[side*.62,-1.38,.30],[side*.48,-1.14,.30]],color:'#75a997',width:3,part:'frontSuspension'});f.push({line:[[side*.46,-1.5,.28],[side*.62,-1.38,.67]],color:'#75a997',width:4,part:'frontSuspension'});f.push({line:[[side*.58,1.02,.37],[side*.66,1.25,.3],[side*.66,1.48,.3]],color:'#7296aa',width:4,part:'rearSuspension'});}f.push({line:[[-.64,1.18,.34],[0,1.25,.34],[.64,1.18,.34]],color:'#7296aa',width:5,part:'rearSuspension'});return{faces:f,wheels};}const under=sceneMode==='underhood';box(f,[0,0,.34],[1.35,3.85,.22],'#303b3d');
  const profile=[[-2.12,.43],[-2.2,.75],[-2.02,1.02],[-1.62,1.22],[-1.34,1.71],[-.98,1.88],[.92,1.88],[1.35,1.65],[1.94,1.45],[2.13,1.19],[2.12,.43]];
  for(const side of [-1,1]){const x=side*.76;polygon3(f,profile.map(([y,z])=>[x,y,z]),under?'rgba(109,133,135,.34)':shade(fallbackAppearance.body,.88));
@@ -452,15 +453,15 @@ function applyVehicleChrome(){
   const title=document.getElementById('title');
   if(title)title.innerHTML=identity.model+' <span>interactive electrical lab</span>';
   const hero=document.querySelector('.hero p');
-  if(hero)hero.textContent=alt?'Orbit an approximate procedural body, read the owner case log, and practice only the lesson that log supports. The body is not factory CAD.':'Orbit a locally rendered 3D training model, inspect its labeled systems, and practice diagnosing common circuit symptoms.';
+  if(hero)hero.textContent=alt?'Orbit a body built to the published exterior inches, read the owner case log, and practice only the lesson that log supports. The surface is not factory CAD.':'Orbit a locally rendered 3D training model, inspect its labeled systems, and practice diagnosing common circuit symptoms.';
   const eyebrow=document.querySelector('.hero .eyebrow');
   if(eyebrow)eyebrow.textContent=alt?'Case study · owner log':'Service bay notes · 01 / TIPM';
   const stamp=document.querySelector('.vehicle-stamp div');
   if(stamp)stamp.innerHTML='<strong>'+identity.year+' · '+identity.make.toUpperCase()+'</strong><span>'+identity.model+' · training reference</span>';
   const simP=document.querySelector('.simhead p');
-  if(simP)simP.textContent=alt?'Rotate the stand-in body and select a labeled part from this vehicle\'s case log.':'Rotate the van, select a system, and use the tools to reason through an electrical problem.';
+  if(simP)simP.textContent=alt?'Rotate the published-dimension body and select a labeled part from this vehicle\'s case log.':'Rotate the van, select a system, and use the tools to reason through an electrical problem.';
   const van=document.getElementById('van-canvas');
-  if(van)van.setAttribute('aria-label',alt?'Approximate procedural 3D body for the selected vehicle. Not factory CAD and not the Grand Caravan mesh. Drag to orbit.':'Interactive real-time WebGL 3D educational minivan model. Drag to orbit, zoom, or pan; use component markers to select systems.');
+  if(van)van.setAttribute('aria-label',alt?'Published-dimension 3D body for the selected vehicle. Not factory CAD and not the Grand Caravan mesh. Drag to orbit.':'Interactive real-time WebGL 3D educational minivan model. Drag to orbit, zoom, or pan; use component markers to select systems.');
   const tag=document.getElementById('scene-tag');
   if(tag)tag.textContent=sceneLabel(false);
   const modelNote=document.querySelector('.sim-lower span');

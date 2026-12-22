@@ -28,8 +28,9 @@ if(!lab.includes('not a professional certificate'))fail('quiz must say it is not
 if(!lab.includes('not connector pin numbers'))fail('component roles must reject pin numbers');
 if(/\bpin\s*\d+/i.test(lab))fail('component library invented a pin number');
 if(!comms.includes('10051775')||!comms.includes('not a fuse'))fail('manufacturer communication record is missing its limit');
-if(!sw.includes('gc-guide-v26'))fail('service worker cache is not gc-guide-v26');
-if(!sw.includes('./assets/added-vehicles.js'))fail('added vehicle profiles are not in the offline cache');
+if(!sw.includes('gc-guide-v28'))fail('service worker cache is not gc-guide-v28');
+if(!sw.includes('./assets/vehicle-bodies.js')||!sw.includes('./assets/added-vehicles.js'))fail('vehicle body scripts are not in the offline cache');
+if(!html.includes('assets/vehicle-bodies.js'))fail('vehicle-bodies.js is not linked from index.html');
 if(!html.includes('assets/added-vehicles.js')||!html.includes('id="vehicle-switch"'))fail('vehicle switch is not wired from index.html');
 const added=fs.readFileSync(path.join(root,'assets','added-vehicles.js'),'utf8');
 if(!added.includes('jeep-grand-cherokee-2004')||!added.includes('mazda-b4000-1994')||!added.includes('chevy-equinox-2012')||!added.includes('kia-sorento-2011'))fail('a vehicle profile id is missing');

@@ -5,6 +5,11 @@
     const half=m=>((m/2)*meters)/1.16;
     return {front:frontM,rear:rearM,trackFront:half(trackFrontM),trackRear:half(trackRearM||trackFrontM)};
   }
+  const lay=spec=>window.VehicleBodies.layout(spec);
+  const wjIn={length:181.7,width:72.3,height:69.4,wheelbase:105.9,frontOverhang:32.1,rearOverhang:43.7,trackFront:59.5,trackRear:59.5,groundClearance:9.1,tire:[235,75,16]};
+  const b4In={length:202.7,width:69.4,height:64.0,wheelbase:125,frontOverhang:32.9,rearOverhang:44.8,trackFront:56.7,trackRear:57.3,groundClearance:6.7,tire:[225,70,14],bedFloor:71.8,bedFloorIn:25.8,bedSide:16.4};
+  const eqIn={length:187.8,width:72.5,height:66.3,wheelbase:112.5,frontOverhang:37.65,rearOverhang:37.65,trackFront:62.9,trackRear:62.1,groundClearance:6.9,tire:[225,65,17]};
+  const soIn={length:183.9,width:74.2,height:67.3,wheelbase:106.3,frontOverhang:36.96,rearOverhang:40.64,trackFront:63.7,trackRear:63.8,groundClearance:7.5,tire:[235,65,17]};
   const sorentoLimit='StartMyCar engine-bay table for the 2011 Sorento (XM), which cites the 2011 owner manual. Retrieved 13 December 2026. Not a photo of this cover. The cover label wins. Two interior tables on that page disagree, so they are not listed.';
   function bayFuse(n,amp,name,extra){
     return Object.assign({n:n,amp:amp,name:name,group:'Powertrain',cavity:String(n),panel:'Engine compartment',limit:sorentoLimit},extra||{});
@@ -25,10 +30,9 @@
         kind:'three-webgl-procedural',
         bodyStyle:'suv',
         mark:'WJ',
-        geometry:'Approximate procedural SUV using published WJ exterior figures. Not factory CAD and not the Grand Caravan mesh.',
-        proportions:{width:1.84,length:4.62,height:1.76},
-        standIn:{nose:-1.971,tail:1.971,width:.98},
-        axles:axle(-1.275,1.022,1.511,1.511),
+        geometry:'Dimension-matched WJ shell. Length 181.7 in, width 72.3 in, height 69.4 in, wheelbase 105.9 in, overhangs 32.1 / 43.7 in, track 59.5 in. The cited rear overhang is 43.6 in; 0.1 in was added so length, wheelbase, and overhangs close. Rocker uses 9.1 in, the ground clearance on a 2004 row with this wheelbase and width. Tire 235/75R16 is a common WJ size, not confirmed for this Jeep. Not factory CAD and not the Grand Caravan mesh.',
+        bodyIn:wjIn,
+        ...lay(wjIn),
         palette:{body:'#5c6560',wheel:'#858e8b',interior:'#30383a'},
         cameraViews:{
           exterior:{position:[4.6,2.6,-5.2],target:[0,.9,0]},
@@ -102,7 +106,7 @@
       caseLog:{
         kicker:'OWNER CASE STUDY',
         title:'2004 Jeep Grand Cherokee',
-        lede:'Sections on this profile come from the owner report and from public year/make/model sources. Nothing here was read from a VIN. The 3D body is a procedural SUV, not factory CAD and not the Grand Caravan mesh.',
+        lede:'Sections on this profile come from the owner report and from public year/make/model sources. Nothing here was read from a VIN. The 3D body matches the published exterior inches. The surface between those hardpoints is not factory CAD and not the Grand Caravan mesh.',
         blocks:[
           {h:'Report snapshot',p:['Mileage 277,000, VICO score 63 (Good), and an estimated value of $4,113 are copied from the owner report. They are not rechecked and they are not an appraisal.'],items:[]},
           {h:'P0505',p:['The note says a faulty brake booster can cause a vacuum leak that leads to P0505. It also says that if P0505 appears instantly, before cranking, after the codes were cleared, that pattern points at an electrical short in the idle-air motor or its wiring. The reason given is that the powertrain computer checks for shorts at power-up, within about 100 milliseconds. Neither pattern proves a part has failed.'],items:[]},
@@ -112,7 +116,7 @@
             '04V112 is filed under starter assembly, 04V048 under labels, and 03V079 under steering gear. This page does not restate the defect narrative.',
             'The same file includes aftermarket lamp, fuel-pump, and master-cylinder campaigns. Those are not original-equipment recalls.'
           ]},
-          {h:'Body and powertrain',p:['JeepSpecs lists the 2004 WJ at 181.7 inches long, 72.3 inches wide at the B-pillar, 69.4 inches high, with a 105.9 inch wheelbase, 32.1 / 43.6 inch overhangs, and a 59.5 inch track. Kelley Blue Book lists overall length as 181.3 inches. The model uses the JeepSpecs length and says the difference out loud. Paint is not known. The color on the model is a teaching gray-green, not a paint code. Engine and drivetrain are not stated, so the underside is a generic center mass, not a transfer case.'],items:[]},
+          {h:'Body and powertrain',p:['JeepSpecs lists the 2004 WJ at 181.7 inches long, 72.3 inches wide at the B-pillar, 69.4 inches high, with a 105.9 inch wheelbase, 32.1 / 43.6 inch overhangs, and a 59.5 inch track. Kelley Blue Book lists overall length as 181.3 inches. The model uses the JeepSpecs length. Those overhangs sum to 181.6, so the shell uses a 43.7 inch rear overhang and says so. Tire 235/75R16 is a common WJ size, not confirmed here. Paint is not known. The color on the model is a teaching gray-green, not a paint code. Engine and drivetrain are not stated, so the underside is rails and axles at the published track, not a transfer case. The rocker is the 9.1 inch ground clearance on a 2004 row with this wheelbase and width.'],items:[]},
           {h:'What this profile does not have',p:['No owner guide, no fuse-cover transcription, and no service manual are loaded. The Grand Caravan TIPM list, diagrams, walks, and quiz stay on that vehicle. The learning-hub note about fuse rating cites the 2012 Grand Caravan owner guide. It is not a rule transcribed for this Jeep.'],items:[]}
         ],
         links:[
@@ -138,16 +142,15 @@
         userFuseImages:false,
         serviceManual:false,
         trimVerified:false,
-        options:'Cab Plus, gray paint, RWD, and the 4.0L numbers come from the owner log. The log lists both a 5-speed manual and a 4-speed automatic, so this page does not pick a transmission. Bed length is not measured.'
+        options:'Cab Plus, gray paint, RWD, and the 4.0L numbers come from the owner log. The log lists both a 5-speed manual and a 4-speed automatic, so this page does not pick a transmission. The bed uses the Ranger SuperCab standard-box floor length, which is labeled as the twin’s figure.'
       },
       model:{
         kind:'three-webgl-procedural',
         bodyStyle:'pickup',
         mark:'B4',
-        geometry:'Approximate procedural extended-cab pickup. Cab Plus length and wheelbase follow the 202.7 in / 125 in listings. Not factory CAD and not the Grand Caravan mesh.',
-        proportions:{width:1.76,length:5.15,height:1.63},
-        standIn:{nose:-2.20,tail:2.20,width:.92},
-        axles:axle(-1.356,1.356,1.48,1.48),
+        geometry:'Dimension-matched Cab Plus shell. Length 202.7 in, width 69.4 in, height 64.0 in, wheelbase 125 in. Front overhang 32.9 in is the 1993–1997 Ranger extended-cab figure; this Cab Plus is 4.5 in longer than that Ranger’s 198.2 in, and the extra length is in the rear overhang. Bed floor 71.8 in, bed side 16.4 in, and load floor 25.8 in are the Ranger SuperCab standard-box figures. Rocker uses that table’s 6.7 in rear clearance. Track 56.7 / 57.3 in is a 1996 Cab Plus 2WD body decode, not a measurement of this truck. Tire P225/70R14 is that same size family. Not factory CAD and not the Grand Caravan mesh.',
+        bodyIn:b4In,
+        ...lay(b4In),
         palette:{body:'#8a8c88',wheel:'#4b5458',interior:'#30383a'},
         cameraViews:{
           exterior:{position:[5.1,2.5,-5.6],target:[0,.8,.1]},
@@ -247,9 +250,9 @@
       caseLog:{
         kicker:'OWNER CASE STUDY',
         title:'1994 Mazda B4000',
-        lede:'Cab Plus, gray, RWD, 4.0L OHV V6. The owner log gives 160 hp, 225 lb-ft, and 19.6 gallons. Transmission is listed as 5-speed manual or 4-speed automatic, so neither is selected. The model is a procedural pickup, not factory CAD and not the Grand Caravan mesh.',
+        lede:'Cab Plus, gray, RWD, 4.0L OHV V6. The owner log gives 160 hp, 225 lb-ft, and 19.6 gallons. Transmission is listed as 5-speed manual or 4-speed automatic, so neither is selected. The 3D body matches the published Cab Plus inches, with the Ranger twin used only where this truck’s table is silent. It is not factory CAD and not the Grand Caravan mesh.',
         blocks:[
-          {h:'Published size',p:['Kelley Blue Book\'s 1994 B-Series Cab Plus page lists overall length 202.7 inches, wheelbase 125 inches, width 69.4 inches, and fuel capacity 19.6 gallons. CarsDirect\'s trim comparison lists the same 202.7 / 125 figures for the Cab Plus columns, and 197.5 inches / 114 inch wheelbase for the 4x2 long-bed column. This model uses the Cab Plus pair. Height on the CarsDirect Cab Plus 4x2 column is 64.0 inches. Track width was not taken from those tables, so the stance is a teaching stand-in. Bed length is not measured.'],items:[]},
+          {h:'Published size',p:['Kelley Blue Book\'s 1994 B-Series Cab Plus page lists overall length 202.7 inches, wheelbase 125 inches, width 69.4 inches, and fuel capacity 19.6 gallons. CarsDirect\'s trim comparison lists the same 202.7 / 125 figures for the Cab Plus columns, and 197.5 inches / 114 inch wheelbase for the 4x2 long-bed column. This model uses the Cab Plus pair. Height on the CarsDirect Cab Plus 4x2 column is 64.0 inches.','Front overhang 32.9 inches, bed floor 71.8 inches, bed side 16.4 inches, and load floor 25.8 inches are the 1993–1997 Ranger extended-cab / SuperCab standard-box figures. This Cab Plus is 4.5 inches longer than that Ranger’s 198.2 inch listing, so the extra length is placed in the rear overhang. Track 56.7 / 57.3 inches is a 1996 Cab Plus 2WD decode of the same body, not a tape measure of this truck. The rocker uses that Ranger table’s 6.7 inch rear clearance. Tire P225/70R14 is that size family, not confirmed on this truck.'],items:[]},
           {h:'Parts note from the owner log',p:['The log calls the truck essentially a rebadged Ford Ranger and names 1983–1997 Ranger, 1991–2000 Explorer, Mazda B-Series, and Mazda Navajo as compatible. That is the owner\'s interchange note, not a checked fitment list. A separate parts chart treats the 4.0 OHV as a 1993–1997 Ranger twin. The wider year range and that chart are not the same claim. Confirm the part in hand.'],items:[]},
           {h:'Starting and the diode',p:['Crank, wait, crank, then start. The log suspects the fuel-pump check valve losing prime. The recorded test is key ON, not cranking, for about 3 seconds, repeated two or three times, then start. An immediate start supports the check valve. It does not prove a part failed.','A rusted PCM power diode in the power distribution box is recorded as a cause of intermittent stalling, no-start, or a battery drain. Cleaning the contacts or replacing the diode is the recorded step. On this truck, replacing the diode left it starting normally.'],items:[]},
           {h:'Lamp pigtail and salvage prices',p:['Passenger turn-signal connector, this truck: 3157 bulb, grey turn, red/blue running light, black/yellow ground. That is not an OEM schematic.','Undated Pick Your Part quote: 13–15 inch tire $24.70 plus a $2.90 state fee, steel wheel $28.95, aluminum wheel $56.60. Not a current price.'],items:[]},
@@ -282,10 +285,9 @@
         kind:'three-webgl-procedural',
         bodyStyle:'crossover',
         mark:'EQ',
-        geometry:'Approximate procedural crossover from published 2012 exterior figures. Not factory CAD and not the Grand Caravan mesh.',
-        proportions:{width:1.84,length:4.77,height:1.68},
-        standIn:{nose:-2.037,tail:2.037,width:.98},
-        axles:axle(-1.220,1.220,1.598,1.577),
+        geometry:'Dimension-matched 2012 Equinox shell. Length 187.8 in, width 72.5 in, height 66.3 in, wheelbase 112.5 in, track 62.9 / 62.1 in. The cited tables do not give an overhang, so the wheelbase is centered: 37.65 in at each end. Rocker uses the 6.9 in minimum ground clearance from the Car and Driver LS spec. Tire 225/65R17 is the LS size. Not factory CAD and not the Grand Caravan mesh.',
+        bodyIn:eqIn,
+        ...lay(eqIn),
         palette:{body:'#c5c9c6',wheel:'#858e8b',interior:'#30383a'},
         cameraViews:{
           exterior:{position:[4.8,2.4,-5.3],target:[0,.78,0]},
@@ -394,12 +396,12 @@
       caseLog:{
         kicker:'OWNER CASE STUDY',
         title:'2012 Chevrolet Equinox',
-        lede:'2.4L 4-cylinder, 2WD, 6T45 6-speed automatic. The log then covers a car stuck in reverse, three ABS codes, a brake-booster relay, and a radiator-fan relay. The model is a procedural crossover, not factory CAD and not the Grand Caravan mesh.',
+        lede:'2.4L 4-cylinder, 2WD, 6T45 6-speed automatic. The log then covers a car stuck in reverse, three ABS codes, a brake-booster relay, and a radiator-fan relay. The 3D body matches the published 2012 exterior inches. The centered wheelbase is labeled. It is not factory CAD and not the Grand Caravan mesh.',
         blocks:[
           {h:'Stuck in reverse',p:['The log says this is not a wave plate failure. A wave plate failure, in the log, causes loss of reverse. Stuck in a gear is a physical linkage problem. The named part is the shift linkage cable: the plastic bushing or socket at the transmission end has broken, and the car stays in reverse.','Location: driver side of the engine bay, under the battery tray. The marker is that description.','Bushing kit in the log: Dorman HELP! 14110, about $14.49, under 30 minutes. Clean all of the old plastic out of the metal socket before pressing in the new bushing. Full cable in the log: OEM 23295736, about $45 to $55, about 1 to 1.5 hours for a mechanic. Dorman lists 14110 as a multi-size kit and lists 23295736 as a non-direct GM cross. A retailer fitment list includes 2010-2017 Equinox. Prices are the log, not a current quote. Chock the wheels before working on a car left in reverse.'],items:[]},
           {h:'ABS codes',p:['C2100-16 and C212A-16, as the log reads them: system or battery voltage low, triggered by jump-starting. The log says to clear the codes and drive, and that they should not return if the battery and alternator are healthy. That expectation is not a measurement.','C1246-1C, as the log reads it: vacuum pressure sensor supply, a secondary symptom of the low voltage. A GM service definition for this Equinox was not loaded. Published titles for the -16 codes on other vehicles say circuit voltage below threshold. A code does not prove a module failed.'],items:[]},
           {h:'Two relay notes',p:['Missing brake booster relay: hard brake pedal and a Service Brake Assist warning. The log says this is unlikely to cause limp mode by itself. No location and no part number, so no marker.','Radiator fan relay: front passenger side, near the radiator. The log names 56007080AB or 56007078AB. A Mopar catalog lists 56007080AB as a Chrysler-family relay, radiator fan among other uses. Those are not Chevrolet part numbers. Do not order them for this Equinox from this page.'],items:[]},
-          {h:'Published exterior',p:['Kelley Blue Book lists 187.8 inches long, 72.5 inches wide with mirrors, 66.3 inches high, and a 112.5 inch wheelbase, with 18.8 gallons on the trim table. A front overhang was not used. The wheelbase is centered in the body, and that centering is labeled approximate. Track figures used for the wheels are 62.9 inches front and 62.1 inches rear from a published LTZ size table, not from the owner log. Paint is unknown. The light gray is a teaching color.'],items:[]},
+          {h:'Published exterior',p:['Kelley Blue Book lists 187.8 inches long, 72.5 inches wide with mirrors, 66.3 inches high, and a 112.5 inch wheelbase, with 18.8 gallons on the trim table. Car and Driver lists the same 72.5 inches as width without mirrors, and track 62.9 / 62.1. Those track figures are not from the owner log. The cited tables do not give an overhang, so the model centers the wheelbase: 37.65 inches at each end. The rocker is the 6.9 inch minimum ground clearance on the Car and Driver LS spec. Tire 225/65R17 is the LS size. Paint is unknown. The light gray is a teaching color.'],items:[]},
           {h:'What this profile does not have',p:['No fuse crosswalk, no owner guide, and no recall snapshot of this vehicle. Do not read the Grand Caravan TIPM, walks, or quiz as Equinox service data.'],items:[]}
         ],
         links:[
@@ -430,10 +432,9 @@
         kind:'three-webgl-procedural',
         bodyStyle:'crossover',
         mark:'KS',
-        geometry:'Approximate procedural crossover from the 183.9 x 74.2 x 67.3 inch Kelley Blue Book row. Not factory CAD, not the Equinox mesh, and not the Grand Caravan mesh. SX length and height on that table differ.',
-        proportions:{width:1.885,length:4.671,height:1.709},
-        standIn:{nose:-1.995,tail:1.995,width:1.0},
-        axles:axle(-1.153,1.153,1.63,1.63),
+        geometry:'Dimension-matched 2011 Sorento shell for the 183.9 x 74.2 x 67.3 in row. Wheelbase 106.3 in. Track 63.7 / 63.8 in. Overhangs 36.96 / 40.64 in keep that wheelbase and close the US length; a 184.4 in export row lists 37.2 / 40.9. Rocker uses the 7.5 in ground clearance on the Edmunds and KBB rows for this length and height. Tire P235/65R17 is the base size, not confirmed for this Sorento. SX length and height differ. Not factory CAD, not the Equinox mesh, and not the Grand Caravan mesh.',
+        bodyIn:soIn,
+        ...lay(soIn),
         palette:{body:'#5e6a72',wheel:'#858e8b',interior:'#30383a'},
         cameraViews:{
           exterior:{position:[4.8,2.4,-5.3],target:[0,.78,0]},
@@ -610,7 +611,7 @@
       caseLog:{
         kicker:'OWNER CASE STUDY',
         title:'2011 Kia Sorento',
-        lede:'The engine starts and then dies. The alternator was just replaced and the battery tested good. The owner lookup also shows two incomplete recalls, one of which says park outside because of a fire risk. No VIN is stored. The body is a procedural crossover, not factory CAD.',
+        lede:'The engine starts and then dies. The alternator was just replaced and the battery tested good. The owner lookup also shows two incomplete recalls, one of which says park outside because of a fire risk. No VIN is stored. The 3D body matches the 183.9 x 74.2 x 67.3 inch row. It is not factory CAD.',
         blocks:[
           {h:'Park outside first',p:['The lookup pasted 13 December 2026 says two recalls are unrepaired. Status on both: Recall Incomplete.','23V652, reported 25 September 2023. The lookup lists manufacturer recall number SC284XM, and the remedy text says Kia campaign SC284. Certain 2011-2014 Sorento vehicles are in the population the lookup states. The public NHTSA file also names other Kia models for the same campaign. The hydraulic electronic control unit may short and start an engine-compartment fire while parked or driving. Park outside, away from structures, until the dealer replaces the HECU fuse at no charge. Kia customer service is 1-800-333-4542.','This marker is not the HECU. Do not pull a fuse from this page and call the recall done.'],items:[]},
           {h:'Second open campaign',p:['23V877, reported 21 December 2023. Manufacturer recall number SC291. Certain 2011 Sorento vehicles. An engine-compartment fire can occur while driving. The dealer installs knock-sensor detection software and replaces the engine if necessary, at no charge. Owner letters were mailed 9 February 2024.','The NHTSA summary retrieved 13 December 2026 does not name a 2.4L, a 3.5L, a connecting-rod bearing, or a build date. Inclusion is a dealer VIN check. This page does not store a VIN, so it does not say this engine is included beyond what the owner lookup already marked incomplete.'],items:[]},
@@ -624,7 +625,7 @@
             '10V599, Kia SC087. Rear brake calipers. Certain 2011 Sorento vehicles built 14 September 2010 through 4 October 2010.',
             '11E041. Curt aftermarket tow-harness converter, not a Kia production campaign. Only if that Curt harness was installed.'
           ]},
-          {h:'Published exterior',p:['Kelley Blue Book lists 183.9 inches long, 74.2 inches wide, and 67.3 inches high for three trims, and 183.5 by 74.2 by 68.3 for the SX. Wheelbase is 106.3 inches on all four rows. Fuel is 18 gallons. The width column is also labeled width with mirrors at 74.2. The model uses 183.9, 74.2, and 67.3, converted for the stand-in as 4.671 m, 1.885 m, and 1.709 m. Track is not on that table. Wheel spacing of 1.63 m is a teaching placement, not a Sorento specification. Paint is unknown. The gray is a teaching color.'],items:[]},
+          {h:'Published exterior',p:['Kelley Blue Book lists 183.9 inches long, 74.2 inches wide, and 67.3 inches high for three trims, and 183.5 by 74.2 by 68.3 for the SX. Wheelbase is 106.3 inches on all four rows. Fuel is 18 gallons. The width column is also labeled width with mirrors at 74.2. Edmunds lists 74.2 as width without mirrors on those trims. The model uses 183.9, 74.2, and 67.3. Track is 63.7 front and 63.8 rear from the same spec family, not from the KBB row. A 184.4 inch export row lists overhangs 37.2 / 40.9. This shell keeps the 106.3 inch wheelbase and shortens those overhangs to 36.96 / 40.64 so they close on 183.9. Tire P235/65R17 is the base size. The rocker is the 7.5 inch ground clearance Edmunds and Kelley Blue Book list on this 183.9 by 67.3 row. Paint is unknown. The gray is a teaching color.'],items:[]},
           {h:'What this profile does not have',p:['No VIN, no owner-manual PDF, and no photo of this fuse cover. The Grand Caravan TIPM, walks, and quiz are a different vehicle. A service campaign about a Remy alternator and an ECM update was not in the recall file retrieved 13 December 2026, so it is not used. The stall notes do not say which part failed.'],items:[]}
         ],
         links:[

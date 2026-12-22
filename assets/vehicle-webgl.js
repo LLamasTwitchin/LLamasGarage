@@ -251,49 +251,22 @@
     const hit=new THREE.Mesh(new THREE.SphereGeometry(.19,8,6),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.userData.componentId=id;g.add(hit);
   }
 
-  const standInNote='Approximate procedural body. Not factory CAD and not the Grand Caravan mesh.';
+  const standInNote='Published-dimension body. Not factory CAD and not the Grand Caravan mesh.';
   const bodyStyle=profile.model.bodyStyle||'minivan';
-  if(bodyStyle!=='minivan'){
+  if(bodyStyle!=='minivan'&&window.VehicleBodies){
     bodyGroup.visible=false;cabin.visible=false;underbodyGroup.visible=false;
-    const s=profile.model.standIn||{nose:-2,tail:2,width:.96};
-    const ax=profile.model.axles||{front:axleFront,rear:axleRear,trackFront:trackFront,trackRear:trackRear};
-    const nose=s.nose,tail=s.tail,span=tail-nose,mid=(nose+tail)/2,w=s.width;
-    altBody=new THREE.Group();altBody.userData.note=standInNote;root.add(altBody);
-    roundedBlock(altBody,w,.28,span*.92,[0,.48,mid],paint,.05);
-    for(const z of [ax.front,ax.rear])for(const side of [-1,1])roundedBlock(altBody,.2,.16,.42,[side*(w*.5+.02),.5,z],paint,.04);
-    if(bodyStyle==='pickup'){
-      const cabEnd=ax.front+1.25;
-      roundedBlock(altBody,w*.94,.16,1.05,[0,.9,nose+.62],paint,.04);
-      roundedBlock(altBody,w*.96,.62,cabEnd-(nose+.5),[0,1.12,(nose+.5+cabEnd)/2],paint,.05);
-      panel(altBody,[[-w*.28,1.28,nose+.78],[w*.28,1.28,nose+.78],[w*.24,1.02,nose+.42],[-w*.24,1.02,nose+.42]],glass);
-      const bed0=cabEnd+.06,bed1=tail-.08;
-      roundedBlock(altBody,w*.9,.07,bed1-bed0,[0,.7,(bed0+bed1)/2],dark,.02);
-      for(const side of [-1,1])roundedBlock(altBody,.07,.26,bed1-bed0,[side*w*.44,.84,(bed0+bed1)/2],paint,.02);
-      roundedBlock(altBody,w*.9,.26,.07,[0,.84,bed1],paint,.02);
-    }else if(bodyStyle==='crossover'){
-      roundedBlock(altBody,w*.94,.16,1.35,[0,.95,nose+.85],paint,.05);
-      roundedBlock(altBody,w*.92,.5,span*.62,[0,1.08,mid+.15],paint,.06);
-      panel(altBody,[[-w*.3,1.22,nose+.95],[w*.3,1.22,nose+.95],[w*.26,.98,nose+.45],[-w*.26,.98,nose+.45]],glass);
-      panel(altBody,[[-w*.28,1.28,mid+.2],[w*.28,1.28,mid+.2],[w*.34,1.05,tail-.15],[-w*.34,1.05,tail-.15]],glass);
-    }else{
-      roundedBlock(altBody,w*.96,.55,span*.7,[0,1.12,mid+.05],paint,.05);
-      roundedBlock(altBody,w*.9,.14,1.15,[0,.98,nose+.7],paint,.04);
-      panel(altBody,[[-w*.3,1.28,nose+.9],[w*.3,1.28,nose+.9],[w*.26,1.02,nose+.48],[-w*.26,1.02,nose+.48]],glass);
-      for(let i=0;i<7;i++)box(altBody,[w*.42,.012,.04],[0,.78+i*.035,nose+.02],trim);
-    }
-    for(const side of [-1,1]){box(altBody,[.2,.08,.05],[side*w*.28,.78,nose+.01],lamp);box(altBody,[.16,.12,.05],[side*w*.3,.7,tail-.02],red);}
-    altUnder=new THREE.Group();altUnder.userData.note='Generic frame for this stand-in. Not this vehicle\'s chassis and not the Grand Caravan underside.';root.add(altUnder);
-    roundedBlock(altUnder,.07,.07,span*.78,[-.26,.28,mid],trim,.02);
-    roundedBlock(altUnder,.07,.07,span*.78,[.26,.28,mid],trim,.02);
-    roundedBlock(altUnder,.62,.1,.5,[0,.3,ax.rear-.3],dark,.04);
-    if(bodyStyle==='pickup'){roundedBlock(altUnder,.05,.05,span*.4,[0,.32,.15],alloy,.01);roundedBlock(altUnder,w*.7,.08,.1,[0,.3,ax.rear],trim,.02);}
-    else if(bodyStyle==='crossover')roundedBlock(altUnder,.48,.14,.38,[0,.34,ax.front+.2],trim,.03);
-    else roundedBlock(altUnder,.34,.12,.5,[0,.32,ax.front+.35],trim,.03);
+    const built=window.VehicleBodies.build({THREE,profile,materials:{paint,glass,sideWindowGlass,dark,lamp,red,trim,bright,rubber,alloy}});
+    altBody=built.body;altBody.userData.note=standInNote;root.add(altBody);
+    altUnder=built.under;root.add(altUnder);
+    const ax=built.axles;
     wheelGroups.forEach(wheel=>{
       const front=wheel.userData.axle==='front';
+      const k=built.wheelRadius/tireRadius;
+      const section=(profile.model.bodyIn.tire[0])/225;
+      wheel.scale.set(section,k/root.scale.y,k);
       wheel.userData.z=front?ax.front:ax.rear;
       wheel.userData.track=front?ax.trackFront:ax.trackRear;
-      wheel.position.set(wheel.userData.side*wheel.userData.track,wheelCenterY,wheel.userData.z);
+      wheel.position.set(wheel.userData.side*wheel.userData.track,(built.wheelRadius+.075)/root.scale.y,wheel.userData.z);
     });
   }
 
