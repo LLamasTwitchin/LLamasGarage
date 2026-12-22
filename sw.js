@@ -1,5 +1,5 @@
 /* Offline cache for the guide. Relative paths keep GitHub Pages and a local server in the same scope. */
-const CACHE='gc-guide-v28';
+const CACHE='gc-guide-v29';
 const FILES=[
   './',
   './index.html',
@@ -20,7 +20,15 @@ const FILES=[
   './assets/docs/2012-dodge-grand-caravan-tipm-reference.pdf'
 ];
 self.addEventListener('install',event=>{
-  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));
+  event.waitUntil((async()=>{
+    const cache=await caches.open(CACHE);
+    await Promise.all(FILES.map(async path=>{
+      const response=await fetch(path+'?v='+CACHE,{cache:'reload'});
+      if(!response.ok)throw new Error(path);
+      await cache.put(path,response);
+    }));
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener('activate',event=>{
   event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
