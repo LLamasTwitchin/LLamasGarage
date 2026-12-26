@@ -95,7 +95,7 @@
           affects:'The owner lookup marks this recall incomplete on this Sorento. The public summary says certain 2011 Sorento vehicles. It does not name a 2.4L, a 3.5L, a bearing, or a build date. A dealer VIN check decides inclusion. This page did not store the VIN.',
           issue:'NHTSA summary: an engine-compartment fire can occur while driving.',
           risk:'A fire increases the risk of injury.',
-          remedy:'Dealers install knock-sensor detection software and replace the engine if necessary, at no charge. Owner letters were mailed 9 February 2024. Kia campaign SC291. This campaign does not prove the stall is an engine failure.'
+          remedy:'Dealers install knock-sensor detection software and replace the engine if necessary, at no charge. Owner letters were mailed 9 February 2024. Kia campaign SC291. The owner reports the stall resolved after wiring repairs. This leaves the recall status unchanged.'
         },
         {
           date:'10 June 2015',

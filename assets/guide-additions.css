@@ -103,6 +103,17 @@ html.alt-vehicle a.alt-only{display:block}
 .case-block ul{margin:6px 0 0 18px}
 .case-block p{margin:6px 0}
 .guide-panel{top:calc(var(--nav-h,108px) + 8px)}
+#troubleshooting{min-width:0}
+.guide-branches li+li{margin-top:10px}
+.guide-branches li strong{display:block;margin-bottom:2px;color:var(--ink)}
+@media screen and (max-width:800px){
+  [data-vehicle-profile="kia-sorento-2011"] .tabbar .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 3px;padding:0 6px;flex-basis:100%}
+  [data-vehicle-profile="kia-sorento-2011"] .tab{min-height:36px;padding:5px 2px 3px;font-size:12px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+  [data-vehicle-profile="kia-sorento-2011"] .vehicle-switch{padding:4px 12px}
+}
+@media screen and (max-width:480px){
+  [data-vehicle-profile="kia-sorento-2011"] .tabbar .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 html.contrast .tabbar{background:#000;border-bottom-color:#fff}
 @media(max-width:600px){
   html{scroll-padding-top:var(--nav-h,96px)}

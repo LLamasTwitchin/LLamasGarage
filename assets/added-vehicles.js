@@ -422,11 +422,11 @@
       id:'kia-sorento-2011',
       identity:{year:2011,make:'Kia',model:'Sorento',market:null,trim:null,powertrain:null},
       coverage:{
-        ownerGuide:'No Kia owner PDF is loaded. Engine-bay fuse rows are a secondary transcription.',
+        ownerGuide:'Find the 2011 Sorento manual through Kia in the Case log. Engine-bay fuse rows are a secondary transcription.',
         userFuseImages:false,
         serviceManual:false,
         trimVerified:false,
-        options:'Engine is not known. Kelley Blue Book lists a 2.4L inline-four and a 3.5L V6 for 2011. This page does not choose. The owner report is a start-then-die after an alternator replacement, with a battery that tested good, plus two incomplete recalls.'
+        options:'Engine is not known. Kelley Blue Book lists a 2.4L inline-four and a 3.5L V6 for 2011. This page does not choose. The engine now runs normally after wiring repairs. The shifter is stuck in Park. The last owner lookup showed two incomplete recalls.'
       },
       model:{
         kind:'three-webgl-procedural',
@@ -445,6 +445,7 @@
       },
       data:{
         fuses:[
+          bayFuse(22,15,'STOP LP brake lights and stop lamp switch',{group:'Lighting & visibility',limit:'StartMyCar engine-bay row 22. The U.S. 2011 Sorento manual lists STOP LP at 15 A. Identify it by label on your cover. The row number may differ.'}),
           bayFuse(8,15,'F/PUMP fuel pump'),
           bayFuse('R2',0,'F/PUMP fuel pump relay',{kind:'relay'}),
           bayFuse(1,20,'ECU 3 engine control'),
@@ -465,23 +466,46 @@
         groupInfo:{},
         guides:[
           {
+            title:'Stuck in Park',
+            reason:'Removing multiple GPS trackers and restoring the OEM wiring fixed the stall. The engine starts, stays running and shuts off normally. The lever still won’t leave Park. No shift-lock checks have been done yet.',
+            checks:[
+              'Stay outside, away from structures until recall 23V652 is complete. On a slope, the vehicle’s weight can bind the parking pawl. Call for recovery instead of pushing, rocking or forcing the lever.',
+              'On level ground, set the parking brake firmly and chock the wheels. Keep the engine off. With the ignition ON, leave the lever in P and keep everyone clear of the vehicle’s path.',
+              'Use a reflection or a helper standing to one side. Press and release the brake. Do both rear brake lights and the high center light come on and go off together? Listen for a click at the shifter and check that the dash shows P.',
+              'Switch the ignition off before looking for a loose pedal-switch plug, damaged insulation, leftover taps or disturbed grounds near the former tracker connections. Have a technician verify suspect repairs against the factory diagram.'
+            ],
+            branches:[
+              ['All brake lights dark','Check the under-hood STOP LP fuse. The U.S. manual lists 15 A. Match the cover and use only the specified type and rating. If it blows again, stop and have the short traced. Never fit a larger fuse. With a good fuse, have the switch feed, output and connector tested.'],
+              ['Lights stay on or flicker','Check pedal return, the stopper pad and switch alignment. A shop can replace a missing pad, adjust the switch to Kia specifications or replace a faulty switch. If only one lamp fails, check that lamp, socket and ground separately.'],
+              ['Lights work, no click','Have a shop save codes and compare live brake, ignition and Park signals with pedal movement and lever position. Check battery voltage under load, terminals, grounds, fuses and the shift-lock solenoid connector. Working lamps alone cannot confirm the controller sees the brake.'],
+              ['Brake input is correct','Have a technician test power and the release command at the shifter using the correct wiring diagram. Trace missing signals through the harness, connectors and controller before replacing parts. If the command arrives but the lock sticks, inspect the solenoid and latch and replace the failed part.'],
+              ['Click but still locked','Look for debris or a sticky spill around the gate. Have the shop check the lock cam, lever and cable for binding, then the transmission selector and internal parking mechanism if the external parts move freely.'],
+              ['Lever moves but the dash still shows P','Secure the vehicle and arrange a tow. Have the cable ends, bushings, adjustment and transmission range switch checked. Do not rely on the displayed gear to hold the vehicle.']
+            ],
+            branch:'If the lever stays locked, arrange a tow. For loading, the operator can follow the shift-lock override on page 5-18 of the 2011 manual with the brake held. If it releases, check the interlock first. If it resists, stop and check for binding. Kia calls for immediate inspection.',
+            meaning:'The shift lock needs a brake signal. Ask Kia to check the VIN and repair history for stop-lamp switch recall SC098 (13V114). If the switch was previously replaced, have Kia check for the incorrect adapter described in bulletin PS252. It can reverse switch polarity. SC124 (15V626) covers release without braking, the opposite symptom. Neither campaign was listed as open in the last owner lookup. See the Case log for sources.',
+            stop:'Never force the shifter or bypass the interlock to drive. Before driving, have the repair verified on level ground. All brake lights must follow the pedal, the lever must stay locked until braking, and the gear display must match the selector.',
+            refs:[22],
+            aliases:['stuck in park','wont shift','won’t shift','cannot shift','shift lock','interlock','brake light','stop lamp','solenoid','GPS','shift cable','SC098','PS252']
+          },
+          {
             title:'Park outside — two open recalls',
-            reason:'The owner lookup pasted 13 December 2026 lists two incomplete recalls. One of them says an engine-compartment fire can start while the vehicle is parked. That instruction comes before the stall diagnosis. The VIN is not stored here.',
+            reason:'The owner lookup pasted 13 December 2026 lists two incomplete recalls. One of them says an engine-compartment fire can start while the vehicle is parked. Keep the Sorento outside and away from structures until 23V652 is complete. The VIN is not stored here.',
             checks:[
               '23V652, Kia SC284. The same lookup lists manufacturer recall number SC284XM. Status on that lookup: Recall Incomplete. The hydraulic electronic control unit may short and start a fire in the engine compartment while parked or while driving.',
               'Until that repair is done, park outside and away from structures. The stated remedy is a dealer replacement of the HECU fuse, at no charge. Kia customer service is 1-800-333-4542.',
               '23V877, Kia SC291. Status on that lookup: Recall Incomplete. The record says an engine-compartment fire can occur while driving. The stated remedy is knock-sensor detection software and an engine replacement if Kia finds it necessary, at no charge.',
               'The NHTSA summary retrieved the same day does not name an engine size, a connecting-rod bearing, or a build date for 23V877. A dealer check is what decides inclusion.'
             ],
-            meaning:'An incomplete recall is a campaign the lookup still shows as open. It does not prove the HECU has shorted, and it does not prove the engine is the reason this Sorento dies after it starts. It does mean the park-outside instruction is current.',
-            branch:'If the lookup still says incomplete, the next step for those two campaigns is the dealer, not a fuse pulled from this page. The stall observations below are a separate list.',
-            stop:'Park outside and away from structures until 23V652 is completed. Do not keep diagnosing a stall in a garage while that fire instruction is open. Do not replace an engine from this page.',
+            meaning:'An incomplete recall is a campaign the lookup still shows as open. Restoring the wiring fixed the starting issue. It does not close either recall or identify why the shifter is locked.',
+            branch:'If the lookup still says incomplete, the next step for those two campaigns is the dealer, not a fuse pulled from this page. Ask Kia to verify the current status of both repairs.',
+            stop:'Park outside and away from structures until 23V652 is completed. If the shifter prevents moving it safely, arrange professional recovery.',
             refs:[],
             aliases:['recall','23V652','23V877','SC284','SC291','fire','HECU','park outside']
           },
           {
-            title:'Starts, then dies',
-            reason:'The owner report says the engine will not stay running. The alternator was just replaced and the battery tested good. That report does not clear the charging path, and it does not name the failed part.',
+            title:'Resolved · Starts, then dies',
+            reason:'The owner removed multiple GPS trackers and restored the factory wiring. The engine now starts, stays running and shuts off normally. Use these checks only if the stall returns.',
             checks:[
               'Write down how long it runs: about two seconds, a few seconds of driving, or only at idle. Write down whether it dies again on the next start.',
               'On the next start-and-die, look at the security lamp. A lamp that flashes as it dies is the immobilizer pattern on this page. A lamp that stays off does not clear that system. It only means this observation was not seen.',
@@ -489,7 +513,7 @@
               'While a helper cranks, watch the tachometer. A needle that stays at zero is a reason to scan for a crankshaft-position code such as P0335. A needle that moves means this observation was not the one in front of you.',
               'Scan and save pending and history codes before anyone clears them. This page cannot read the car.'
             ],
-            meaning:'A new alternator and a good battery test remove two easy answers. They do not prove the engine, the fuel pump, the immobilizer, or a sensor has failed. Each observation above picks a different next check.',
+            meaning:'The earlier alternator replacement and good battery test did not explain the stall. Each observation above picks a different next check.',
             branch:'Flashing security lamp: security-light guide. No prime sound: fuel-pump guide. Tach stays at zero: tach guide. None of those: record what you saw and scan before replacing a part.',
             stop:'If it dies in traffic, do not keep driving it to reproduce the stall. Park outside while 23V652 is incomplete. Do not bypass the immobilizer, jumper the fuel pump, or unplug the crankshaft sensor as a test from this page.',
             refs:[8,'R2',33],
@@ -541,24 +565,24 @@
             aliases:['CKP','P0335','crank sensor','tach','rpm','no rpm']
           },
           {
-            title:'Alternator was just replaced',
-            reason:'The owner report says the alternator is new and the battery tested good. A new alternator can still be wired wrong, and a battery test does not watch the voltage while the engine is dying.',
+            title:'Earlier alternator replacement',
+            reason:'The owner reported a replacement alternator and a good battery test before the wiring repair. These checks apply if charging trouble returns.',
             checks:[
               'With the key off, look at the alternator connector, the B+ cable nut, and the battery terminals. They should be seated, tight, and not green or melted. Look. Do not pull the 175 A ALT fuse with the cable connected as a casual step.',
               'The secondary table lists fuse 33 as a 175 A ALT feed, fuse 20 as 30 A IGN1, and fuse 17 as 40 A IGN2. Confirm those labels on the cover before you touch them.',
               'A charge warning that comes on as the engine dies belongs in the notes. A warning that never comes on does not prove the new alternator is charging.',
               'A Remy-alternator software campaign was not in the 2011 Sorento recall file retrieved 13 December 2026. It is not used on this page.'
             ],
-            meaning:'Replacing the alternator answers the question of a worn alternator only if the new one is actually connected and charging. This report does not include a running voltage. The stall can still be fuel, immobilizer, a sensor, or the open engine campaign.',
-            branch:'If a connector at the alternator is loose, seat it and see whether the stall changes. If the connections look intact, the alternator job is not the next part to buy. Use the other observations.',
+            meaning:'The earlier report did not include running voltage. Confirm charging performance before buying another alternator.',
+            branch:'If a connection looks loose or heat damaged, have it inspected with the engine off.',
             stop:'Do not short the alternator output to the case to "test" it. Do not run the engine with the B+ cable off. A loose charging cable can spark, and 23V652 already says park outside.',
             refs:[33,17,20],
             aliases:['alternator','charging','battery','ALT','IGN1','IGN2']
           }
         ],
         components:{
-          battery:{label:'Battery',zone:'bay',pos:[-.55,-1.45,1.12],role:'The owner report says the battery tested good. This marker is approximate. A good test does not measure voltage while the engine is dying.',refs:['Owner report · battery test'],color:'#d5b444'},
-          alternator:{label:'Alternator',zone:'bay',pos:[.55,-1.15,.85],role:'The owner report says the alternator was just replaced. The marker is not a measured mount. Check the connector and the B+ cable by looking. The secondary table lists a 175 A ALT fuse.',refs:['Owner report · new alternator','Engine-bay transcription · fuse 33'],color:'#d08a3a'},
+          battery:{label:'Battery',zone:'bay',pos:[-.55,-1.45,1.12],role:'The owner report says the battery tested good. This marker is approximate. The owner did not report a voltage reading at the shifter.',refs:['Owner report · battery test'],color:'#d5b444'},
+          alternator:{label:'Alternator',zone:'bay',pos:[.55,-1.15,.85],role:'The alternator was replaced before the wiring repair. The marker is not a measured mount. Check the connector and the B+ cable by looking. The secondary table lists a 175 A ALT fuse.',refs:['Owner report · new alternator','Engine-bay transcription · fuse 33'],color:'#d08a3a'},
           engine:{label:'Engine',zone:'bay',pos:[.15,-.85,.95],role:'Engine size is not known. Kelley Blue Book lists a 2.4L and a 3.5L for 2011. 23V877 can include an engine replacement if Kia finds it necessary. This marker is not a teardown and it does not mean the engine has failed.',refs:['NHTSA 23V877 · Kia SC291'],color:'#608f87'},
           fuelPump:{label:'Fuel pump',zone:'under',pos:[0,.85,.36],role:'Listen here, at the tank, for a short prime when the key is turned ON. The marker is the tank area, not a pump diagram. Silence is the reason to look at fuse 8 and relay R2 on the cover.',refs:['Engine-bay transcription · F/PUMP'],color:'#c4a242'},
           fuelRelay:{label:'R2 pump relay',zone:'bay',pos:[.35,-1.55,.7],role:'Secondary transcription: engine-compartment relay R2 is the fuel-pump relay, next to 15 A fuse 8. This marker is not the box location. The cover label wins.',refs:['Engine-bay transcription · R2'],color:'#df7540'},
@@ -569,11 +593,11 @@
         scenarios:{
           stall:{
             needs:['lamp','prime','tach'],
-            name:'Starts, then dies',
-            level:'CASE STUDY · OBSERVATIONS',
+            name:'Resolved · Starts, then dies',
+            level:'EARLIER STALL · SIMULATION',
             copy:'Practice the three observations for an engine that starts and then dies. The readings are written for the lesson. They are not from this Sorento. The open fire recall is not diagnosed here.',
             target:'fuelRelay',
-            symptom:'Starts, then dies',
+            symptom:'Resolved · Starts, then dies',
             cause:'the lesson only records which observation showed up. It does not condemn the pump, the key reader, or the crankshaft sensor',
             interrupt:'PATTERN ONLY · NO PART CONDEMNED',
             tests:[
@@ -593,7 +617,7 @@
             level:'CASE STUDY · PARK OUTSIDE',
             copy:'Practice the owner lookup. Two campaigns are still incomplete. The VIN is not in the lesson.',
             target:'engine',
-            symptom:'Recall incomplete',
+            symptom:'Park outside — two open recalls',
             cause:'the lesson treats 23V652 as a park-outside instruction and 23V877 as a dealer software and engine inspection, not as a part you buy from the stall notes',
             interrupt:'PARK OUTSIDE · TRAINING',
             tests:[
@@ -611,12 +635,19 @@
       caseLog:{
         kicker:'OWNER CASE STUDY',
         title:'2011 Kia Sorento',
-        lede:'The engine starts and then dies. The alternator was just replaced and the battery tested good. The owner lookup also shows two incomplete recalls, one of which says park outside because of a fire risk. No VIN is stored. The 3D body matches the 183.9 x 74.2 x 67.3 inch row. It is not factory CAD.',
+        featuredGuide:'Stuck in Park',
+        summary:'The engine runs again after the wiring repair. The shifter is still stuck in Park. Park outside and away from structures until recall 23V652 is complete.',
+        lede:'I removed multiple GPS trackers and restored the wiring to OEM. The engine now starts, stays running and shuts off normally. I still can’t shift out of Park. I haven’t checked the shift lock yet, so the cause is still unknown.',
         blocks:[
+          {h:'Stuck in Park · first checks',p:['Keep the Sorento outside and away from structures until recall 23V652 is complete. Do not force the lever or drive it.'],items:[
+            'On level ground, set the parking brake and chock the wheels. Keep the engine off and turn the ignition to ON.',
+            'Press and release the brake pedal. Check whether all three brake lights turn on and off, and listen for a click at the shifter.',
+            'Open “Stuck in Park” in the top navigation for possible causes and next steps based on what you observe.'
+          ]},
           {h:'Park outside first',p:['The lookup pasted 13 December 2026 says two recalls are unrepaired. Status on both: Recall Incomplete.','23V652, reported 25 September 2023. The lookup lists manufacturer recall number SC284XM, and the remedy text says Kia campaign SC284. Certain 2011-2014 Sorento vehicles are in the population the lookup states. The public NHTSA file also names other Kia models for the same campaign. The hydraulic electronic control unit may short and start an engine-compartment fire while parked or driving. Park outside, away from structures, until the dealer replaces the HECU fuse at no charge. Kia customer service is 1-800-333-4542.','This marker is not the HECU. Do not pull a fuse from this page and call the recall done.'],items:[]},
           {h:'Second open campaign',p:['23V877, reported 21 December 2023. Manufacturer recall number SC291. Certain 2011 Sorento vehicles. An engine-compartment fire can occur while driving. The dealer installs knock-sensor detection software and replaces the engine if necessary, at no charge. Owner letters were mailed 9 February 2024.','The NHTSA summary retrieved 13 December 2026 does not name a 2.4L, a 3.5L, a connecting-rod bearing, or a build date. Inclusion is a dealer VIN check. This page does not store a VIN, so it does not say this engine is included beyond what the owner lookup already marked incomplete.'],items:[]},
-          {h:'Starts, then dies',p:['Order of observation, after the car is parked outside: security lamp during the stall, fuel-pump prime with the key ON, tachometer while cranking, then a scan saved before anyone clears it.','A flashing security lamp is the immobilizer pattern. The reader is the antenna ring at the key cylinder or the SMARTRA unit. Try the other key if you have one. There is no bypass on this page.','No prime hum: the secondary table says engine-bay fuse 8 is the 15 A fuel pump and relay R2 is the fuel-pump relay. Follow the cover if it disagrees. Replace an open fuse once at the cover rating. Do not jumper the pump.','Tach stays at zero, or a stored P0335: test the crankshaft-position circuit. The code does not prove the sensor failed. The engine size is unknown, so there is no sensor location on the model.','A new alternator and a good battery test are the owner report. Look at the connector and the B+ cable. Do not use that report as a running-voltage measurement.'],items:[]},
-          {h:'Engine-bay fuse transcription',p:['StartMyCar publishes an engine-compartment table for the 2011 Sorento XM and cites the 2011 owner manual. Retrieved 13 December 2026. It is not a photograph of this cover. Rows used here: fuse 8, 15 A, F/PUMP; relay R2, F/PUMP; fuses 1, 6, 9, and 12 for ECU or TCU; fuses 2 through 5 for sensors; fuse 17, 40 A, IGN2; fuse 20, 30 A, IGN1; fuse 33, 175 A, ALT; relays R8, R13, and R14 for the starter.','The same page shows two different interior panels. Their numbers do not match, so no interior row is listed. A smart-key or starter fuse may exist. Read it on the cover.','Multi-fuse blocks on that engine table have no amp rating in the transcription. They are omitted rather than guessed.'],items:[]},
+          {h:'Resolved · Starts, then dies',p:['Removing the GPS trackers and restoring the factory wiring resolved the earlier stall. These notes are for reference if it returns.','A flashing security lamp is the immobilizer pattern. The reader is the antenna ring at the key cylinder or the SMARTRA unit. Try the other key if you have one. There is no bypass on this page.','No prime hum: the secondary table says engine-bay fuse 8 is the 15 A fuel pump and relay R2 is the fuel-pump relay. Follow the cover if it disagrees. Replace an open fuse once at the cover rating. Do not jumper the pump.','Tach stays at zero, or a stored P0335: test the crankshaft-position circuit. The code does not prove the sensor failed. The engine size is unknown, so there is no sensor location on the model.','The earlier report mentioned an alternator replacement and a good battery test. Look at the connector and the B+ cable. Do not use that report as a running-voltage measurement.'],items:[]},
+          {h:'Engine-bay fuse transcription',p:['StartMyCar publishes an engine-compartment table for the 2011 Sorento XM and cites the 2011 owner manual. Retrieved 13 December 2026. It is not a photograph of this cover. The STOP LP brake-light fuse appears as row 22, 15 A. Other rows include fuse 8, 15 A, F/PUMP; relay R2, F/PUMP; fuses 1, 6, 9, and 12 for ECU or TCU; fuses 2 through 5 for sensors; fuse 17, 40 A, IGN2; fuse 20, 30 A, IGN1; fuse 33, 175 A, ALT; relays R8, R13, and R14 for the starter.','The same page shows two different interior panels. Their numbers do not match, so no interior row is listed. A smart-key or starter fuse may exist. Read it on the cover.','Multi-fuse blocks on that engine table have no amp rating in the transcription. They are omitted rather than guessed.'],items:[]},
           {h:'Other 2011 campaigns, not confirmed open here',p:['The public NHTSA recalls-by-vehicle file for a 2011 Kia Sorento, retrieved 13 December 2026, returned eight rows. The two above are the ones the owner lookup marked incomplete. These six are not claimed as open on this vehicle. This is not a ranking.'],items:[
             '15V626, Kia SC124. Brake-shift interlock. Certain 2011-2013 Sorento vehicles built 19 October 2009 through 31 January 2013. The shifter may come out of Park without the brake.',
             '13V114, Kia SC098. Stop-lamp switch. The file includes certain 2007-2011 Sorento vehicles. Brake lights, cruise, shift interlock, and push-button start can misbehave.',
@@ -626,9 +657,14 @@
             '11E041. Curt aftermarket tow-harness converter, not a Kia production campaign. Only if that Curt harness was installed.'
           ]},
           {h:'Published exterior',p:['Kelley Blue Book lists 183.9 inches long, 74.2 inches wide, and 67.3 inches high for three trims, and 183.5 by 74.2 by 68.3 for the SX. Wheelbase is 106.3 inches on all four rows. Fuel is 18 gallons. The width column is also labeled width with mirrors at 74.2. Edmunds lists 74.2 as width without mirrors on those trims. The model uses 183.9, 74.2, and 67.3. Track is 63.7 front and 63.8 rear from the same spec family, not from the KBB row. A 184.4 inch export row lists overhangs 37.2 / 40.9. This shell keeps the 106.3 inch wheelbase and shortens those overhangs to 36.96 / 40.64 so they close on 183.9. Tire P235/65R17 is the base size. The rocker is the 7.5 inch ground clearance Edmunds and Kelley Blue Book list on this 183.9 by 67.3 row. Paint is unknown. The gray is a teaching color.'],items:[]},
-          {h:'What this profile does not have',p:['No VIN, no owner-manual PDF, and no photo of this fuse cover. The Grand Caravan TIPM, walks, and quiz are a different vehicle. A service campaign about a Remy alternator and an ECM update was not in the recall file retrieved 13 December 2026, so it is not used. The stall notes do not say which part failed.'],items:[]}
+          {h:'What this profile does not have',p:['No VIN, local owner-manual PDF or photo of this fuse cover. The Grand Caravan TIPM, walks, and quiz are a different vehicle. A service campaign about a Remy alternator and an ECM update was not in the recall file retrieved 13 December 2026, so it is not used. The cause of the shift lock issue is still unknown.'],items:[]}
         ],
         links:[
+          {href:'https://owners.kia.com/us/en/manuals.html',label:'Kia manuals · 2011 Sorento · shift lock 5-18 and engine compartment fuses'},
+          {href:'https://www.nhtsa.gov/recalls',label:'NHTSA recall lookup by VIN'},
+          {href:'https://static.nhtsa.gov/odi/rcl/2013/RCRIT-13V114-6130.pdf',label:'Kia SC098 · brake switch'},
+          {href:'https://static.nhtsa.gov/odi/tsbs/2013/MC-10090438-5448.pdf',label:'Kia PS252 · incorrect adapter'},
+          {href:'https://static.nhtsa.gov/odi/rcl/2015/RCRIT-15V626-8157.pdf',label:'Kia SC124 · shift interlock'},
           {href:'https://api.nhtsa.gov/recalls/recallsByVehicle?make=kia&model=sorento&modelYear=2011',label:'NHTSA 2011 Sorento recall file'},
           {href:'https://www.nhtsa.gov/vehicle/2011/KIA/SORENTO',label:'NHTSA 2011 Sorento vehicle page'},
           {href:'https://www.startmycar.com/us/kia/sorento/info/fusebox/2011',label:'StartMyCar 2011 Sorento fuse transcription'},
@@ -636,8 +672,8 @@
         ]
       },
       provenance:{
-        manual:null,
-        report:'Owner stall report and owner recall lookup, pasted 13 December 2026. VIN excluded. Alternator replaced, battery tested good, 23V652 and 23V877 incomplete.',
+        manual:'https://owners.kia.com/us/en/manuals.html',
+        report:'Owner stall report and owner recall lookup, pasted 13 December 2026. VIN excluded. Alternator replaced, battery tested good, 23V652 and 23V877 incomplete. Owner update after tracker removal and OEM wiring repair confirms normal engine operation and a shifter stuck in Park.',
         fuseTranscription:'https://www.startmycar.com/us/kia/sorento/info/fusebox/2011',
         dimensions:'https://www.kbb.com/kia/sorento/2011/specs/',
         recalls:'NHTSA recallsByVehicle, Kia Sorento, 2011, retrieved 13 December 2026. Count 8. Not a VIN lookup. Open status of 23V652 and 23V877 is the owner lookup.'
