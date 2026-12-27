@@ -28,7 +28,7 @@ if(!lab.includes('not a professional certificate'))fail('quiz must say it is not
 if(!lab.includes('not connector pin numbers'))fail('component roles must reject pin numbers');
 if(/\bpin\s*\d+/i.test(lab))fail('component library invented a pin number');
 if(!comms.includes('10051775')||!comms.includes('not a fuse'))fail('manufacturer communication record is missing its limit');
-if(!sw.includes('gc-guide-v31'))fail('service worker cache is not gc-guide-v31');
+if(!sw.includes('gc-guide-v32'))fail('service worker cache is not gc-guide-v32');
 if(!sw.includes('./assets/vehicle-bodies.js')||!sw.includes('./assets/added-vehicles.js'))fail('vehicle body scripts are not in the offline cache');
 if(!html.includes('assets/vehicle-bodies.js'))fail('vehicle-bodies.js is not linked from index.html');
 if(!html.includes('assets/added-vehicles.js')||!html.includes('id="vehicle-switch"'))fail('vehicle switch is not wired from index.html');
@@ -37,6 +37,10 @@ if(!added.includes('jeep-grand-cherokee-2004')||!added.includes('mazda-b4000-199
 if(!added.includes('23V652')||!added.includes('23V877')||!added.includes('F/PUMP')||!added.includes("'R2'"))fail('Sorento recall or fuel-pump row is missing');
 const profileWindow={VehicleBodies:require('../assets/vehicle-bodies.js')};
 require('node:vm').runInNewContext(added,{window:profileWindow});
+const jeepWindows='./assets/docs/2004-Jeep-Laredo-Windows.pdf';
+const jeep=profileWindow.extraVehicleProfiles['jeep-grand-cherokee-2004'];
+if(jeep.caseLog.links.find(link=>link.featured)?.href!==jeepWindows)fail('Jeep window checklist is missing from the profile');
+if(!fs.existsSync(path.join(root,jeepWindows))||!sw.includes(jeepWindows))fail('Jeep window PDF is missing from the site or offline cache');
 const sorento=profileWindow.extraVehicleProfiles['kia-sorento-2011'];
 const park=sorento.data.guides.find(g=>g.title===sorento.caseLog.featuredGuide);
 if(!park?.branches?.length || park.title!=='Stuck in Park')fail('Sorento Park shortcut needs a troubleshooting guide');

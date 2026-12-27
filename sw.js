@@ -1,5 +1,5 @@
 /* Offline cache for the guide. Relative paths keep GitHub Pages and a local server in the same scope. */
-const CACHE='gc-guide-v31';
+const CACHE='gc-guide-v32';
 const FILES=[
   './',
   './index.html',
@@ -17,6 +17,7 @@ const FILES=[
   './assets/three-r145.min.js',
   './assets/OrbitControls-r145.js',
   './assets/icon-192.png',
+  './assets/docs/2004-Jeep-Laredo-Windows.pdf',
   './assets/docs/2012-dodge-grand-caravan-tipm-reference.pdf'
 ];
 self.addEventListener('install',event=>{

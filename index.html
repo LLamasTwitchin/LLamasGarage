@@ -7,6 +7,8 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <title>2012 Grand Caravan | Interactive Electrical Learning Lab</title>
 <style>
+  .hero .checklist-link{display:block;width:fit-content;margin-top:10px;color:#ffbd85;font-weight:700;text-underline-offset:3px}
+  @media print{.hero .checklist-link{color:inherit}}
   :root{--ink:#151a1d;--ink2:#20282b;--panel:#f3f0e9;--panel2:#e8e4db;--line:#c9c4b9;--muted:#667075;--white:#f9f8f3;--orange:#ff8a3d;--orange2:#cb562a;--teal:#2e8b83;--red:#a83e35;--yellow:#e5b852;--blue:#4b78ac;--green:#427e65;--shadow:0 18px 50px #070b0d55}
   *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:radial-gradient(ellipse at 88% 0%,#263134 0,transparent 42%),var(--ink);color:var(--white);font:15px/1.5 "Segoe UI",system-ui,sans-serif} button,input,select{font:inherit} button{cursor:pointer} a{color:inherit} :focus-visible{outline:3px solid #ffb76b;outline-offset:3px}
   .shell{max-width:1440px;margin:auto;padding:28px clamp(14px,3vw,42px) 56px}.topline{display:flex;justify-content:space-between;gap:16px;align-items:center;border-bottom:1px solid #ffffff21;padding-bottom:17px;color:#aeb8b8;font:700 11px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.13em;text-transform:uppercase}.brand{display:flex;gap:9px;align-items:center}.brand-mark{width:27px;height:27px;display:grid;place-items:center;background:var(--orange);color:#161b1d;clip-path:polygon(0 0,100% 0,100% 74%,74% 100%,0 100%);font-weight:900;font-size:14px;letter-spacing:0}.topline a{color:#c3cfcc;text-decoration:none}.topline a:hover{color:white}
@@ -473,6 +475,16 @@ function applyVehicleChrome(){
   if(title)title.innerHTML=identity.model+' <span>interactive electrical lab</span>';
   const hero=document.querySelector('.hero p');
   if(hero)hero.textContent=activeProfile.caseLog?.summary||(alt?'Orbit a body built to the published exterior inches, read the owner case log, and practice only the lesson that log supports. The surface is not factory CAD.':'Orbit a locally rendered 3D training model, inspect its labeled systems, and practice diagnosing common circuit symptoms.');
+  const printable=activeProfile.caseLog?.links?.find(link=>link.featured);
+  if(hero&&printable){
+    const link=document.createElement('a');
+    link.href=printable.href;
+    link.target='_blank';
+    link.rel='noopener';
+    link.textContent=printable.label+' ↗';
+    link.className='checklist-link';
+    hero.appendChild(link);
+  }
   const eyebrow=document.querySelector('.hero .eyebrow');
   if(eyebrow)eyebrow.textContent=alt?'Case study · owner log':'Service bay notes · 01 / TIPM';
   const stamp=document.querySelector('.vehicle-stamp div');

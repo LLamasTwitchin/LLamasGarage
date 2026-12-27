@@ -25,6 +25,8 @@ Primary vehicle reference: [2012 Dodge Grand Caravan Owner Guide](https://vehicl
 
 ## Live guide
 
+The [2004 Jeep Grand Cherokee Laredo window checklist](./assets/docs/2004-Jeep-Laredo-Windows.pdf) covers dropped or tilted glass and power-window troubleshooting. It is also linked from the [Jeep profile](https://llamastwitchin.github.io/LLamasGarage/#vehicle=jeep-grand-cherokee-2004).
+
 https://llamastwitchin.github.io/LLamasGarage/#vehicle=kia-sorento-2011
 
 Check the screenshot-index and cavity split with `node scripts/check-guide.js`.

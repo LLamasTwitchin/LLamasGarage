@@ -120,6 +120,7 @@
           {h:'What this profile does not have',p:['No owner guide, no fuse-cover transcription, and no service manual are loaded. The Grand Caravan TIPM list, diagrams, walks, and quiz stay on that vehicle. The learning-hub note about fuse rating cites the 2012 Grand Caravan owner guide. It is not a rule transcribed for this Jeep.'],items:[]}
         ],
         links:[
+          {href:'./assets/docs/2004-Jeep-Laredo-Windows.pdf',label:'Laredo window repair checklist (PDF, 2 pages)',featured:true},
           {href:'https://jeepspecs.com/models/jeep-grand-cherokee/2004-dimensions-and-specifications/',label:'JeepSpecs 2004 WJ dimensions'},
           {href:'https://www.kbb.com/jeep/grand-cherokee/2004/specs/',label:'Kelley Blue Book 2004 Grand Cherokee specs'},
           {href:'https://api.nhtsa.gov/recalls/recallsByVehicle?make=jeep&model=grand%20cherokee&modelYear=2004',label:'NHTSA 2004 Grand Cherokee recall file'}
