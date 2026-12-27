@@ -261,7 +261,8 @@
         ],
         links:[
           {href:'https://www.kbb.com/mazda/b-series-cab-plus/1994/specs/',label:'Kelley Blue Book 1994 B-Series Cab Plus'},
-          {href:'https://www.carsdirect.com/mazda/b4000/1994/specs',label:'CarsDirect 1994 B4000 specs'}
+          {href:'https://www.carsdirect.com/mazda/b4000/1994/specs',label:'CarsDirect 1994 B4000 specs'},
+          {href:'https://www.cars.com/research/mazda-b4000/',label:'Cars.com Mazda B4000 research'}
         ]
       },
       provenance:{
