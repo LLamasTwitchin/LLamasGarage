@@ -28,10 +28,14 @@ if(!lab.includes('not a professional certificate'))fail('quiz must say it is not
 if(!lab.includes('not connector pin numbers'))fail('component roles must reject pin numbers');
 if(/\bpin\s*\d+/i.test(lab))fail('component library invented a pin number');
 if(!comms.includes('10051775')||!comms.includes('not a fuse'))fail('manufacturer communication record is missing its limit');
-if(!sw.includes('gc-guide-v33'))fail('service worker cache is not gc-guide-v33');
+if(!sw.includes('llamasgarage-v35'))fail('service worker cache is not llamasgarage-v35');
 if(!sw.includes('./assets/vehicle-bodies.js')||!sw.includes('./assets/added-vehicles.js'))fail('vehicle body scripts are not in the offline cache');
 if(!html.includes('assets/vehicle-bodies.js'))fail('vehicle-bodies.js is not linked from index.html');
 if(!html.includes('assets/added-vehicles.js')||!html.includes('id="vehicle-switch"'))fail('vehicle switch is not wired from index.html');
+for(const file of ['garage-nav.js','garage-nav.css']){
+  const asset='./assets/'+file;
+  if(!html.includes(asset)||!sw.includes(asset)||!fs.existsSync(path.join(root,asset)))fail('Missing navigation asset '+file);
+}
 const added=fs.readFileSync(path.join(root,'assets','added-vehicles.js'),'utf8');
 if(!added.includes('jeep-grand-cherokee-2004')||!added.includes('mazda-b4000-1994')||!added.includes('chevy-equinox-2012')||!added.includes('kia-sorento-2011'))fail('a vehicle profile id is missing');
 if(!added.includes('23V652')||!added.includes('23V877')||!added.includes('F/PUMP')||!added.includes("'R2'"))fail('Sorento recall or fuel-pump row is missing');
@@ -44,9 +48,22 @@ if(!fs.existsSync(path.join(root,jeepWindows))||!sw.includes(jeepWindows))fail('
 const b4000=profileWindow.extraVehicleProfiles['mazda-b4000-1994'];
 if(!b4000.caseLog.links.some(link=>link.href==='https://www.cars.com/research/mazda-b4000/'))fail('Cars.com B4000 research link is missing');
 const sorento=profileWindow.extraVehicleProfiles['kia-sorento-2011'];
+const shiftPdf='./assets/docs/2011-Sorento-shift-lock.pdf';
+if(!sorento.caseLog.links.some(link=>link.href===shiftPdf)||!sw.includes(shiftPdf)||!fs.existsSync(path.join(root,shiftPdf)))fail('Sorento shift-lock PDF must be linked and cached');
+if(!sorento.caseLog.links.some(link=>link.href===shiftPdf&&link.featured))fail('Sorento printable guide must be easy to find');
+if(!sorento.caseLog.title.includes('II (XM)')||!sorento.identity.powertrain.includes('2.4L'))fail('Sorento profile lost its generation or engine');
+if(!sorento.caseLog.lede.includes('brake pedal wiring'))fail('Missing Sorento tracker connection');
 const park=sorento.data.guides.find(g=>g.title===sorento.caseLog.featuredGuide);
-if(!park?.branches?.length || park.title!=='Stuck in Park')fail('Sorento Park shortcut needs a troubleshooting guide');
+if(!park?.branches?.length || park.title!=='Reverse blocked')fail('Sorento shortcut must open the blocked Reverse guide');
+if(!/shift-lock release.*Neutral.*started.*Drive.*won’t move into Reverse/.test(sorento.caseLog.lede))fail('Sorento case log lost the reported shift sequence');
+if(!/original battery.*brake lights work normally/.test(sorento.caseLog.lede))fail('Sorento battery and brake-light observations are missing');
+if(!park?.checks.some(step=>step.includes('4WD 10 A') && step.includes('cover')))fail('Missing interior shift-lock fuse and panel check');
+for(const code of ['P0504','C1513']){
+  if(!park?.aliases.includes(code)||!sorento.caseLog.links.some(link=>link.href.includes(code)))fail('Missing Kia brake reference '+code);
+}
+if(!park?.aliases.includes('stuck in park') || !park?.aliases.includes('no reverse'))fail('Both Sorento shift symptoms must remain searchable');
 if(!sorento.data.fuses.some(f=>park?.refs.includes(f.n)&&f.name.includes('STOP LP')&&f.amp===15))fail('Park guide must link the 15 A STOP LP reference');
+if(!sorento.data.fuses.some(f=>park?.refs.includes(f.n)&&f.panel==='Interior'&&f.cavity==='4WD'&&f.amp===10))fail('Missing 4WD shift lock feed');
 for(const scenario of Object.values(sorento.data.scenarios)){
   if(!sorento.data.guides.some(g=>g.title===scenario.symptom))fail('Missing Sorento scenario guide for '+scenario.symptom);
 }

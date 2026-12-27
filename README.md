@@ -1,6 +1,20 @@
-# 2012 Dodge Grand Caravan Interactive Learning Lab
+# LLamasGarage
 
-A self-contained troubleshooting and electrical learning guide with a real-time WebGL vehicle scene.
+Choose a vehicle to open its case log, troubleshooting guides and interactive 3D model. The Grand Caravan includes the electrical training lab.
+
+| Vehicle | Quick links |
+| --- | --- |
+| [2011 Kia Sorento II (XM)](https://llamastwitchin.github.io/LLamasGarage/#vehicle=kia-sorento-2011) | [Reverse blocked](https://llamastwitchin.github.io/LLamasGarage/#vehicle=kia-sorento-2011&section=guide-content) · [Printable shift-lock checks](./assets/docs/2011-Sorento-shift-lock.pdf) |
+| [2004 Jeep Grand Cherokee](https://llamastwitchin.github.io/LLamasGarage/#vehicle=jeep-grand-cherokee-2004) | [Laredo window checklist](./assets/docs/2004-Jeep-Laredo-Windows.pdf) |
+| [1994 Mazda B4000](https://llamastwitchin.github.io/LLamasGarage/#vehicle=mazda-b4000-1994) | [Case log](https://llamastwitchin.github.io/LLamasGarage/#vehicle=mazda-b4000-1994&section=case-log) |
+| [2012 Chevrolet Equinox](https://llamastwitchin.github.io/LLamasGarage/#vehicle=chevy-equinox-2012) | [Case log](https://llamastwitchin.github.io/LLamasGarage/#vehicle=chevy-equinox-2012&section=case-log) |
+| [2012 Dodge Grand Caravan](https://llamastwitchin.github.io/LLamasGarage/#vehicle=dodge-grand-caravan-2012) | [Fuse reference](./assets/docs/2012-dodge-grand-caravan-tipm-reference.pdf) · [Walkthroughs](https://llamastwitchin.github.io/LLamasGarage/#vehicle=dodge-grand-caravan-2012&section=walkthroughs) |
+
+## Sorento case
+
+The 2.4L front-wheel-drive automatic starts in Neutral after the manual release. Drive is selectable, but the lever stops before Reverse. A tracker was connected to the brake pedal wiring. The brake lights work. The cause is unconfirmed. The guide covers brake signals, the interior 4WD 10 A fuse, shift-lock power and mechanical checks. The last NHTSA lookup listed two incomplete recalls. Keep the vehicle outside and away from structures until 23V652 is complete. Arrange professional recovery for the blocked shifter.
+
+## Grand Caravan lab
 
 - Orbit, pan, zoom, reset, and auto-orbit the approximate 3D minivan model.
 - Switch between exterior and under-hood learning views; select labeled components and trace a simplified training path.
@@ -17,19 +31,14 @@ A self-contained troubleshooting and electrical learning guide with a real-time 
 
 The model is procedural educational geometry, not factory CAD or exact trim representation. Component placement, wiring paths, meter readings, faults, and scan results are illustrative. The guide does not connect to a vehicle. Use the vehicle's fuse-cover label and official service information for repairs. Screenshot lookup numbers are kept separate from the molded J/M fuse cavity labels.
 
-The default profile is the 2012 Dodge Grand Caravan, with trim and options unverified. The vehicle list also opens owner case studies for a 2004 Jeep Grand Cherokee, a 1994 Mazda B4000, a 2012 Chevrolet Equinox, and a 2011 Kia Sorento. The Jeep, B4000, and Equinox have no sourced fuse crosswalk. The Sorento page has a labeled secondary engine-bay transcription, a resolved stall after GPS tracker removal and factory wiring restoration, a Stuck in Park troubleshooting guide, and two recalls listed as incomplete in the December 2026 owner lookup, including park-outside campaign 23V652. Bodies are approximate. See [VEHICLE_PROFILE_SCHEMA.md](./VEHICLE_PROFILE_SCHEMA.md). No VIN or owner documents are included in this repository.
+There is no fuse crosswalk for the Jeep, B4000 or Equinox. Sorento engine-bay entries are a secondary transcription. Personal identifiers are excluded. See [vehicle profile conventions](./VEHICLE_PROFILE_SCHEMA.md).
 
 The WebGL viewer and OrbitControls are bundled locally under `assets/`, so the page does not load third-party scripts at runtime. See [third-party notices](./assets/THIRD_PARTY_NOTICES.md) and the included MIT license.
 
 Primary vehicle reference: [2012 Dodge Grand Caravan Owner Guide](https://vehicleinfo.mopar.com/assets/publications/en-us/Dodge/2012/Grand_Caravan/328.pdf).
 
-## Live guide
+## Local checks
 
-The [2004 Jeep Grand Cherokee Laredo window checklist](./assets/docs/2004-Jeep-Laredo-Windows.pdf) covers dropped or tilted glass and power-window troubleshooting. It is also linked from the [Jeep profile](https://llamastwitchin.github.io/LLamasGarage/#vehicle=jeep-grand-cherokee-2004).
+Run `node scripts/check-guide.js` from the repository root. Serve the root with `python -m http.server 8000 --bind 127.0.0.1` and visit [the local guide](http://127.0.0.1:8000/). Local development skips offline registration. On GitHub Pages, update the cache version in both the service worker and check script when changing static assets.
 
-https://llamastwitchin.github.io/LLamasGarage/#vehicle=kia-sorento-2011
-
-Check the screenshot-index and cavity split with `node scripts/check-guide.js`.
-
-Created with OpenAI Codex for LLamasTwitchin. Extended in this repository without replacing the learning lab.
-
+Created with OpenAI Codex for LLamasTwitchin.

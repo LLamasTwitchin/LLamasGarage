@@ -1,5 +1,5 @@
 /* Offline cache for the guide. Relative paths keep GitHub Pages and a local server in the same scope. */
-const CACHE='gc-guide-v33';
+const CACHE='llamasgarage-v35';
 const FILES=[
   './',
   './index.html',
@@ -7,6 +7,8 @@ const FILES=[
   './quiz.html',
   './manifest.webmanifest',
   './assets/guide-additions.css',
+  './assets/garage-nav.css',
+  './assets/garage-nav.js',
   './assets/system-diagrams.js',
   './assets/reported-issues.js',
   './assets/mfr-comms.js',
@@ -18,6 +20,7 @@ const FILES=[
   './assets/OrbitControls-r145.js',
   './assets/icon-192.png',
   './assets/docs/2004-Jeep-Laredo-Windows.pdf',
+  './assets/docs/2011-Sorento-shift-lock.pdf',
   './assets/docs/2012-dodge-grand-caravan-tipm-reference.pdf'
 ];
 self.addEventListener('install',event=>{
@@ -31,24 +34,27 @@ self.addEventListener('install',event=>{
     await self.skipWaiting();
   })());
 });
+// GitHub Pages projects share an origin. Only manage this guide's own files.
+const urls=new Set(FILES.map(path=>new URL(path,self.registration.scope).href));
 self.addEventListener('activate',event=>{
-  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
+  event.waitUntil((async()=>{
+    for(const key of await caches.keys()){
+      if(key===CACHE || !/^(gc-guide|llamasgarage)-v\d+$/.test(key))continue;
+      const old=await caches.open(key);
+      if(!await old.match(new URL('./index.html',self.registration.scope)))continue;
+      await caches.delete(key);
+    }
+    await self.clients.claim();
+  })());
 });
 self.addEventListener('fetch',event=>{
   const request=event.request;
-  if(request.method!=='GET')return;
+  if(request.method!=='GET'||request.headers.has('range'))return;
   const url=new URL(request.url);
-  if(url.origin!==self.location.origin)return;
-  event.respondWith(
-    caches.match(request).then(hit=>{
-      if(hit)return hit;
-      return fetch(request).then(response=>{
-        if(response&&response.ok){
-          const copy=response.clone();
-          caches.open(CACHE).then(cache=>cache.put(request,copy));
-        }
-        return response;
-      }).catch(()=>caches.match('./index.html'));
-    })
-  );
+  url.hash='';
+  if(!urls.has(url.href))return;
+  event.respondWith((async()=>{
+    const cache=await caches.open(CACHE);
+    return await cache.match(url.href)||fetch(request);
+  })());
 });

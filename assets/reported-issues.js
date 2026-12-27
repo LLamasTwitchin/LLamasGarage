@@ -75,7 +75,7 @@
       sourceUrl:'https://api.nhtsa.gov/recalls/recallsByVehicle?make=kia&model=sorento&modelYear=2011',
       vehicleUrl:'https://www.nhtsa.gov/vehicle/2011/KIA/SORENTO',
       vehicleName:'a 2011 Kia Sorento',
-      intro:'The owner lookup pasted 13 December 2026 lists two incomplete recalls on this Sorento. The VIN is not stored. Park outside and away from structures until 23V652 is completed. The first two cards are those campaigns. The rest are the other rows from the public 2011 Sorento recall file retrieved the same day. This is not a ranking, and a year-file row is not an open campaign on this vehicle.',
+      intro:'NHTSA showed two unrepaired recalls for this Sorento on 26 December 2026. Park outside and away from structures until 23V652 is complete. The first two cards show these open recalls. The other six come from the 2011 model-year list retrieved 13 December 2026 and are not confirmed open on this vehicle.',
       recalls:[
         {
           date:'25 September 2023',
@@ -92,13 +92,13 @@
           id:'23V877',
           makerId:'Kia SC291 · incomplete',
           component:'Engine · fire risk while driving',
-          affects:'The owner lookup marks this recall incomplete on this Sorento. The public summary says certain 2011 Sorento vehicles. It does not name a 2.4L, a 3.5L, a bearing, or a build date. A dealer VIN check decides inclusion. This page did not store the VIN.',
+          affects:'The vehicle lookup lists this campaign as incomplete. Kia’s SC291 filing covers certain Georgia-built 2011 Sorentos with the 2.4L MPI engine that had not received the knock-sensor software.',
           issue:'NHTSA summary: an engine-compartment fire can occur while driving.',
           risk:'A fire increases the risk of injury.',
           remedy:'Dealers install knock-sensor detection software and replace the engine if necessary, at no charge. Owner letters were mailed 9 February 2024. Kia campaign SC291. The owner reports the stall resolved after wiring repairs. This leaves the recall status unchanged.'
         },
         {
-          date:'10 June 2015',
+          date:'6 October 2015',
           id:'15V626',
           makerId:'Kia SC124 · not confirmed open on this vehicle',
           component:'Automatic transmission · brake-shift interlock',
@@ -108,7 +108,7 @@
           remedy:'Dealers were to replace the brake-shift interlock at no charge. Kia SC124.'
         },
         {
-          date:'4 January 2013',
+          date:'1 April 2013',
           id:'13V114',
           makerId:'Kia SC098 · not confirmed open on this vehicle',
           component:'Stop lamp switch',
@@ -122,7 +122,7 @@
           id:'11V258',
           makerId:'Kia SC089 · not confirmed open on this vehicle',
           component:'Driveshaft · intermediate shaft',
-          affects:'Certain 2011 Sorento 2WD vehicles with an automatic transmission and a 2.4L engine, built from the start of production through 22 May 2010. This page does not know the drivetrain or the engine.',
+          affects:'Certain 2011 Sorento 2WD vehicles with an automatic transmission and a 2.4L engine, built from the start of production through 22 May 2010. The engine and drivetrain match this profile. The build date and campaign status are unconfirmed.',
           issue:'NHTSA summary: intermediate-shaft wear can damage the automatic transmission.',
           risk:'Transmission damage may cause a loss of power and increase the risk of a crash.',
           remedy:'Dealers were to replace the right-side output gear and intermediate shaft at no charge. Kia SC089.'
@@ -148,7 +148,7 @@
           remedy:'Dealers were to inspect the rear calipers and replace them if needed, at no charge. Kia SC087.'
         },
         {
-          date:'10 June 2011',
+          date:'6 October 2011',
           id:'11E041',
           makerId:'Curt · aftermarket · not a Kia campaign',
           component:'Aftermarket tow-harness converter',

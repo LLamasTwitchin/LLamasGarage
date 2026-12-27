@@ -37,11 +37,15 @@
   .fine{color:#5c6768;font-size:13px;margin:0 0 16px}
   @media(max-width:600px){.shell{padding:16px 12px 40px}.card{padding:16px}.options button,.next{width:100%}}
   @media(prefers-reduced-motion:reduce){.bar span{transition:none}}
+  .topline a{display:flex;align-items:center;min-height:44px;letter-spacing:.06em}
+  .topline a:last-child{color:#ffb06c;text-align:right}
+  .topline a:hover{text-decoration:underline}
+  @media(max-width:380px){.topline{gap:5px;flex-wrap:wrap;font-size:10px}}
 </style>
 </head>
 <body>
 <main class="shell">
-  <header class="topline"><div class="brand"><span class="brand-mark">GC</span><span>Field reference</span></div><a href="./index.html">Back to the lab</a></header>
+  <header class="topline"><a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true">LG</span>LLamasGarage</a><a href="./index.html#vehicle=dodge-grand-caravan-2012&amp;section=quiz">← Grand Caravan</a></header>
   <h1>Electrical quiz</h1>
   <p class="lead">Five questions from the 2012 Grand Caravan crosswalk and the owner guide. The score is practice on this page. It is not a professional certificate.</p>
   <p class="meta"><span id="progress-label">Question 1 of 5</span><span id="tally">0 correct</span></p>

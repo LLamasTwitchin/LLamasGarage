@@ -3,9 +3,9 @@
    Readings and scores are practice. Nothing here is sent to a server. */
 (function(){
   const profileId=document.body&&document.body.dataset.vehicleProfile;
-  if(profileId!=='dodge-grand-caravan-2012')return;
+  const isCaravan=profileId==='dodge-grand-caravan-2012';
 
-  const KEY='gc-guide-lab-v21';
+  const KEY=isCaravan?'gc-guide-lab-v21':'garage-lab-'+profileId;
   const emptyState=()=>({favorites:[],bookmarks:[],walk:{},quizBest:null,name:'',notes:'',contrast:false,typeScale:100});
   function load(){
     try{
@@ -271,7 +271,9 @@
   let walkId=walks[0].id;
   let stepId=walks[0].start;
   let walkHistory=[];
-  let lastSection='walkthroughs';
+  function currentSection(){
+    return document.querySelector('.tab[aria-current="location"]')?.dataset.scroll || 'overview';
+  }
 
   function currentWalk(){return walks.find(w=>w.id===walkId)||walks[0];}
   function showWalk(id,requested){
@@ -325,7 +327,7 @@
       showWalk(walk.id,stepId);
     });
     const share=add(row,'button','Copy link to this walk',{type:'button'});
-    share.addEventListener('click',()=>copyHash('walk-'+walk.id));
+    share.addEventListener('click',()=>copySection('walkthroughs',{walk:walk.id}));
     const print=el('walk-print');
     if(print){
       clear(print);
@@ -407,7 +409,7 @@
     const again=add(row,'button','Try again',{type:'button'});
     again.addEventListener('click',()=>{quizIndex=0;quizPicks=[];quizDone=false;renderQuiz();});
     const share=add(row,'button','Copy result link',{type:'button'});
-    share.addEventListener('click',()=>copyHash('quiz-score-'+correct+'-'+questions.length));
+    share.addEventListener('click',()=>copySection('quiz',{score:correct+'-'+questions.length}));
     const printBtn=add(row,'button','Print practice card',{type:'button'});
     printBtn.addEventListener('click',()=>window.print());
     function localPaint(){paintCard(correct);}
@@ -533,14 +535,14 @@
     }
   }
 
-  function copyHash(hash){
-    const url=location.origin+location.pathname+(location.pathname.endsWith('/')?'':'')+'#'+hash;
+  function copySection(section,detail={}){
+    const params=new URLSearchParams({vehicle:profileId,section,...detail});
+    const url=location.href.split('#')[0].split('?')[0]+'#'+params;
     const note=el('a11y-note');
     const done=(ok)=>{if(note)note.textContent=ok?'Link copied.':'Copy failed. The address is '+url;};
     if(navigator.clipboard&&navigator.clipboard.writeText){
       navigator.clipboard.writeText(url).then(()=>done(true)).catch(()=>done(false));
     }else done(false);
-    if(history.replaceState)history.replaceState(null,'','#'+hash);
   }
 
   function applyDisplay(){
@@ -570,7 +572,8 @@
       const note=el('a11y-note');
       if(!window.speechSynthesis){if(note)note.textContent='This browser has no read-aloud.';return;}
       if(speechSynthesis.speaking){speechSynthesis.cancel();if(note)note.textContent='Read-aloud stopped.';return;}
-      const target=el(lastSection)||el('guide-content');
+      const lastSection=currentSection();
+      const target=el(lastSection)||document.querySelector('.hero');
       const text=(target&&target.innerText||'').replace(/\s+/g,' ').trim().slice(0,3500);
       if(!text){if(note)note.textContent='Nothing in that section to read.';return;}
       const utter=new SpeechSynthesisUtterance(text);
@@ -580,14 +583,17 @@
     });
     const copy=el('copy-section-link');
     if(copy)copy.addEventListener('click',()=>{
-      const api=window.vehicleFuseApi;
-      if(lastSection==='fuses'&&api&&api.getSelected){
-        const id=api.getSelected();
-        copyHash('fuse-'+(id==null?'':id));
-        return;
+      const section=currentSection();
+      const detail={};
+      if(section==='fuses'){
+        const fuse=window.vehicleFuseApi?.getSelected();
+        if(fuse!=null)detail.fuse=String(fuse);
+      }else if(section==='walkthroughs'&&isCaravan)detail.walk=walkId;
+      else if(section==='troubleshooting'||section==='guide-content'){
+        const title=el('guide-content')?.querySelector('h3')?.textContent;
+        if(title)detail.guide=title;
       }
-      if(lastSection==='walkthroughs'){copyHash('walk-'+walkId);return;}
-      copyHash(lastSection||'simulator');
+      copySection(section,detail);
     });
     const saveFuse=el('save-fuse');
     if(saveFuse)saveFuse.addEventListener('click',()=>{
@@ -600,50 +606,13 @@
       applyDisplay();
       if(api.renderFuses)api.renderFuses();
     });
-    document.querySelectorAll('.tab').forEach(tab=>{
-      tab.addEventListener('click',()=>{lastSection=tab.dataset.scroll||lastSection;});
-    });
   }
 
-  function openHash(){
-    const hash=decodeURIComponent((location.hash||'').replace(/^#/,''));
-    if(!hash)return;
-    if(hash.indexOf('fuse-')===0){
-      const id=hash.slice(5);
-      const api=window.vehicleFuseApi;
-      if(api){
-        const key=id.toUpperCase()==='J12'? 'J12':Number(id);
-        if(el('search'))el('search').value=id;
-        api.selectFuse(key);
-      }
-      lastSection='fuses';
-      const node=el('fuses');
-      if(node)node.scrollIntoView({behavior:'smooth',block:'start'});
-      return;
-    }
-    if(hash.indexOf('walk-')===0){
-      const id=hash.slice(5);
-      if(walks.some(w=>w.id===id))showWalk(id);
-      lastSection='walkthroughs';
-      const node=el('walkthroughs');
-      if(node)node.scrollIntoView({behavior:'smooth',block:'start'});
-      return;
-    }
-    if(hash.indexOf('guide-')===0){
-      const title=hash.slice(6).replace(/-/g,' ');
-      const api=window.vehicleFuseApi;
-      if(api&&api.openGuide)api.openGuide(title);
-      lastSection='troubleshooting';
-      const node=el('troubleshooting');
-      if(node)node.scrollIntoView({behavior:'smooth',block:'start'});
-      return;
-    }
-    const known=['simulator','map','system-diagrams','fuses','troubleshooting','recalls','mfr-comms','walkthroughs','quiz','components','learning-hub','safety','version-log'];
-    if(known.indexOf(hash)>=0){
-      lastSection=hash;
-      const node=el(hash);
-      if(node)node.scrollIntoView({behavior:'smooth',block:'start'});
-    }
+  function restoreWalk(){
+    const hash=location.hash.slice(1);
+    const params=new URLSearchParams(hash);
+    const id=hash.startsWith('walk-')?hash.slice(5):params.get('walk');
+    if(id&&walks.some(w=>w.id===id))showWalk(id);
   }
 
   function registerWorker(){
@@ -656,12 +625,14 @@
   document.addEventListener('vehicle-fuse-selected',()=>applyDisplay());
   wireDisplay();
   applyDisplay();
+  registerWorker();
+  if(!isCaravan)return;
   showWalk(state.walk&&walks.some(w=>w.id===Object.keys(state.walk)[0])?Object.keys(state.walk)[0]:walks[0].id);
   renderQuiz();
   renderComponents();
   renderVersion();
   renderComms();
-  registerWorker();
-  openHash();
+  restoreWalk();
+  window.addEventListener('hashchange',restoreWalk);
   window.vehicleTrainingLab={walks,questions,components,reloadComms:renderComms};
 })();

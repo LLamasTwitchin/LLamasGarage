@@ -53,11 +53,15 @@
   @media(max-width:600px){.shell{padding:16px 12px 36px}.card,.sheet{padding:16px}#step h2,.sheet h2{font-size:22px}}
   @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
   @media print{body{background:#fff;color:#182124}.topline,.switch,.progress,.nav,.choices{display:none!important}.card,.sheet{box-shadow:none;border:1px solid #bbb}}
+  .topline a{display:flex;align-items:center;min-height:44px;letter-spacing:.06em}
+  .topline a:last-child{color:#ffb06c;text-align:right}
+  .topline a:hover{text-decoration:underline}
+  @media(max-width:380px){.topline{gap:5px;flex-wrap:wrap;font-size:10px}}
 </style>
 </head>
 <body>
 <main class="shell">
-  <header class="topline"><div class="brand"><span class="brand-mark">GC</span><span>Field reference / electrical</span></div><a href="./index.html#walkthroughs">Back to the lab</a></header>
+  <header class="topline"><a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true">LG</span>LLamasGarage</a><a href="./index.html#vehicle=dodge-grand-caravan-2012&amp;section=walkthroughs">← Grand Caravan</a></header>
   <h1 id="walk-heading">No-Crank Diagnostic Walkthrough</h1>
   <p class="lead">One observation at a time. A branch is a lesson. It is not a measurement from a van, and it does not prove a part failed. Use the TIPM cover label if it disagrees with this page. 12.4 V is the lesson threshold for a resting battery, engine off. It is not a factory pass/fail limit.</p>
   <div class="switch" role="group" aria-label="Choose a walkthrough">

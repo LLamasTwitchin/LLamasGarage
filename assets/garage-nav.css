@@ -1,0 +1,105 @@
+/* Vehicle navigation shared by all garage profiles. */
+@media screen {
+  :root { --nav-h:68px; scroll-padding-top:calc(var(--nav-h) + 12px); }
+  html .shell { padding-top:calc(var(--nav-h) + 18px); }
+  .skip-guide { position:fixed;top:-100px;left:12px;z-index:102;background:white;color:#142126;padding:12px; }
+  .skip-guide:focus { top:12px; }
+  .tabbar.garage-nav { padding:0;display:block;container-type:inline-size;color:#f8f5ef;box-shadow:0 4px 16px #0002;z-index:100; }
+  .garage-row { max-width:1440px;margin:auto;padding:10px clamp(12px,3vw,42px);display:flex;align-items:center;gap:clamp(10px,1.5vw,24px); }
+  .garage-brand { display:flex;align-items:center;gap:8px;font-size:19px;letter-spacing:-.8px;font-weight:800; }
+  .garage-brand b,.garage-brand svg { color:#ff9e60; }
+  .garage-brand svg { width:32px;height:32px; }
+  .garage-nav a { text-decoration:none;color:inherit; }
+  .garage-nav :focus-visible { outline:3px solid #ffc38e;outline-offset:1px; }
+  .garage-nav .vehicle-switch { padding:0;min-width:0;flex-shrink:1; }
+  .garage-nav select { border:1px solid #586269;background:#242e32;color:white;border-radius:7px;padding:0 10px;height:44px;width:100%;min-width:0;font:650 14px system-ui,sans-serif;cursor:pointer; }
+  #quick-links { display:flex;align-items:center;justify-content:center;gap:2px;margin-left:auto; }
+  .garage-nav .tab,.garage-nav .section-copy,.garage-nav .garage-pdf,#garage-toggle {
+    display:flex;align-items:center;gap:7px;border:0;border-radius:6px;padding:0 12px;min-height:44px;
+    font:650 14px/1.25 "Segoe UI",system-ui,sans-serif;color:#d8e1e2;white-space:normal;overflow-wrap:normal;
+  }
+  #quick-links .tab { white-space:nowrap; }
+  #garage-toggle { background:#222b30;border:1px solid #ffffff35;color:white;cursor:pointer; }
+  #garage-toggle svg { width:18px;height:18px; }
+  .garage-nav a:not(.garage-brand):hover,#garage-toggle:hover { background:#364044;color:white; }
+  .garage-nav [aria-current=location],#garage-toggle.in-section { color:#ffb37f;background:#412d23;box-shadow:inset 0 -3px #f69755; }
+  #quick-links a[data-scroll="guide-content"],.garage-nav .garage-pdf { color:#ffb37f; }
+  #garage-toggle[aria-expanded=true] { background:#ffac75;color:#171b1d; }
+  #garage-sections { position:absolute;right:max(0px,calc((100% - 1440px) / 2 + 42px));top:100%;width:min(100%,800px);max-height:calc(var(--menu-height,100vh) - var(--nav-h));overflow:auto;overscroll-behavior:contain;background:#192226;color:white;box-shadow:0 20px 30px #0006;border:1px solid #455156;padding:20px 22px;border-radius:0 0 10px 10px; }
+  .garage-index { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px; }
+  .garage-index h2 { font:700 12px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.09em;text-transform:uppercase;color:#abb9bb;padding:0 10px 7px;margin:0 0 5px;border-bottom:1px solid #ffffff25; }
+  #garage-sections .a11y-bar { border-top:1px solid #ffffff25;margin:14px 0 0;padding-top:14px;gap:8px; }
+  #garage-sections .a11y-bar :is(button,label) { display:flex;align-items:center;gap:6px;min-height:42px;border-radius:5px;font-size:12px; }
+  html.contrast #garage-sections { background:black; }
+  html.contrast .garage-nav [aria-current] { outline:2px solid white; }
+  .topline,.topline>div { flex-wrap:wrap; }
+  .component-card,#a11y-note {overflow-wrap:anywhere;}
+  .symptom-picker>* {min-width:0;max-width:100%;}
+  .simnav {flex-wrap:wrap;}
+  .simcase {min-width:0;}
+  #scenario-select {min-width:0;}
+  @media(max-width:850px) {
+    .simcase {width:100%;padding:4px 0 9px;}
+    #scenario-select {max-width:none;flex:1;}
+  }
+  @media(max-width:600px) {
+    .topline {gap:8px;flex-wrap:nowrap;padding-bottom:10px;}
+    .topline .brand {gap:7px;}
+    .topline .brand-mark {flex-shrink:0;}
+    .topline .brand>span:last-child {font-size:0;letter-spacing:0;}
+    .topline .brand>span:last-child::before {content:"Field reference";font-size:10px;letter-spacing:.05em;}
+    .topline .print-action {font-size:10px;letter-spacing:0;padding-inline:7px;white-space:nowrap;}
+    .simnav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));}
+    .simnav button {font-size:11px;line-height:1.25;min-height:42px;white-space:normal;padding:6px 3px;}
+    .simcase {grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;}
+    .simcase label {grid-column:1/-1;}
+    #scenario-select {width:100%;font-size:12px;min-height:40px;}
+    #restart-case {white-space:nowrap;}
+  }
+  .shell [tabindex="-1"]:focus, #overview:focus { outline:none; }
+  #fuses[hidden],#recalls[hidden] { display:none!important; }
+  .contentgrid:has(#fuses[hidden]) { grid-template-columns:1fr; }
+  .contentgrid .guide-panel { position:static; }
+  #guide-content { min-width:0; }
+  @container (max-width:1230px) { #quick-links .tab:nth-child(n+5) {display:none} }
+  @container (max-width:1030px) { .garage-brand span {display:none} }
+  @container (max-width:900px) {
+
+    .garage-row { display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;padding:8px 14px 4px; }
+    #quick-links { grid-row:2;grid-column:1/-1;justify-content:space-between;margin:0; }
+    #quick-links .tab { justify-content:center;flex:1;padding:0 6px; }
+    #quick-links .tab:nth-child(n+5) {display:flex}
+    .garage-brand span {display:inline}
+    .garage-nav .vehicle-switch {display:grid;grid-template-columns:minmax(0,1fr);}
+  }
+  @container (max-width:620px) {
+    .garage-brand span,#quick-links .tab:nth-child(n+5) { display:none; }
+    .garage-row {padding-inline:10px;gap:4px 7px;}
+    .garage-nav .vehicle-switch select { font-size:13px;padding-inline:5px; }
+    #garage-toggle {padding:0 8px;font-size:13px}
+    #quick-links .tab {font-size:13px;padding:0 3px;}
+    #garage-sections {padding:14px 12px;}
+    .garage-index {grid-template-columns:1fr 1fr;gap:12px 6px;}
+    .garage-index>div:last-child {grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;}
+    .garage-index h2 {grid-column:1/-1;}
+    .garage-index .tab,.garage-index .section-copy,.garage-index .garage-pdf {padding:6px 8px;font-size:14px;}
+  }
+  @container (max-width:439px) {
+    #quick-links .tab:nth-child(n+4) {display:none;}
+    #garage-toggle span {display:none;}
+    #garage-toggle {width:44px;justify-content:center;}
+  }
+  @container (max-width:359px) {
+    .garage-row {grid-template-columns:minmax(0,1fr) auto;}
+    .garage-brand {display:none;}
+    #quick-links .tab {font-size:12px;}
+    .garage-index .tab,.garage-index .section-copy {font-size:13px;}
+  }
+  @container (max-width:299px) {
+    #quick-links .tab:nth-child(n+3) {display:none;}
+    .garage-index,.garage-index>div:last-child {grid-template-columns:1fr;}
+    #garage-sections .a11y-bar label {flex-wrap:wrap;}
+  }
+  @media(prefers-reduced-motion:reduce) { html {scroll-behavior:auto;} }
+}
+@media print { .skip-guide,.garage-nav {display:none!important} }

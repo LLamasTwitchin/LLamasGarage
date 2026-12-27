@@ -1,4 +1,4 @@
-/* Owner case-study profiles. No VIN is stored. Fuse arrays stay empty until a cover is transcribed, except the 2011 Sorento engine-bay rows, which are a labeled secondary transcription. */
+/* Owner case-study profiles. No VIN is stored. Fuse arrays stay empty until a cover is transcribed, except for the Sorento references with source limits below. */
 (function(){
   const meters=4.4/5.151;
   function axle(frontM,rearM,trackFrontM,trackRearM){
@@ -10,7 +10,7 @@
   const b4In={length:202.7,width:69.4,height:64.0,wheelbase:125,frontOverhang:32.9,rearOverhang:44.8,trackFront:56.7,trackRear:57.3,groundClearance:6.7,tire:[225,70,14],bedFloor:71.8,bedFloorIn:25.8,bedSide:16.4};
   const eqIn={length:187.8,width:72.5,height:66.3,wheelbase:112.5,frontOverhang:37.65,rearOverhang:37.65,trackFront:62.9,trackRear:62.1,groundClearance:6.9,tire:[225,65,17]};
   const soIn={length:183.9,width:74.2,height:67.3,wheelbase:106.3,frontOverhang:36.96,rearOverhang:40.64,trackFront:63.7,trackRear:63.8,groundClearance:7.5,tire:[235,65,17]};
-  const sorentoLimit='StartMyCar engine-bay table for the 2011 Sorento (XM), which cites the 2011 owner manual. Retrieved 13 December 2026. Not a photo of this cover. The cover label wins. Two interior tables on that page disagree, so they are not listed.';
+  const sorentoLimit='StartMyCar engine-bay table for the 2011 Sorento (XM), which cites the 2011 owner manual. Retrieved 13 December 2026. Not a photo of this cover. The cover label wins. The separate interior 4WD entry uses the owner-supplied layout and Kia SD452-1.';
   function bayFuse(n,amp,name,extra){
     return Object.assign({n:n,amp:amp,name:name,group:'Powertrain',cavity:String(n),panel:'Engine compartment',limit:sorentoLimit},extra||{});
   }
@@ -422,13 +422,13 @@
     'kia-sorento-2011':{
       schemaVersion:1,
       id:'kia-sorento-2011',
-      identity:{year:2011,make:'Kia',model:'Sorento',market:null,trim:null,powertrain:null},
+      identity:{year:2011,make:'Kia',model:'Sorento',generation:'II (XM)',market:'US',trim:null,powertrain:'2.4L gasoline, FWD, automatic'},
       coverage:{
         ownerGuide:'Find the 2011 Sorento manual through Kia in the Case log. Engine-bay fuse rows are a secondary transcription.',
         userFuseImages:false,
         serviceManual:false,
         trimVerified:false,
-        options:'Engine is not known. Kelley Blue Book lists a 2.4L inline-four and a 3.5L V6 for 2011. This page does not choose. The engine now runs normally after wiring repairs. The shifter is stuck in Park. The last owner lookup showed two incomplete recalls.'
+        options:'Sorento II (XM) with a 2.4L gasoline engine, front-wheel drive and automatic transmission. Trim and build date are unverified. The earlier stall cleared after wiring repairs. The owner used the shift-lock release to reach Neutral, started the engine and selected Drive. The lever will not move into Reverse. The last owner lookup showed two incomplete recalls.'
       },
       model:{
         kind:'three-webgl-procedural',
@@ -447,6 +447,7 @@
       },
       data:{
         fuses:[
+          {n:7,amp:10,cavity:'4WD',panel:'Interior',group:'Powertrain',name:'4WD · Shift-lock solenoid / Sport Mode Switch',limit:'Kia SD452-1 and owner manual 7-55. #7 only in the supplied interior diagram. Confirm 4WD 10 A on the cover.'},
           bayFuse(22,15,'STOP LP brake lights and stop lamp switch',{group:'Lighting & visibility',limit:'StartMyCar engine-bay row 22. The U.S. 2011 Sorento manual lists STOP LP at 15 A. Identify it by label on your cover. The row number may differ.'}),
           bayFuse(8,15,'F/PUMP fuel pump'),
           bayFuse('R2',0,'F/PUMP fuel pump relay',{kind:'relay'}),
@@ -468,39 +469,46 @@
         groupInfo:{},
         guides:[
           {
-            title:'Stuck in Park',
-            reason:'Removing multiple GPS trackers and restoring the OEM wiring fixed the stall. The engine starts, stays running and shuts off normally. The lever still won’t leave Park. No shift-lock checks have been done yet.',
+            title:'Reverse blocked',
+            reason:'One GPS tracker was connected to the brake pedal wiring. The brake lights work normally, but the switch has two signals. After using the shift-lock release to reach Neutral, the owner started the engine on the original battery. The lever moved into Drive but stopped before Reverse. Kia describes a brake-operated lock on shifts from both Park and Neutral into Reverse (2011 manual, page 5-18).',
             checks:[
-              'Stay outside, away from structures until recall 23V652 is complete. On a slope, the vehicle’s weight can bind the parking pawl. Call for recovery instead of pushing, rocking or forcing the lever.',
-              'On level ground, set the parking brake firmly and chock the wheels. Keep the engine off. With the ignition ON, leave the lever in P and keep everyone clear of the vehicle’s path.',
-              'Use a reflection or a helper standing to one side. Press and release the brake. Do both rear brake lights and the high center light come on and go off together? Listen for a click at the shifter and check that the dash shows P.',
-              'Switch the ignition off before looking for a loose pedal-switch plug, damaged insulation, leftover taps or disturbed grounds near the former tracker connections. Have a technician verify suspect repairs against the factory diagram.'
+              'Do not drive, force the lever or repeat the override. Only test on level ground with Park confirmed, the engine off, parking brake set and wheels chocked. If Park cannot be confirmed, keep the foot brake applied and call for professional recovery. Keep the vehicle outside and away from structures until recall 23V652 is complete.',
+              'With the ignition off, visually check the former tracker connection for damaged insulation, exposed strands or a loose plug. The type of connection is unknown. Leave the wires in place. Do not bridge them or bypass the brake switch.',
+              'Match the interior panel cover to the owner’s diagram. Look for 4WD 10 A, the red fuse at the far left of the second row below the blue 15 A. This is #7 in that diagram only. The Type 2 chart uses a different layout.',
+              'With ignition OFF, the 4WD feed is still live. Use DC volts, black in COM and red in V. Never use a current jack. Record battery voltage. Keep black on a verified ground and touch red to each exposed fuse tab separately without bridging them.',
+              'Keep the lever in P. With ignition ON and engine off, listen for a click near the shifter as you press and release the brake. Switch OFF. Silence alone does not diagnose the coil. A click does not prove full release.',
+              'Show the technician the former tracker connection. Ask them to verify both brake signals before replacing the switch, solenoid or a control module.'
             ],
             branches:[
+              ['Brake lights work (reported)','Use a Kia-capable scanner to save codes and check both brake-switch channels and the Park input. With the engine off and ignition on, the ABS Brake Switch reading should change from OFF to ON when the pedal is pressed. A working lamp cannot verify both circuits.'],
+              ['Brake signal missing or inconsistent','P0504 means the two brake signals disagree. C1513 flags a brake-switch error. Neither code has been reported here. Ask the shop to check the former tracker connection, terminals, switch alignment and wiring against the 2.4L diagram.'],
+              ['Both tabs near battery voltage','The fuse has power. Verify voltage at the shifter under load. Kia SD452-1 shows the 4WD fuse feeding the shift lock even on this front-wheel-drive configuration.'],
+              ['Power on one tab only','With ignition and accessories off, remove the fuse with a plastic puller. Test continuity only on the removed fuse. Replace a blown fuse once with the same type and rating. Stop if it opens again.'],
+              ['Both readings low or zero','Verify the meter and ground at the battery. If the battery reads normally, have the supply and fuse holder checked.'],
+              ['Brake input is correct','Have the technician match the connector to Kia SD452-2 first. On the 2.4L diagram, F06-11 supplies battery voltage and F06-10 connects to the powertrain control module (PCM). Compare voltage across the connected coil with the command and brake data. Never jumper the terminals. See the printable guide in the Case log for the readings.'],
+              ['Click but Reverse is still blocked','Have the shop check whether the lock fully retracts. Inspect the latch, shifter gate and cable for binding and verify that the transmission selector follows the lever.'],
+              ['If the gear display disagrees or it cranks only in Neutral','Have the shop compare the cable position and transmission range signal with the lever. Kia allows starting in Neutral (manual, page 5-6). Starting in Park after the repair is unconfirmed.'],
+              ['Earlier no-crank','The original battery previously tested good. Changing batteries also disturbed the connections. Verify battery fit and rating for this engine, load-test it and check charging voltage and voltage drop across the cables and grounds. The swap alone cannot identify the cause.'],
               ['All brake lights dark','Check the under-hood STOP LP fuse. The U.S. manual lists 15 A. Match the cover and use only the specified type and rating. If it blows again, stop and have the short traced. Never fit a larger fuse. With a good fuse, have the switch feed, output and connector tested.'],
-              ['Lights stay on or flicker','Check pedal return, the stopper pad and switch alignment. A shop can replace a missing pad, adjust the switch to Kia specifications or replace a faulty switch. If only one lamp fails, check that lamp, socket and ground separately.'],
-              ['Lights work, no click','Have a shop save codes and compare live brake, ignition and Park signals with pedal movement and lever position. Check battery voltage under load, terminals, grounds, fuses and the shift-lock solenoid connector. Working lamps alone cannot confirm the controller sees the brake.'],
-              ['Brake input is correct','Have a technician test power and the release command at the shifter using the correct wiring diagram. Trace missing signals through the harness, connectors and controller before replacing parts. If the command arrives but the lock sticks, inspect the solenoid and latch and replace the failed part.'],
-              ['Click but still locked','Look for debris or a sticky spill around the gate. Have the shop check the lock cam, lever and cable for binding, then the transmission selector and internal parking mechanism if the external parts move freely.'],
-              ['Lever moves but the dash still shows P','Secure the vehicle and arrange a tow. Have the cable ends, bushings, adjustment and transmission range switch checked. Do not rely on the displayed gear to hold the vehicle.']
+              ['Lights stay on or flicker','Brake lights that stay on while parked can drain the battery. Check pedal return, the stopper pad and switch alignment. A shop can replace a missing pad, adjust the switch to Kia specifications or replace a faulty switch. If only one lamp fails, check that lamp, socket and ground separately.']
             ],
-            branch:'If the lever stays locked, arrange a tow. For loading, the operator can follow the shift-lock override on page 5-18 of the 2011 manual with the brake held. If it releases, check the interlock first. If it resists, stop and check for binding. Kia calls for immediate inspection.',
-            meaning:'The shift lock needs a brake signal. Ask Kia to check the VIN and repair history for stop-lamp switch recall SC098 (13V114). If the switch was previously replaced, have Kia check for the incorrect adapter described in bulletin PS252. It can reverse switch polarity. SC124 (15V626) covers release without braking, the opposite symptom. Neither campaign was listed as open in the last owner lookup. See the Case log for sources.',
-            stop:'Never force the shifter or bypass the interlock to drive. Before driving, have the repair verified on level ground. All brake lights must follow the pedal, the lever must stay locked until braking, and the gear display must match the selector.',
-            refs:[22],
-            aliases:['stuck in park','wont shift','won’t shift','cannot shift','shift lock','interlock','brake light','stop lamp','solenoid','GPS','shift cable','SC098','PS252']
+            branch:'Arrange a tow for immediate inspection. Tell the shop the lever cannot reach R. Check the brake signal and shift lock first, then the shifter and cable. This observation does not establish whether Reverse would engage if selected.',
+            meaning:'The lock can block Neutral to Reverse while still allowing Neutral to Drive. Ask Kia to check the VIN and repair history for stop-lamp switch recall SC098 (13V114). If the switch was previously replaced, have Kia check for the incorrect adapter described in bulletin PS252. It can reverse switch polarity. SC124 (15V626) covers release without braking, the opposite symptom. Neither campaign was listed as open in the last owner lookup. See the Case log for sources.',
+            stop:'Leave the override for professional recovery. Before driving, have the shop verify brake lights, normal interlock release, gear indication and engagement of Park, Reverse, Neutral and Drive.',
+            refs:[7,22],
+            aliases:['stuck in park','no reverse','4WD','10 A','shift lock fuse','interior fuse','F06','shift lock solenoid','multimeter','shift-lock solenoid','battery','can’t shift into reverse','cant put it in reverse','starts in neutral','shift-lock release','wont shift','won’t shift','cannot shift','shift lock','interlock','brake light','stop lamp','solenoid','GPS','tracker','brake pedal','brake switch','brake-switch','P0504','C1513','shift cable','SC098','PS252']
           },
           {
             title:'Park outside — two open recalls',
-            reason:'The owner lookup pasted 13 December 2026 lists two incomplete recalls. One of them says an engine-compartment fire can start while the vehicle is parked. Keep the Sorento outside and away from structures until 23V652 is complete. The VIN is not stored here.',
+            reason:'The vehicle-specific NHTSA lookup still showed two unrepaired recalls on 26 December 2026. One of them says an engine-compartment fire can start while the vehicle is parked. Keep the Sorento outside and away from structures until 23V652 is complete. The VIN is not stored here.',
             checks:[
               '23V652, Kia SC284. The same lookup lists manufacturer recall number SC284XM. Status on that lookup: Recall Incomplete. The hydraulic electronic control unit may short and start a fire in the engine compartment while parked or while driving.',
               'Until that repair is done, park outside and away from structures. The stated remedy is a dealer replacement of the HECU fuse, at no charge. Kia customer service is 1-800-333-4542.',
               '23V877, Kia SC291. Status on that lookup: Recall Incomplete. The record says an engine-compartment fire can occur while driving. The stated remedy is knock-sensor detection software and an engine replacement if Kia finds it necessary, at no charge.',
-              'The NHTSA summary retrieved the same day does not name an engine size, a connecting-rod bearing, or a build date for 23V877. A dealer check is what decides inclusion.'
+              'Kia’s SC291 filing covers certain Georgia-built 2011 Sorentos with the 2.4L MPI engine. A Kia dealer can check repair history for this vehicle.'
             ],
-            meaning:'An incomplete recall is a campaign the lookup still shows as open. Restoring the wiring fixed the starting issue. It does not close either recall or identify why the shifter is locked.',
-            branch:'If the lookup still says incomplete, the next step for those two campaigns is the dealer, not a fuse pulled from this page. Ask Kia to verify the current status of both repairs.',
+            meaning:'An incomplete recall is a campaign the lookup still shows as open. The wiring repair resolved the earlier stall. It does not close either recall or explain why the lever stops before Reverse.',
+            branch:'Ask Kia to verify the current status of both repairs and arrange safe transport. Checking the interior shift-lock fuse cannot complete the HECU recall.',
             stop:'Park outside and away from structures until 23V652 is completed. If the shifter prevents moving it safely, arrange professional recovery.',
             refs:[],
             aliases:['recall','23V652','23V877','SC284','SC291','fire','HECU','park outside']
@@ -557,7 +565,7 @@
             checks:[
               'Have a helper crank while you watch the tachometer. Write down whether the needle moves.',
               'Scan for P0335 and any other crankshaft-position code. Save pending and history, not only the codes with the light on.',
-              'The sensor location depends on the engine. This page does not know whether this Sorento has the 2.4L or the 3.5L, so it does not mark a sensor spot as a service location.',
+              'Use the 2.4L service diagram to locate the sensor. The 3D marker is approximate.',
               'A connector knocked loose during the alternator job is a visual check in that area, not a reason to replace the sensor yet.'
             ],
             meaning:'P0335 names the crankshaft position sensor A circuit. The sensor, the connector, the wiring, and the tone wheel are all in that circuit. The code does not prove which one failed. A tach that moves means this observation is not the one to chase.',
@@ -583,13 +591,13 @@
           }
         ],
         components:{
-          battery:{label:'Battery',zone:'bay',pos:[-.55,-1.45,1.12],role:'The owner report says the battery tested good. This marker is approximate. The owner did not report a voltage reading at the shifter.',refs:['Owner report · battery test'],color:'#d5b444'},
+          battery:{label:'Battery',zone:'bay',pos:[-.55,-1.45,1.12],role:'The original battery previously tested good. It once gave no crank and now starts the engine after the wiring repair. No voltage reading at the shifter was reported.',refs:['Owner report · battery swap and restart'],color:'#d5b444'},
           alternator:{label:'Alternator',zone:'bay',pos:[.55,-1.15,.85],role:'The alternator was replaced before the wiring repair. The marker is not a measured mount. Check the connector and the B+ cable by looking. The secondary table lists a 175 A ALT fuse.',refs:['Owner report · new alternator','Engine-bay transcription · fuse 33'],color:'#d08a3a'},
-          engine:{label:'Engine',zone:'bay',pos:[.15,-.85,.95],role:'Engine size is not known. Kelley Blue Book lists a 2.4L and a 3.5L for 2011. 23V877 can include an engine replacement if Kia finds it necessary. This marker is not a teardown and it does not mean the engine has failed.',refs:['NHTSA 23V877 · Kia SC291'],color:'#608f87'},
+          engine:{label:'Engine',zone:'bay',pos:[.15,-.85,.95],role:'2.4L gasoline engine, front-wheel drive and automatic transmission. Under 23V877, Kia installs knock-sensor software and replaces the engine if needed. The recall alone does not establish engine failure.',refs:['NHTSA 23V877 · Kia SC291'],color:'#608f87'},
           fuelPump:{label:'Fuel pump',zone:'under',pos:[0,.85,.36],role:'Listen here, at the tank, for a short prime when the key is turned ON. The marker is the tank area, not a pump diagram. Silence is the reason to look at fuse 8 and relay R2 on the cover.',refs:['Engine-bay transcription · F/PUMP'],color:'#c4a242'},
           fuelRelay:{label:'R2 pump relay',zone:'bay',pos:[.35,-1.55,.7],role:'Secondary transcription: engine-compartment relay R2 is the fuel-pump relay, next to 15 A fuse 8. This marker is not the box location. The cover label wins.',refs:['Engine-bay transcription · R2'],color:'#df7540'},
           immobilizer:{label:'Key reader',zone:'bay',pos:[-.15,-.15,1.15],role:'Teaching marker for the antenna ring at the key cylinder. A flashing security lamp during the stall is the pattern that points here. The marker is not a connector and there is no bypass on this page.',refs:['Owner-level pattern · no Kia bulletin loaded'],color:'#ad6e73'},
-          ckp:{label:'Crank sensor',zone:'bay',pos:[.42,-.55,.72],role:'Teaching marker only. A tach that stays at zero while cranking, or a stored P0335, is a reason to test the crankshaft-position circuit. The engine is unknown, so this is not a service location.',refs:['Generic OBD · P0335'],color:'#8e9c9b'},
+          ckp:{label:'Crank sensor',zone:'bay',pos:[.42,-.55,.72],role:'Teaching marker only. A tach that stays at zero while cranking, or a stored P0335, is a reason to test the crankshaft-position circuit. Use 2.4L service information for the exact location.',refs:['Generic OBD · P0335'],color:'#8e9c9b'},
           fuelTank:{label:'Fuel tank',zone:'under',pos:[0,.7,.34],role:'Kelley Blue Book lists 18 gallons for the 2011 Sorento trims in its table. The tank marker is where you listen for the prime.',refs:['https://www.kbb.com/kia/sorento/2011/specs/'],color:'#c4a242'}
         },
         scenarios:{
@@ -636,24 +644,34 @@
       },
       caseLog:{
         kicker:'OWNER CASE STUDY',
-        title:'2011 Kia Sorento',
-        featuredGuide:'Stuck in Park',
-        summary:'The engine runs again after the wiring repair. The shifter is still stuck in Park. Park outside and away from structures until recall 23V652 is complete.',
-        lede:'I removed multiple GPS trackers and restored the wiring to OEM. The engine now starts, stays running and shuts off normally. I still can’t shift out of Park. I haven’t checked the shift lock yet, so the cause is still unknown.',
+        title:'2011 Kia Sorento II (XM)',
+        featuredGuide:'Reverse blocked',
+        summary:'Sorento II (XM) · 2.4L FWD automatic. Starts in Neutral after the shift-lock release. The lever reaches Drive but stops before Reverse. Do not drive. Park outside and away from structures until 23V652 is complete.',
+        lede:'I found one GPS tracker connected to the brake pedal wiring. The engine starts and runs on the original battery, and the brake lights work normally. I used the shift-lock release beside the shifter to move out of Park into Neutral, then started the engine. I can move the lever into Drive, but it won’t move into Reverse.',
         blocks:[
-          {h:'Stuck in Park · first checks',p:['Keep the Sorento outside and away from structures until recall 23V652 is complete. Do not force the lever or drive it.'],items:[
-            'On level ground, set the parking brake and chock the wheels. Keep the engine off and turn the ignition to ON.',
-            'Press and release the brake pedal. Check whether all three brake lights turn on and off, and listen for a click at the shifter.',
-            'Open “Stuck in Park” in the top navigation for possible causes and next steps based on what you observe.'
+          {h:'26 December 2026 · Reverse blocked',p:['Keep the Sorento outside and away from structures until recall 23V652 is complete. Do not force the lever or drive it.'],items:[
+            'The lever stops before R. Reverse engagement and starting in Park are still unconfirmed.',
+            'Check the interior 4WD 10 A fuse. In the supplied diagram it is #7, the red fuse directly below the blue 15 A at the far left. Confirm the cover label first. Ignore Type 2 numbering for this layout.',
+            'Arrange a tow for inspection. Open “Reverse blocked” above or use the printable shift-lock guide at the end of this log to record the readings.'
           ]},
-          {h:'Park outside first',p:['The lookup pasted 13 December 2026 says two recalls are unrepaired. Status on both: Recall Incomplete.','23V652, reported 25 September 2023. The lookup lists manufacturer recall number SC284XM, and the remedy text says Kia campaign SC284. Certain 2011-2014 Sorento vehicles are in the population the lookup states. The public NHTSA file also names other Kia models for the same campaign. The hydraulic electronic control unit may short and start an engine-compartment fire while parked or driving. Park outside, away from structures, until the dealer replaces the HECU fuse at no charge. Kia customer service is 1-800-333-4542.','This marker is not the HECU. Do not pull a fuse from this page and call the recall done.'],items:[]},
-          {h:'Second open campaign',p:['23V877, reported 21 December 2023. Manufacturer recall number SC291. Certain 2011 Sorento vehicles. An engine-compartment fire can occur while driving. The dealer installs knock-sensor detection software and replaces the engine if necessary, at no charge. Owner letters were mailed 9 February 2024.','The NHTSA summary retrieved 13 December 2026 does not name a 2.4L, a 3.5L, a connecting-rod bearing, or a build date. Inclusion is a dealer VIN check. This page does not store a VIN, so it does not say this engine is included beyond what the owner lookup already marked incomplete.'],items:[]},
-          {h:'Resolved · Starts, then dies',p:['Removing the GPS trackers and restoring the factory wiring resolved the earlier stall. These notes are for reference if it returns.','A flashing security lamp is the immobilizer pattern. The reader is the antenna ring at the key cylinder or the SMARTRA unit. Try the other key if you have one. There is no bypass on this page.','No prime hum: the secondary table says engine-bay fuse 8 is the 15 A fuel pump and relay R2 is the fuel-pump relay. Follow the cover if it disagrees. Replace an open fuse once at the cover rating. Do not jumper the pump.','Tach stays at zero, or a stored P0335: test the crankshaft-position circuit. The code does not prove the sensor failed. The engine size is unknown, so there is no sensor location on the model.','The earlier report mentioned an alternator replacement and a good battery test. Look at the connector and the B+ cable. Do not use that report as a running-voltage measurement.'],items:[]},
-          {h:'Engine-bay fuse transcription',p:['StartMyCar publishes an engine-compartment table for the 2011 Sorento XM and cites the 2011 owner manual. Retrieved 13 December 2026. It is not a photograph of this cover. The STOP LP brake-light fuse appears as row 22, 15 A. Other rows include fuse 8, 15 A, F/PUMP; relay R2, F/PUMP; fuses 1, 6, 9, and 12 for ECU or TCU; fuses 2 through 5 for sensors; fuse 17, 40 A, IGN2; fuse 20, 30 A, IGN1; fuse 33, 175 A, ALT; relays R8, R13, and R14 for the starter.','The same page shows two different interior panels. Their numbers do not match, so no interior row is listed. A smart-key or starter fuse may exist. Read it on the cover.','Multi-fuse blocks on that engine table have no amp rating in the transcription. They are omitted rather than guessed.'],items:[]},
+          {h:'Brake pedal wiring · what to check first',p:['One tracker connected to the brake pedal wiring. We do not yet know how it was attached, which wire it used or whether the connection affected either brake signal.'],items:[
+            'Ask the technician to inspect the old connection and switch plug for damaged conductors, loose pins or an adapter. Leave the wires intact.',
+            'The brake lights work, but the 2.4L switch has two signals. Check both in live data and save any codes. P0504 and C1513 are possible clues only. No scan results have been reported.',
+            'The 2.4L wiring diagram shows the PCM controlling the shift-lock solenoid. Verify power and the release command before buying a solenoid, fuse box or body control module.'
+          ]},
+          {h:'Starting history · battery swap and wiring repair',p:[],items:[
+            'Before the GPS trackers came out, the original battery gave no crank at all. With another battery, the Sorento started and drove normally once, then failed to restart.',
+            'I put the original battery back in, removed the GPS trackers and restored the factory wiring. The engine now starts and stays running. The shifter still needs attention.',
+            'The battery swap changed the connections too. The cause of the earlier no-crank remains unconfirmed.'
+          ]},
+          {h:'Park outside first',p:['The vehicle-specific NHTSA lookup on 26 December 2026 confirmed both recalls remain open. NHTSA refreshed the data on 25 December.','23V652, reported 25 September 2023. The lookup lists manufacturer recall number SC284XM, and the remedy text says Kia campaign SC284. Certain 2011-2014 Sorento vehicles are in the population the lookup states. The public NHTSA file also names other Kia models for the same campaign. The hydraulic electronic control unit may short and start an engine-compartment fire while parked or driving. Park outside, away from structures, until the dealer replaces the HECU fuse at no charge. Kia customer service is 1-800-333-4542.','The dealer handles the HECU fuse. The interior shift-lock fuse belongs to a separate circuit.'],items:[]},
+          {h:'Second open campaign',p:['23V877, reported 21 December 2023. Manufacturer recall number SC291. Certain 2011 Sorento vehicles. An engine-compartment fire can occur while driving. The dealer installs knock-sensor detection software and replaces the engine if necessary, at no charge. Owner letters were mailed 9 February 2024.','Kia’s SC291 report covers 2011 Sorentos with 2.4L MPI engines built in Georgia from 24 October 2009 through 24 June 2011 that lacked the knock-sensor software. Ask Kia to check the current repair record.'],items:[]},
+          {h:'Resolved · Starts, then dies',p:['Removing the GPS trackers and restoring the factory wiring resolved the earlier stall. These notes are for reference if it returns.','A flashing security lamp is the immobilizer pattern. The reader is the antenna ring at the key cylinder or the SMARTRA unit. Try the other key if you have one. There is no bypass on this page.','No prime hum: the secondary table says engine-bay fuse 8 is the 15 A fuel pump and relay R2 is the fuel-pump relay. Follow the cover if it disagrees. Replace an open fuse once at the cover rating. Do not jumper the pump.','Tach stays at zero, or a stored P0335: test the crankshaft-position circuit. The code does not prove the sensor failed. Use the 2.4L service diagram for the exact sensor location.','The earlier report mentioned an alternator replacement and a good battery test. Look at the connector and the B+ cable. Do not use that report as a running-voltage measurement.'],items:[]},
+          {h:'Engine-bay fuse transcription',p:['StartMyCar publishes an engine-compartment table for the 2011 Sorento XM and cites the 2011 owner manual. Retrieved 13 December 2026. It is not a photograph of this cover. The STOP LP brake-light fuse appears as row 22, 15 A. Other rows include fuse 8, 15 A, F/PUMP; relay R2, F/PUMP; fuses 1, 6, 9, and 12 for ECU or TCU; fuses 2 through 5 for sensors; fuse 17, 40 A, IGN2; fuse 20, 30 A, IGN1; fuse 33, 175 A, ALT; relays R8, R13, and R14 for the starter.','The interior 4WD fuse is covered separately in the Reverse blocked guide. Interior and engine-bay numbers are not interchangeable. A smart-key or starter fuse may exist. Read it on the cover.','Multi-fuse blocks on that engine table have no amp rating in the transcription. They are omitted rather than guessed.'],items:[]},
           {h:'Other 2011 campaigns, not confirmed open here',p:['The public NHTSA recalls-by-vehicle file for a 2011 Kia Sorento, retrieved 13 December 2026, returned eight rows. The two above are the ones the owner lookup marked incomplete. These six are not claimed as open on this vehicle. This is not a ranking.'],items:[
             '15V626, Kia SC124. Brake-shift interlock. Certain 2011-2013 Sorento vehicles built 19 October 2009 through 31 January 2013. The shifter may come out of Park without the brake.',
             '13V114, Kia SC098. Stop-lamp switch. The file includes certain 2007-2011 Sorento vehicles. Brake lights, cruise, shift interlock, and push-button start can misbehave.',
-            '11V258, Kia SC089. Certain 2011 Sorento 2WD vehicles with an automatic and a 2.4L, built through 22 May 2010. Intermediate shaft wear can damage the transmission and cause a loss of power. This page does not know the drivetrain.',
+            '11V258, Kia SC089. Certain 2011 Sorento 2WD vehicles with an automatic and a 2.4L, built through 22 May 2010. Intermediate shaft wear can damage the transmission and cause a loss of power. The drivetrain matches, but the build date is unverified.',
             '10V388, Kia SC083. Door accent-lighting harness. Certain 2011 Sorento vehicles built 7 September 2009 through 30 July 2010.',
             '10V599, Kia SC087. Rear brake calipers. Certain 2011 Sorento vehicles built 14 September 2010 through 4 October 2010.',
             '11E041. Curt aftermarket tow-harness converter, not a Kia production campaign. Only if that Curt harness was installed.'
@@ -662,7 +680,18 @@
           {h:'What this profile does not have',p:['No VIN, local owner-manual PDF or photo of this fuse cover. The Grand Caravan TIPM, walks, and quiz are a different vehicle. A service campaign about a Remy alternator and an ECM update was not in the recall file retrieved 13 December 2026, so it is not used. The cause of the shift lock issue is still unknown.'],items:[]}
         ],
         links:[
+          {href:'./assets/docs/2011-Sorento-shift-lock.pdf',label:'Printable shift-lock guide · fuse readings and technician checks (PDF)',featured:true},
           {href:'https://owners.kia.com/us/en/manuals.html',label:'Kia manuals · 2011 Sorento · shift lock 5-18 and engine compartment fuses'},
+          {href:'https://cdn.dealereprocess.com/cdn/servicemanuals/kia/2011-sorento.pdf#page=220',label:'2011 Sorento manual (5-6) - starting in Park or Neutral'},
+          {href:'https://cdn.dealereprocess.com/cdn/servicemanuals/kia/2011-sorento.pdf#page=232',label:'2011 Sorento owner’s manual · shift lock from Park or Neutral to Reverse (5-18, PDF copy)'},
+          {href:'https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/A%20L%20L%20%20Diagnostic%20Trouble%20Codes%20%28%20DTC%20%29/Testing%20and%20Inspection/P%20Code%20Charts/P0504/General%20Information/',label:'2.4L FWD · P0504 and the two brake signals'},
+          {href:'https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/A%20L%20L%20%20Diagnostic%20Trouble%20Codes%20%28%20DTC%20%29/Testing%20and%20Inspection/C%20Code%20Charts/C1513/Scantool%20Diagnostics/',label:'2.4L FWD · C1513 and live brake-switch data'},
+          {href:'https://static.nhtsa.gov/odi/rcl/2023/RCLRPT-23V877-5210.PDF',label:'Kia SC291 · 2.4L MPI recall report'},
+          {href:'https://charm.li/Kia/2011/Sorento%204WD%20V6-3.5L/Repair%20and%20Diagnosis/A%20L%20L%20%20Diagnostic%20Trouble%20Codes%20%28%20DTC%20%29/Testing%20and%20Inspection/P%20Code%20Charts/P0504/General%20Information/',label:'Brake-switch comparison only · 3.5L 4WD'},
+          {href:'https://cdn.dealereprocess.com/cdn/servicemanuals/kia/2011-sorento.pdf#page=362',label:'2011 Sorento manual · interior 4WD 10 A fuse (7-55)'},
+          {href:'https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/Diagrams/Electrical%20Diagrams/Automatic%20Transmission%2FTransaxle/Shift%20Interlock%2C%20A%2FT/',label:'Kia SD452-1 · shift-lock power, 2.4L 2WD example'},
+          {href:'https://charm.li/Kia/2011/Sorento%204WD%20V6-3.5L/Repair%20and%20Diagnosis/Diagrams/Electrical%20Diagrams/Automatic%20Transmission%2FTransaxle/Shift%20Interlock%2C%20A%2FT/',label:'Kia SD452-1 · shift-lock power, 3.5L 4WD example'},
+          {href:'https://www.aaa.com/autorepair/articles/how-long-do-car-batteries-last',label:'AAA · battery testing, fit and ratings'},
           {href:'https://www.nhtsa.gov/recalls',label:'NHTSA recall lookup by VIN'},
           {href:'https://static.nhtsa.gov/odi/rcl/2013/RCRIT-13V114-6130.pdf',label:'Kia SC098 · brake switch'},
           {href:'https://static.nhtsa.gov/odi/tsbs/2013/MC-10090438-5448.pdf',label:'Kia PS252 · incorrect adapter'},
@@ -675,10 +704,10 @@
       },
       provenance:{
         manual:'https://owners.kia.com/us/en/manuals.html',
-        report:'Owner stall report and owner recall lookup, pasted 13 December 2026. VIN excluded. Alternator replaced, battery tested good, 23V652 and 23V877 incomplete. Owner update after tracker removal and OEM wiring repair confirms normal engine operation and a shifter stuck in Park.',
+        report:'Owner stall report and recall lookup, 13 December 2026. VIN excluded. Alternator replaced, battery tested good, 23V652 and 23V877 incomplete. Owner update, 26 December 2026. No crank on the original battery, one normal drive and failed restart on another. Original battery reinstalled, trackers removed and wiring restored. One tracker connected to brake pedal wiring, attachment method unknown. Engine runs, brake lights normal. Shift-lock release to Neutral, engine starts, Drive selectable, lever blocked before Reverse.',
         fuseTranscription:'https://www.startmycar.com/us/kia/sorento/info/fusebox/2011',
         dimensions:'https://www.kbb.com/kia/sorento/2011/specs/',
-        recalls:'NHTSA recallsByVehicle, Kia Sorento, 2011, retrieved 13 December 2026. Count 8. Not a VIN lookup. Open status of 23V652 and 23V877 is the owner lookup.'
+        recalls:'NHTSA recallsByVehicle, Kia Sorento, 2011, retrieved 13 December 2026. Count 8. Not a VIN lookup. Vehicle-specific NHTSA lookup on 26 December 2026 confirmed 23V652 and 23V877 incomplete. Data refreshed 25 December 2026.'
       },
       trainingDataSynthetic:true
     }

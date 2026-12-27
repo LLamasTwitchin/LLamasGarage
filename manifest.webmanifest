@@ -1,7 +1,7 @@
 {
-  "name": "2012 Grand Caravan Electrical Lab",
-  "short_name": "GC Lab",
-  "description": "Training guide for the 2012 Dodge Grand Caravan electrical system. Practice readings are simulated.",
+  "name": "LLamasGarage Vehicle Guides",
+  "short_name": "LLamasGarage",
+  "description": "Vehicle case logs, troubleshooting guides, fuse references and simulated electrical diagnostics.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

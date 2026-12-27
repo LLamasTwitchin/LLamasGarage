@@ -150,3 +150,14 @@ html.contrast .lab-tabs button,html.contrast .lab-choices button,html.contrast .
   .diagrams-panel,.recalls-panel{box-shadow:none;border:1px solid #bbb;background:#fff;color:#182124}
   .fuse{grid-template-columns:42px 58px 42px minmax(0,1fr)!important}
 }
+
+@media screen {
+  .guide-content :is(.reason,.guide-section p,.guide-section ul,.caution,.guide-next),
+  .case-block :is(p,li),#case-log-body>p {font-size:14px;line-height:1.55}
+  .guide-content .guide-section h4 {font-size:11px}
+  .guide-content .guide-section {margin:18px 0}
+  .guide-content .guide-branches li + li {margin-top:14px}
+  .related button,.symptom {min-height:38px;font-size:13px}
+  #fuses .subhead a {color:#893710;font-weight:700}
+  #fuses #alt-fuse-note {font-size:13px;line-height:1.45}
+}
