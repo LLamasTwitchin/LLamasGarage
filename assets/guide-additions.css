@@ -161,3 +161,27 @@ html.contrast .lab-tabs button,html.contrast .lab-choices button,html.contrast .
   #fuses .subhead a {color:#893710;font-weight:700}
   #fuses #alt-fuse-note {font-size:13px;line-height:1.45}
 }
+
+/* Keep the inspection area independent of wrapping controls, including at phone widths. */
+.scene{display:flex;flex-direction:column;background:radial-gradient(ellipse at 51% 47%,#334044,#192124 55%,#111719 86%)}
+.scene:before,.scene:after{pointer-events:none}
+.scene:after{display:none}
+.scene .scene-top,.scene .scene-controls{position:relative;inset:auto;padding:12px;flex-wrap:wrap}
+.scene .scene-top{gap:9px}
+.scene .scene-tag{flex:1 1 100%}
+.scene .scene-top-actions{display:flex;flex:1 1 auto;justify-content:flex-start;flex-wrap:wrap}
+.scene .scene-canvas-wrap{position:relative;inset:auto;flex:1 0 clamp(268px,42vw,454px);max-height:540px;width:100%;overflow:hidden}
+.scene .scene-canvas-wrap #van-canvas{position:absolute;inset:0}
+.scene .scene-controls .cluster{flex-wrap:wrap}
+.scene .scene-controls{gap:12px}
+.scene .component-pin{width:max-content;max-width:43%;overflow-wrap:anywhere;border:1px solid #bc7748;box-shadow:0 2px 5px #0006}
+.scene .component-pin:after{content:"";position:absolute;left:50%;top:var(--leader-y);width:var(--leader-length,0);height:1px;background:#ffa058aa;transform-origin:left center;transform:rotate(var(--leader-angle));pointer-events:none}
+.scene .component-pin[aria-pressed=true]:after{background:#ffb16a}
+.scene .component-pin[aria-pressed=true]:before{background:#562e11}
+.scene .component-pins[hidden]{display:none}
+@media(max-width:600px){
+  .scene .scene-controls,.scene .scene-top{padding:10px 8px}
+  .scene .scene-top-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex-basis:100%}
+  .scene .scene-top-actions button{min-height:33px;padding:4px 1px;letter-spacing:0;font-size:clamp(8px,2.2vw,10px)}
+  .scene .scene-canvas-wrap{flex-basis:clamp(220px,62vw,350px)}
+}

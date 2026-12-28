@@ -1,5 +1,5 @@
 /* Offline cache for the guide. Relative paths keep GitHub Pages and a local server in the same scope. */
-const CACHE='llamasgarage-v37';
+const CACHE='llamasgarage-v38';
 const FILES=[
   './tools.html',
   './assets/projects.js',

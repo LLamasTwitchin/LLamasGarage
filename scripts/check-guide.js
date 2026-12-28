@@ -28,7 +28,7 @@ if(!lab.includes('not a professional certificate'))fail('quiz must say it is not
 if(!lab.includes('not connector pin numbers'))fail('component roles must reject pin numbers');
 if(/\bpin\s*\d+/i.test(lab))fail('component library invented a pin number');
 if(!comms.includes('10051775')||!comms.includes('not a fuse'))fail('manufacturer communication record is missing its limit');
-if(!sw.includes('llamasgarage-v37'))fail('service worker cache is not llamasgarage-v37');
+if(!sw.includes('llamasgarage-v38'))fail('service worker cache is not llamasgarage-v38');
 if(!sw.includes('./assets/vehicle-bodies.js')||!sw.includes('./assets/added-vehicles.js'))fail('vehicle body scripts are not in the offline cache');
 if(!html.includes('assets/vehicle-bodies.js'))fail('vehicle-bodies.js is not linked from index.html');
 if(!html.includes('assets/added-vehicles.js')||!html.includes('id="vehicle-switch"'))fail('vehicle switch is not wired from index.html');
@@ -71,7 +71,34 @@ if(!html.includes('kia-sorento-2011'))fail('Sorento is not in the vehicle switch
 if(!recalls.includes('23V652')||!recalls.includes('23V877')||!/park outside/i.test(recalls))fail('Sorento recall snapshot is missing');
 if(!added.includes("bodyStyle:'suv'")||!added.includes("bodyStyle:'pickup'")||!added.includes("bodyStyle:'crossover'"))fail('a stand-in body style is missing');
 if(/kill[\s-]*switch|starter interrupt/i.test(added))fail('a hidden starter interrupt does not belong on this site');
-if(!webgl.includes('not the Grand Caravan mesh')||!webgl.includes('altBody'))fail('stand-in body is not labeled');
+const bodies=require('../assets/vehicle-bodies.js');
+if(typeof bodies.build!=='function'||!webgl.includes('VehicleBodies.build('))fail('procedural vehicle build is missing');
+// Exercise the geometry generator with the bundled Three.js build in Node.
+const THREE=require('../assets/three-r145.min.js');
+const variants=[{id:'dodge-grand-caravan-2012',model:{}},...Object.values(profileWindow.extraVehicleProfiles)];
+const finishes=['paint','wheelFinish','upholstery','seatInsert'];
+const silhouettes=new Set();
+for(const profile of variants){
+  const materials=Object.fromEntries(finishes.map(k=>[k,new THREE.MeshStandardMaterial()]));
+  const model=bodies.build({THREE,profile,materials});
+  const wheelbase=model.axles.rear-model.axles.front;
+  if(!(wheelbase>0&&wheelbase<model.length&&model.wheelRadius>0))fail('invalid axles for '+profile.id);
+  const paint=model.body.children.find(m=>m.material===materials.paint);
+  if(!paint||!model.wheel.children.some(m=>m.material===materials.wheelFinish))fail('custom finishes missing for '+profile.id);
+  for(const part of [model.body,model.cabin,model.under,model.wheel]){
+    if(!part.children.length)fail('empty '+part.name+' for '+profile.id);
+    for(const mesh of part.children){
+      const {position,normal}=mesh.geometry.attributes;
+      if(!position.array.every(Number.isFinite)||!normal.array.every(Number.isFinite))fail('invalid geometry for '+profile.id);
+    }
+  }
+  const stage=new THREE.Group();
+  stage.scale.set(bodies.SX,bodies.SY,1);stage.add(model.body);
+  const bounds=new THREE.Box3().setFromObject(stage),size=bounds.getSize(new THREE.Vector3());
+  if(Math.abs(size.z-model.length)>.002||Math.abs(bounds.max.y-bodies.GROUND-model.height)>.11)fail('body scale for '+profile.id);
+  silhouettes.add([size.x,size.y,size.z].join(','));
+}
+if(silhouettes.size!==variants.length)fail('vehicle body bounds are duplicated');
 if(!sw.includes('./quiz.html'))fail('quiz page is not in the offline cache');
 if(!html.includes('href="./quiz.html"'))fail('quiz is not linked from index.html');
 const vin=/\b[A-HJ-NPR-Z0-9]{17}\b/;
