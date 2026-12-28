@@ -10,6 +10,12 @@ Use **Browse** to switch between Vehicles, Bench and Shop. Press `/` to search, 
 
 For a personal shortcut, use **Shop → Project Index**. Entries stay in your browser profile. For a public tool, add a row to the corresponding section of `data` in `assets/hub.js` with a category, name, subtitle, unique ID and relative link. Include new offline files in `sw.js`, bump its cache version and update `scripts/check-guide.js`. Run `node scripts/check-guide.js` and `node scripts/check-hub.js`.
 
+## Parts explorer
+
+Choose a vehicle, open Simulator and select **Parts explorer** or **Exploded**. Choose **Inspect a documented bolt** for a service reference. On phones use **Bolt** and **Inspect**. Search across vehicles by part, code or symptom. Try P0505. The original simulator and case log remain available via **Back to garage**.
+
+See [workshop coverage and test results](./WORKSHOP.md) for record counts, evidence limits, setup, tests and the remaining work. The model shows estimated positions. Confirm the installed equipment and read the complete service procedure before acting on a specification.
+
 ## Vehicles
 
 Choose a vehicle to open its case log, troubleshooting guides and interactive 3D model. The Grand Caravan includes the electrical training lab.

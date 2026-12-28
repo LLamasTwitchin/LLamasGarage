@@ -1,0 +1,142 @@
+/* Stable part keys are local to the profile. Grade E covers every 3D transform.
+   References describe the specific claims in a record, never mesh coordinates. */
+(function(root){
+  const grades={A:'OEM or agency document',B:'Workshop or corroborated technical reference',C:'Secondary or contextual reference',D:'Owner report',E:'Illustrative model',UNKNOWN:'Evidence missing'};
+  const setups={
+    'mazda-b4000-1994':{
+      name:'1994 Mazda B4000',config:'Cab Plus · 4.0 OHV V6 · RWD · transmission unknown',engine:'4.0 OHV V6',box:'Transmission · type open',
+      cross:false,banks:2,cyl:6,front:'Coil and beam study',rear:'Leaf-sprung live axle',structure:'Separate frame',demo:'joint-bolt-1',
+      limit:'Confirm the two-piece shaft and center bearing. Manual versus automatic remains open. Gauge sender and engine ECT are distinct records.',
+      danger:'Stop for overheating, fuel odor or unsafe starting. Keep clear of a moving driveshaft. Use a qualified lift operator.',
+      specs:[
+        ['joint','Universal joint retaining bolts','18–25 N·m','joint','Cab Plus two-piece shaft only. Four retaining bolts at the coupling joint. Keep the original alignment marks. This is not the rear flange or yoke nut.'],
+        ['yoke','Center-bearing yoke nut','135–162 N·m','joint','Center-bearing yoke only. Bulletin step 8 specifies holding tool 49-5120-710 or equivalent. Read the complete compound and alignment requirements.'],
+        ['ect','Engine coolant input sensor','16–24 N·m','temp','Only the engine management ECT sensor. Never loosen it hot. No value is assigned to the dashboard sender.']
+      ]
+    },
+    'jeep-grand-cherokee-2004':{
+      name:'2004 Jeep Grand Cherokee',config:'WJ · reported Laredo 4.0 I6 · drive option open',engine:'4.0 inline six',box:'Longitudinal automatic',
+      cross:false,banks:1,cyl:6,front:'Solid front axle · drive open',rear:'Coil-sprung live axle',structure:'Unit body',demo:'rail-bolt-1',
+      limit:'Owner reports California split exhaust. The catalog has four 4.0 sensor positions. Inspect the emissions label, connector and build date. No transfer case assumed.',
+      danger:'Owner reports oil on hot exhaust and a glowing manifold. Keep parked, engine off. Arrange recovery for leak and overheating diagnosis before running tests.',
+      specs:[
+        ['rail','Coil rail mounting screws','29 N·m','bolt','WJ 4.0 one-piece rail only. Seat all four bases lightly first, then tighten progressively. Check your exact edition before work.'],
+        ['railNo','Screw and washer · catalog listing','6102146AA','catalog','ER0 listing, item 5. Confirm sales code and supersessions. Fitment is unconfirmed.'],
+        ['coilNo','Coil assembly · catalog listing','56041476AA','catalog','ER0 listing, item 2. Confirm by vehicle and connector.']
+      ]
+    },
+    'kia-sorento-2011':{
+      name:'2011 Kia Sorento',config:'XM · 2.4 gasoline · FWD automatic',engine:'2.4 inline four',box:'FWD automatic transaxle',
+      cross:true,banks:1,cyl:4,front:'MacPherson strut',rear:'Independent multi-link',structure:'Unit body',demo:'mount-bolt',
+      limit:'Match bracket callouts to the 2WD procedure. Check MPI and production date before using SC291 information. Switch campaign applicability is separate.',
+      danger:'Owner reports 23V652 and 23V877. Park outside away from structures until 23V652 is resolved. Verify current recall status. Never force the selector or bypass interlocks. Arrange recovery if blocked.',
+      specs:[
+        ['mount','Transaxle mount through-bolt A','78.5–107.9 N·m','mount','Step 21 only. Separate from the engine bracket in step 20. Powertrain support and the full removal procedure are mandatory.'],
+        ['sub','Front subframe mounting bolts','137.3–156.9 N·m','mount','Step 19 only. Confirm the callout. Support the subframe with approved equipment.'],
+        ['drain','Oil pan drain bolt','34.3–44.1 N·m','oil','New gasket required. Use the engine oil pan reference only.'],
+        ['filter','Engine oil filter','11.8–15.7 N·m','oil','New filter with lubricated seal. Confirm the filter design.'],
+        ['fill','Oil with filter change','4.6 L','oil','Drain and refill reference. Confirm actual level per manual.']
+      ]
+    },
+    'chevy-equinox-2012':{
+      name:'2012 Chevrolet Equinox',config:'2.4 four · 2WD · reported 6T45',engine:'2.4 inline four',box:'6T45 · reported',
+      cross:true,banks:1,cyl:4,front:'MacPherson strut',rear:'Independent multi-link',structure:'Unit body',demo:'coil-bolt-1',
+      limit:'Verify engine RPO, transmission tag and cable end. The fan chart is LEA-specific. Owner cross-brand relay notes do not establish interchange.',
+      danger:'If range indication and actual gear disagree, do not start or drive. Secure against movement and arrange professional recovery. Fans can start unexpectedly.',
+      specs:[
+        ['coil','Ignition coil retaining bolt','10 N·m','ign','2.4 FWD. The alternate unit is 89 lb-in. Check the exact intake cover and harness.'],
+        ['drain','Engine oil drain plug','25 N·m','oil','Engine pan only. Fit the specified seal and inspect threads.'],
+        ['filter','Oil filter housing cap','22 N·m','oil','New seal and filter. The procedure calls for EN-44887.']
+      ]
+    },
+    'dodge-grand-caravan-2012':{
+      name:'2012 Dodge Grand Caravan',config:'Reported SE · 3.6 V6 / 62TE reference configuration',engine:'Pentastar 3.6 V6 study',box:'62TE six-speed study',
+      cross:true,banks:2,cyl:6,front:'MacPherson strut',rear:'Twist beam with coils',structure:'Unit body',demo:'throttle-bolt-1',
+      limit:'Model-year reference configuration only. Verify engine label, transaxle and equipment before use. Match the physical TIPM cover. Screenshot numbers are separate.',
+      danger:'Secure in Park. No starter jumping, relay bypasses or airbag probing. Stop for heat, smoke or a repeatedly blown fuse. Do not drive with unsafe shifting.',
+      specs:[
+        ['throttle','Throttle body mounting bolts','7 N·m','bolt','3.6 only. Four fasteners in a crossing pattern. Inspect the intake seal and follow the complete installation section.'],
+        ['negative','Negative battery cable nut','5 N·m','bolt','Negative battery cable nut only in this 3.6 procedure.'],
+        ['drain','Engine oil drain plug','27 N·m','oil','3.6 only. Follow the oil filter cap and draining order. Inspect threads and seal.']
+      ]
+    }
+  };
+
+  // Symptom, focal part, observation, evidence for the branch, alternate branch,
+  // reference keys and an appropriate confirmation. No code implies failed hardware.
+  const branches={
+    mazda:[
+      ['Fuel gauge jumps or reads full','sender','Did the fuel and temperature indications change together?','Shared cluster feed, ground or connector moves up the list. Compare both channels from the correct cluster diagram.','A fuel-only event favors a local sender, return or indication problem. Request a sender sweep with the correct specifications.','fuel control','Compare gauge response with a known fuel level and observe both channels.'],
+      ['Temperature gauge stays cold','tempSender','Is independent temperature evidence inconsistent with the gauge?','Have a technician separate the gauge sender circuit from the PCM coolant input.','Actual coolant temperature remains uncertain. Resolve cooling-system safety first.','temp control','Compare independently verified temperature and gauge movement.'],
+      ['Cluster power and ground','cluster','Do other instruments drop out during the event?','Ask for a loaded supply and return comparison at the cluster using the correct diagram.','Review each sender circuit separately before blaming the cluster.','control','Retest all affected gauges together.'],
+      ['Hard start or lost prime','pump','Does it crank normally but start better after repeated key cycles?','Fuel retention is a hypothesis. Request model-specific pressure retention and pump command checks.','Separate a no-crank event from missing spark or fuel. Record the exact starting behavior.','fuel test','Confirm a cold restart after the original soak period.'],
+      ['PCM power diode and starting','pcm','Was the original concern no crank?','Review starter permission and battery condition first. Transmission selection remains unconfirmed.','Review model-year PCM self-test information, power diode identification and relay command. No assumed OBD-II pinout.','control test','Recheck the stored condition using 1994-compatible equipment.'],
+      ['Passenger turn signal','lamp','Is only one lamp affected?','Compare the socket, bulb and documented pigtail with the opposite lamp.','Look for a shared switch, supply or flasher problem.','control','Confirm normal turn and hazard operation.']
+    ],
+    jeep:[
+      ['P0505 · immediate key-on','iac','Did the code return before the engine turned?','Owner reports immediate return after valve replacements and continuity checks. Prioritize connector fit, loaded circuits and PCM supply checks. Continuity alone does not clear wiring.','A running-only return warrants airflow and idle passage review after the fire risk is cleared.','module power','Technician verifies key-on and safe idle behavior after leak repair.'],
+      ['P0161 · heater 2/2','o2-4','Does the domestic ERH build date precede 2 June 2003?','Check bulletin 18-032-03 and calibration eligibility alongside the correct heater circuit chart.','Do not apply the early-build bulletin. Confirm sensor identity, heater feed and control under the correct diagram.','heater oxygen','Verify the appropriate heater monitor after safe repair.'],
+      ['Oil leak and glowing manifold','manifold','Was oil or smoke observed near the exhaust?','No restart. Arrange towing for leak location and exhaust temperature investigation.','Past overheating still requires professional clearance before operation.','module','Require documented leak and exhaust heat clearance first.'],
+      ['Window drops or will not lift','window','Is motor sound present while the glass fails to follow?','Support glass professionally. Inspect regulator and attachment before replacing switches.','Review motor feed and return, door harness and command.','power','Verify glass retention and both control positions.'],
+      ['PCM supply and returns','pcm','Do several unrelated controls fail together?','Have a technician verify shared power and ground under load for the exact PCM.','Review the individual control branch and terminal fit.','power module','Retest the same key-on state before considering a controller.']
+    ],
+    kia:[
+      ['Reverse physically blocked · C1513 / P0504','shiftLock','Does the brake input in compatible scan data disagree with pedal action?','Request inspection of switch signals, stop-lamp feed and previous tracker splices. Working lamps alone do not verify every signal.','If signals agree, compare interlock command with selector motion and cable travel. Do not force Reverse.','shift signals stop','Technician confirms controlled selection, brake lamps and Park retention.'],
+      ['Battery drain or jump required','battery','Did a tested, fully charged battery lose charge while parked?','Request a sleep-current test with the correct settling procedure. Include prior tracker wiring in the review.','Start with battery condition, connections and charging performance before assuming parasitic draw.','hecu engineRecall','Verify stable restarts after the original parking interval.'],
+      ['P0106 · pressure plausibility','map','Does key-on MAP disagree with independent local pressure after unit correction?','Review reference supply and sensor signal against the applicable chart before replacing parts.','Review intake integrity and capture the original freeze frame for comparison.','mount','Confirm plausible data and monitor results under the original conditions.'],
+      ['C1260 / C1282 / C1283','abs','Do compatible ABS scan results persist after supply checks?','Obtain exact module definitions and review steering or motion data with the proper chart. Do not guess calibration steps.','Record low-voltage history and have the brake system cleared for use.','hecu','Qualified brake service confirms warning and module status.'],
+      ['Starts then stalls or pump silent','pump','Is a pump command recorded during the event?','Compare relay output and pump operation using the exact diagram. No jumpers.','Review key authorization, crank signal and module supply history.','engineRecall','Verify the original start condition after recall and safety review.']
+    ],
+    chevy:[
+      ['Stuck in reverse · cable end','cable','Is there a known mismatch between lever, range data and transmission position?','Secure the vehicle. Technician inspects cable retention, bushing and adjustment before internal transmission diagnosis.','Review mechanical selector resistance and range data with the 6T45 application procedure.','gear','Verify every range and Park retention under controlled conditions.'],
+      ['ABS codes after jump','abs','Do the faults return with stable battery supply?','Have brake service follow the returning module codes and live wheel speed data.','Keep the original voltage history and verify charging before attributing a sensor fault.','layout','Require a brake safety check before driving.'],
+      ['Brake booster relay history','booster','Is brake pedal effort abnormal?','No road test. Arrange professional assessment of assist, feed and the installed relay identity.','Check the repair invoice against the application. Cross-brand relay fit remains unverified.','layout','Require documented assist performance.'],
+      ['Cooling fan relay · P0480 / P0481','fan','Is this the LEA engine with a returning control code?','Use the LEA control chart to distinguish command, feed, relay and motor.','Identify the RPO and obtain the matching circuit first.','fan','Verify commanded fan response and normal temperature.']
+    ],
+    dodge:[
+      ['No crank · J17','starter','Is the starter silent with battery condition confirmed?','Separate start authorization from TIPM control and the protected solenoid circuit. No bypass.','Review loaded supply, return and starter operation with the applicable chart.','start tipm fuse','Verify repeatable starting in approved ranges.'],
+      ['Charging warning','alternator','Do several modules report supply faults?','Have battery condition, charging output and cable losses evaluated together.','Check the exact control and indicator path before replacing the alternator.','tipm','Verify stable supply under the original load.'],
+      ['Limp mode · range input','transmission','Is a transmission-specific code present?','Record transmission data, power and range input before clearing codes.','Request a full module scan and supply assessment. Do not diagnose from a generic warning.','tipm layout','Technician confirms safe shifts and no returning fault.'],
+      ['Cooling fan or rear blower · J12','fan','Did both symptoms appear together?','Verify equipment and lid assignments before considering a shared supply.','Separate blower controls from fan command and motor operation.','fuse tipm','Confirm both loads with the correct command.'],
+      ['TIPM and intermittent feeds','distribution','Are multiple loads affected together?','Request loaded power and ground checks and connector inspection.','Review the individual protected branch and its load.','fuse tipm','Verify the affected circuits without increasing fuse rating.']
+    ]
+  };
+
+  // These are functional dependencies, not a harness model. A protected load
+  // is listed only against rows owned by this exact profile.
+  const paths=[
+    ['start','Starting','ignition starter'],['charge','Charging','alternator'],['ignition','Ignition','pcm ignitionPack'],
+    ['fuel','Fuel delivery','fuelRelay pump'],['engine','Engine management','pcm injectors'],['fan','Cooling fans','fanRelay fan'],
+    ['lights','Exterior lights','lamp'],['cabin','Interior lighting','dome'],['cluster','Instrument cluster','cluster'],
+    ['hvac','Cabin air','blower'],['windows','Windows','window'],['locks','Power locks','lock'],['brake','Stop lamps','brakeSwitch stopLamp'],
+    ['abs','ABS','abs'],['network','Module communication','pcm cluster'],['grounds','Main return','block']
+  ];
+  function catalog(id,inventory){
+    const config=setups[id],make=id.split('-')[0],src=root.WorkshopSources;
+    if(!config||!src[make])throw Error('No matching workshop profile');
+    const sources={...src[make],...src.general};
+    const cases=branches[make].map(([title,part,question,yes,no,refs,verify],i)=>({id:'case-'+(i+1),title,part,question,yes,no,refs:refs.split(' '),verify}));
+    const fuses=inventory?.data?.fuses||[];
+    const fuseKeys=make==='kia'?{interlock:['4WD'],brake:['22'],fuel:['8','R2'],charge:['33'],start:['R8','R13','R14'],engine:['1','9','12'],gear:['6'],ignition:['17','20']}:
+      make==='dodge'?{start:['J17'],hvac:['J12','M11','M34'],fan:['J12','J19'],abs:['J6','J7','M37'],gear:['J18','M28'],brake:['M37','M1'],cluster:['M13','M15'],locks:['M38'],windows:['M26'],fuel:['M37','M25'],engine:['M33','M28']}:{};
+    const named={mazda:{fuel:'fuel',engine:'control',ignition:'control'},jeep:{engine:'module',ignition:'rail',idle:'module',heater:'heater'},kia:{interlock:'shift',brake:'signals'},chevy:{fan:'fan',ignition:'ign'},dodge:{start:'start',hvac:'fuse',fan:'fuse',gear:'fuse',abs:'fuse',brake:'fuse'}}[make];
+    const variants=config.cross?[['gear','Transmission control','pcm transmission'],['interlock','Shift interlock','brakeSwitch shiftLock']]:
+      make==='jeep'?[['idle','Idle control','pcm iac'],['heater','Oxygen heater 2/2','o2-4']]:[['gauge','Tank indication','cluster sender'],['temp','Coolant indication','cluster tempSender']];
+    const circuits=[...paths,...variants,['temperature','Coolant input','ect pcm'],...(make==='kia'?[['pressure','Manifold pressure input','map pcm']]:[])].map(([key,name,links])=>{
+      const nodes=['battery','distribution',...links.split(' '),'ground'];
+      const protectedBy=(fuseKeys[key]||[]).map(c=>fuses.find(f=>f.cavity===c)).filter(Boolean);
+      return {id:key,name,nodes,protectedBy,source:named[key],grade:'E'};
+    });
+    const flows=[
+      ['coolant','Cooling loop','waterPump block head radiator waterPump','Pump, jacket, head and radiator shown with the long circuit open. Thermostat and bypass states omitted.'],
+      ['fuelFlow','Fuel delivery','tank pump injectors','Delivery from tank to metering point. No pressure, pump stages or return plumbing are specified.'],
+      ['air','Intake air','throttle intake head','Air passes the throttle into a representative intake port.'],
+      ['gas','Exhaust flow','head manifold cat-1 silencer','One representative exhaust path. Split banks and sensor order require the emissions diagram.'],
+      ['drive','Torque path',config.cross?'crank converter transmission diff cv-left front-left-wheel':'crank transmission shaft rearAxle rear-left-wheel','One driven wheel shown. No gear ratios, transfer option or rotation speed inferred.']
+    ].map(([id,name,ids,description])=>({id,name,nodes:ids.split(' '),description}));
+    return {id,make,...config,flows,grades,sources,cases,circuits,accessed:'2026-12-28',fuses,
+      specifications:Object.fromEntries(config.specs.map(([id,label,value,ref,note])=>[id,{id,label,value,ref,note}]))};
+  }
+  root.WorkshopData={setups,catalog,grades};
+  if(typeof module!=='undefined')module.exports=root.WorkshopData;
+})(typeof window==='undefined'?globalThis:window);

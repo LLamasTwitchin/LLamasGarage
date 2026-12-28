@@ -2,6 +2,17 @@
 
 The guide is organized as a shared viewer with one or more `vehicleProfiles`. The default is `dodge-grand-caravan-2012` (`body[data-vehicle-profile]`). A vehicle list is shown for profiles that are actually loaded. The 2004 Jeep Grand Cherokee, 1994 Mazda B4000, 2012 Chevrolet Equinox, and 2011 Kia Sorento entries are owner case studies: no VIN, and an approximate procedural body. The first three have no fuse rows. The Sorento engine-bay rows are a secondary transcription and must say the cover label wins. They must not display the Grand Caravan TIPM rows, diagrams, walks, or quiz. Do not add a selector for a profile that is not present.
 
+## Workshop extension
+
+The version 1 profile remains the source for identity, body dimensions, owner cases, guide content and fuse rows. The extension in `assets/workshop-data.js` keys configuration, conditional specifications, evidence checks, functional paths and flow demonstrations by the full vehicle slug. The catalog reads the active profile directly. A missing fuse stays missing. The source registry in `assets/workshop-sources.js` stores document title, scoped applicability, edition or Unknown, URL, section and grade. Each catalog adds the review date. Inherited links have separate availability warnings.
+
+- Part keys consist of the vehicle slug and stable local ID. Each item in `assets/assembly-model.js` has a parent, label, role, local position, movement vector and optional access summary, references and specification keys. Assemblies own child transforms. Mesh ownership determines ray picking. Geometry is grade E independently of record confidence.
+- Store a specification once in its profile with its value, units where applicable, applicability caveat and reference key. Attach all relevant fasteners to it. A screw count is independent of the number of torque records. Treat an unconfirmed equipment option as unknown. Never infer pinouts from path order.
+- Each evidence check binds a part, question, two branches, verification prompt and references. Preserve existing case IDs when extending the ordered list. A circuit binds part IDs, scoped protection rows and optional supporting references. Physical cavity labels and screenshot indices remain separate.
+- The hash accepts `vehicle`, `section=simulator`, `part` and `mode`. Mode-specific keys are `circuit`, `case` or `flow`. Example `#vehicle=jeep-grand-cherokee-2004&section=simulator&part=iac&mode=diagnose&case=case-1`. Use Copy link to generate these from the viewer.
+- Notes, saved items, checklist state and quality preferences use localStorage under `garage-workshop-1/<slug>`. They do not enter a link or network request. Avoid storing personal identifiers.
+- Run `node scripts/check-workshop.js --index` after changing labels, IDs or indexed values. This regenerates the compact all-vehicle search index without building other vehicles in the browser. Run all checks in [WORKSHOP.md](./WORKSHOP.md) before deploying.
+
 ## Required fields
 
 ```js

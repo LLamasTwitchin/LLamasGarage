@@ -430,7 +430,7 @@
   function frame(){
     if(webglFailed)return;
     animationFrame=requestAnimationFrame(frame);
-    if(!wrap.clientWidth||!wrap.clientHeight||document.hidden)return;
+    if(document.documentElement.classList.contains('ws-open')||!wrap.clientWidth||!wrap.clientHeight||document.hidden)return;
     const rect=wrap.getBoundingClientRect();
     if(rect.bottom<0||rect.top>window.innerHeight)return;
     resize();

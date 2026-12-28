@@ -75,6 +75,7 @@
 
 </style>
 <link rel="stylesheet" href="./assets/guide-additions.css">
+<link rel="stylesheet" href="./assets/workshop.css">
 <link rel="stylesheet" href="./assets/garage-nav.css">
 <link rel="preload" as="style" href="./assets/hub.css">
 </head>
@@ -130,7 +131,7 @@
   <div class="notice caravan-only" role="note"><span class="symbol">⚠</span><p><strong>Index numbers are not the numbers molded into the fuse box.</strong> “Fuse 1–58” below follows the reference list in your screenshots. The TIPM cover and Mopar guide use cavity codes such as J18 and M1. Use the cover label to identify the physical cavity; the index is only a lookup aid.</p></div>
   <div class="a11y-bar" role="region" aria-label="Reading and display"><button type="button" id="contrast-toggle" aria-pressed="false">High contrast</button><label>Type size <input id="font-scale" type="range" min="100" max="145" step="5" value="100" aria-valuemin="100" aria-valuemax="145" aria-valuenow="100" aria-valuetext="100 percent"></label><button type="button" id="read-aloud">Read aloud</button><button type="button" id="copy-section-link">Copy link</button><span id="a11y-note" aria-live="polite"></span></div>
   <section class="simlab" id="simulator" aria-labelledby="sim-title">
-    <div class="simhead"><div><div class="eyebrow">SIMULATED SERVICE BAY · ACTIVE VEHICLE PROFILE</div><h2 id="sim-title">Explore. Test. Explain the fault.</h2><p>Rotate the van, select a system, and use the tools to reason through an electrical problem.</p><div class="profile-coverage" id="profile-coverage">2012 Dodge Grand Caravan · Reference coverage: Owner Guide + supplied fuse images · reported trim: SE (from supplied report; configuration not independently verified)</div></div><div class="simstatus" id="sim-status">Training scenario · no live vehicle connection</div></div>
+    <div class="simhead"><div><div class="eyebrow">SIMULATED SERVICE BAY · ACTIVE VEHICLE PROFILE</div><h2 id="sim-title">Explore. Test. Explain the fault.</h2><p>Rotate the van, select a system, and use the tools to reason through an electrical problem.</p><div class="profile-coverage" id="profile-coverage">2012 Dodge Grand Caravan · Reference coverage: Owner Guide + supplied fuse images · reported trim: SE (from supplied report; configuration not independently verified)</div></div><button id="ws-launch" type="button" aria-haspopup="dialog">Parts explorer</button><div class="simstatus" id="sim-status">Training scenario · no live vehicle connection</div></div>
     <div class="simnav" role="group" aria-label="Simulator mode and scenario controls"><button type="button" aria-pressed="true" data-mode="explore">Explore systems</button><button type="button" aria-pressed="false" data-mode="diagnose">Diagnose a fault</button><button type="button" aria-pressed="false" data-mode="wiring">Wiring path</button><div class="simcase"><label for="scenario-select">Scenario</label><select id="scenario-select"><option value="crank">01 · No crank</option><option value="outlet">02 · Dead power outlet</option><option value="rear">03 · Rear HVAC blower</option><option value="repeat">04 · Fuse keeps opening</option></select><button class="restart-case" type="button" id="restart-case">Restart case ↺</button></div></div>
     <div class="simgrid">
       <div class="scene">
@@ -315,6 +316,7 @@ if(window.extraVehicleProfiles)Object.assign(vehicleProfiles,window.extraVehicle
 const profileId=document.body.dataset.vehicleProfile||'dodge-grand-caravan-2012';
 const activeProfile=vehicleProfiles[profileId]||vehicleProfiles['dodge-grand-caravan-2012'];
 window.activeVehicleProfile=activeProfile;
+window.vehicleWorkshopProfiles=vehicleProfiles;
 const {fuses,guides}=activeProfile.data;
 const fuseList=document.querySelector('#fuse-list'),search=document.querySelector('#search'),filter=document.querySelector('#group-filter');let selected=1,activeGroup='Powertrain',guideIndex=0;
 function ampClass(n){return 'a'+n}
@@ -648,6 +650,12 @@ window.vehicleGuideUi={selectPart,getSceneMode:()=>sceneMode,getSelected:()=>sel
 <script src="./assets/projects.js"></script>
 <script src="./assets/hub.js"></script>
 <script src="./assets/garage-nav.js"></script>
+<script src="./assets/workshop-sources.js"></script>
+<script src="./assets/workshop-data.js"></script>
+<script src="./assets/assembly-model.js"></script>
+<script src="./assets/workshop-index.js"></script>
+<script src="./assets/workshop-view.js"></script>
+<script src="./assets/workshop.js"></script>
 </body>
 </html>
 

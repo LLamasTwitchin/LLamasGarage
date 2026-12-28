@@ -1,6 +1,13 @@
 /* Offline cache for the guide. Relative paths keep GitHub Pages and a local server in the same scope. */
-const CACHE='llamasgarage-v38';
+const CACHE='llamasgarage-v39';
 const FILES=[
+  './assets/workshop-sources.js',
+  './assets/workshop-data.js',
+  './assets/assembly-model.js',
+  './assets/workshop-index.js',
+  './assets/workshop-view.js',
+  './assets/workshop.js',
+  './assets/workshop.css',
   './tools.html',
   './assets/projects.js',
   './assets/hub.js',
@@ -76,7 +83,7 @@ self.addEventListener('fetch',event=>{
   const url=new URL(request.url);
   url.hash='';
   // The same static tools page handles all vehicle and project selections.
-  if(url.origin===self.location.origin && url.pathname===new URL('./tools.html',self.registration.scope).pathname)url.search='';
+  if(url.origin===self.location.origin && ['./','./index.html','./tools.html'].some(path=>url.pathname===new URL(path,self.registration.scope).pathname))url.search='';
   if(!urls.has(url.href))return;
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE);
