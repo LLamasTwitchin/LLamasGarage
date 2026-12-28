@@ -1,7 +1,7 @@
 {
-  "name": "LLamasGarage Vehicle Guides",
+  "name": "LLamasGarage",
   "short_name": "LLamasGarage",
-  "description": "Vehicle case logs, troubleshooting guides, fuse references and simulated electrical diagnostics.",
+  "description": "Vehicles, electrical references, workshop tools, troubleshooting guides, fuse references and simulated electrical diagnostics.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

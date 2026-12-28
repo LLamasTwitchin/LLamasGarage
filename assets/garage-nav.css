@@ -103,3 +103,12 @@
   @media(prefers-reduced-motion:reduce) { html {scroll-behavior:auto;} }
 }
 @media print { .skip-guide,.garage-nav {display:none!important} }
+
+@media screen {
+  html.hub-on .shell {padding-top:18px}
+  .hub-on .tabbar.garage-nav {position:sticky;top:0;background:#0f1214}
+  .hub-on .garage-brand {color:#ffad54;font-size:16px;letter-spacing:0;min-height:40px}
+  .hub-on .garage-brand svg {width:25px}
+  @container(max-width:359px){.hub-on .garage-row{grid-template-columns:30px minmax(0,1fr) auto}.hub-on .garage-brand{display:flex}}
+}
+@media print { #garage-hub{display:none!important} }

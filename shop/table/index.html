@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>C-table · 24 in</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #fff; }
+    #view { display: block; width: 100%; height: 100%; }
+    #spec {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      width: 320px;
+      max-height: calc(100vh - 36px);
+      overflow: auto;
+      padding: 14px 16px 12px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(30, 24, 16, 0.1);
+      color: #2c261f;
+      font: 13px/1.45 "Segoe UI", sans-serif;
+      backdrop-filter: blur(8px);
+    }
+    #fields { margin: 8px 0 10px; }
+    #fields label {
+      display: grid;
+      grid-template-columns: 1fr 92px;
+      gap: 8px;
+      align-items: center;
+      margin: 0 0 4px;
+      color: #6e655b;
+    }
+    #fields input {
+      width: 100%;
+      box-sizing: border-box;
+      font: inherit;
+      color: #2c261f;
+      border: 1px solid rgba(30, 24, 16, 0.18);
+      padding: 2px 6px;
+      background: #fff;
+    }
+    #reset {
+      margin-top: 8px;
+      font: inherit;
+      color: #2c261f;
+      background: #fff;
+      border: 1px solid rgba(30, 24, 16, 0.2);
+      padding: 3px 8px;
+      cursor: pointer;
+    }
+    #spec h1 { margin: 0 0 8px; font-size: 16px; font-weight: 650; letter-spacing: 0.01em; }
+    .kicker { margin: 0 0 2px; color: #7a7064; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+    #spec dl { display: grid; grid-template-columns: 1fr auto; gap: 1px 14px; margin: 0; }
+    #spec dt { color: #6e655b; white-space: nowrap; }
+    #spec dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+    .ok { margin: 10px 0 0; color: #2f6b45; font-size: 12px; }
+    .bad { margin: 10px 0 0; color: #8d2b2b; font-size: 12px; }
+    .hint { margin: 8px 0 0; color: #8a8176; font-size: 11px; }
+  #spec{box-sizing:border-box;max-width:calc(100% - 36px)}@media(max-width:650px){#spec{max-height:32vh}#view{height:72%;position:fixed;bottom:0}}.return{position:fixed;right:12px;bottom:14px;background:#111;color:#fff;font:15px system-ui;padding:10px;border-radius:5px}</style>
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <aside id="spec"></aside>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./lib/three.module.min.js",
+      "three/addons/controls/": "./lib/", "three/addons/environments/": "./lib/"
+    }
+  }
+  </script>
+  <script type="module">
+    const spec = document.getElementById("spec");
+    if (document.createElement("canvas").getContext("webgl2")) {
+      import("./main.js").catch(() => {spec.textContent = "The 3D editor could not load. Open this page from the garage website and reload."});
+    } else {
+      spec.textContent = "The 3D editor requires WebGL 2. Try a browser with graphics acceleration enabled.";
+    }
+  </script>
+<a class="return" href="../../">← LLamasGarage</a></body>
+</html>

@@ -1,6 +1,29 @@
 /* Offline cache for the guide. Relative paths keep GitHub Pages and a local server in the same scope. */
-const CACHE='llamasgarage-v35';
+const CACHE='llamasgarage-v37';
 const FILES=[
+  './tools.html',
+  './assets/projects.js',
+  './assets/hub.js',
+  './assets/hub.css',
+  './assets/tools.js',
+  './assets/tools.css',
+  './assets/garage/chevy.webp',
+  './assets/garage/dodge.webp',
+  './assets/garage/jeep.webp',
+  './assets/garage/kia.webp',
+  './assets/garage/mazda.webp',
+  './assets/garage/patch.webp',
+  './bench/backlight.png',
+  './bench/electrical-formulas.png',
+  './bench/formulas.html',
+  './bench/lg-led.pdf',
+  './shop/table/index.html',
+  './shop/table/main.js',
+  './shop/table/table.js',
+  './shop/table/lib/OrbitControls.js',
+  './shop/table/lib/RoomEnvironment.js',
+  './shop/table/lib/three.core.min.js',
+  './shop/table/lib/three.module.min.js',
   './',
   './index.html',
   './diagnostic-walkthrough.html',
@@ -52,6 +75,8 @@ self.addEventListener('fetch',event=>{
   if(request.method!=='GET'||request.headers.has('range'))return;
   const url=new URL(request.url);
   url.hash='';
+  // The same static tools page handles all vehicle and project selections.
+  if(url.origin===self.location.origin && url.pathname===new URL('./tools.html',self.registration.scope).pathname)url.search='';
   if(!urls.has(url.href))return;
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE);

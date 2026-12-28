@@ -9,3 +9,5 @@ Both are distributed under the MIT License. The complete license text is in [`TH
 
 `vehicle-webgl.js` and the vehicle geometry in the guide are original procedural educational code. The model is not factory CAD and does not depict exact trim, connectors, wire routing, or certified component locations. If WebGL cannot start, the page uses its local Canvas fallback and accessible component list.
 
+
+The C-Table viewer bundles Three.js, OrbitControls and RoomEnvironment separately in shop/table/lib. See [the MIT license](../shop/table/lib/LICENSE.txt).

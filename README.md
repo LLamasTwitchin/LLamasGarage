@@ -1,5 +1,17 @@
 # LLamasGarage
 
+Use **Browse** to switch between Vehicles, Bench and Shop. Press `/` to search, bookmark a card to add it to **Saved**, or use the garage icon in the vehicle toolbar to reopen the directory.
+
+- [Electrical formulas](./bench/formulas.html) · [PNG](./bench/electrical-formulas.png) · [DC calculator](./tools.html#ohm) · [C-Table editor](./shop/table/index.html)
+- [Workshop tools](./tools.html#projects) include an audio visualizer, soundboard, checklist, calculator, converter, Windows command reference and build cost comparison. Audio plays locally. Browser storage holds bookmarks, reminders, checklists and notes. The project index describes separate apps and accepts personal links. It does not launch desktop programs or connect to home devices.
+- Vehicle illustrations are decorative. Use the original case logs and source links for service information.
+
+### Adding a project
+
+For a personal shortcut, use **Shop → Project Index**. Entries stay in your browser profile. For a public tool, add a row to the corresponding section of `data` in `assets/hub.js` with a category, name, subtitle, unique ID and relative link. Include new offline files in `sw.js`, bump its cache version and update `scripts/check-guide.js`. Run `node scripts/check-guide.js` and `node scripts/check-hub.js`.
+
+## Vehicles
+
 Choose a vehicle to open its case log, troubleshooting guides and interactive 3D model. The Grand Caravan includes the electrical training lab.
 
 | Vehicle | Quick links |
