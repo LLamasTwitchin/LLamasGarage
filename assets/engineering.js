@@ -82,7 +82,17 @@
       ['11','Repair identification','center-yoke','Review marking and future puller requirements in the bulletin.']
     ];
   }
-  const api={graph,service,solve,reading,points,faults};
+  // The selected route shows functional dependencies. Project the exercise
+  // onto one segment for orientation only, never onto a named pin or fuse.
+  function trace(nodes,fault,isolated=false){
+    const {amps,open}=solve(fault);
+    const last=nodes.length;
+    const cut=[1,2,last-2,last-1][open];
+    const affected=({resistance:1,ground:last-1})[fault]||cut;
+    return {active:!isolated&&amps>0,cut,affected,
+      nodes:nodes.concat('negative'),rate:isolated?0:amps/solve().amps};
+  }
+  const api={graph,service,solve,reading,points,faults,trace};
   root.WorkshopEngineering=api;
   if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

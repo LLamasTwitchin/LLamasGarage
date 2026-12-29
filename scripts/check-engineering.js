@@ -56,6 +56,15 @@ for(const key in E.faults){
     assert(Math.abs(parseFloat(E.reading(key,i,j))+parseFloat(E.reading(key,j,i)))<.001);
   }
 }
+for(const fault in E.faults){
+  const nodes=['battery','distribution','relay','load','ground'];
+  const trace=E.trace(nodes,fault);
+  assert.equal(trace.active,E.solve(fault).amps>0);
+  assert.equal(trace.nodes.at(-1),'negative');
+  assert.equal(trace.active,!trace.cut);
+  if(trace.cut)assert(trace.cut>0&&trace.cut<trace.nodes.length);
+  assert.equal(E.trace(nodes,fault,true).rate,0);
+}
 assert.throws(()=>E.solve('invalid'));
 assert.throws(()=>E.reading('normal',-1,2));
 assert.equal(E.reading('return',3,4,'ohms'),'OL · open');

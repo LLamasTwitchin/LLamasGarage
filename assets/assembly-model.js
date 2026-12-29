@@ -93,9 +93,62 @@
     if(cfg.cross)items.get('engine').group.rotation.y=PI/2;
     const n=cfg.cyl/cfg.banks,pitch=wj?.124:cfg.banks===2?.136:.122,depth=n*pitch+.076;
     const centers=Array.from({length:n},(_,j)=>(j-(n-1)/2)*pitch);
-    add('engine','block','Cylinder block',zero,[0,0,0],'Carries the cylinders and supports the crankshaft.');
-    block('block',caseMetal,[0,-.026,0],cfg.banks===2?.409:.29,.302,depth,.034);
-    for(let i=-1;i<=1;i++)block('block',iron,[0,-.094+.074*i,0],cfg.banks===2?.422:.304,.014,depth+.01,.005);
+    add('engine','block','Cylinder block',zero,[0,0,0],'Carries the cylinders and supports the crankshaft. Deck openings, bore spacing, bank angles and saddles are illustrative.');
+    // All dimensions below are illustrative stage-space parameters. The cycle
+    // source describes operation only, never dimensions, crank indexing or fit.
+    const angle=van?PI/6:truck?.52:0;
+    const vee=cfg.banks===2,offset=vee?.013:0,rodLength=vee?.131:.099,throwR=.027;
+    const halfJournal=vee?.026:.013,cheek=.012,deck=vee?.203:.162;
+    const phase=n===4?[0,PI,PI,0]:Array.from({length:n},(_,i)=>2*PI*(i<3?i:5-i)/3);
+    const throws=phase.map((a,j)=>[sin(a)*throwR,cos(a)*throwR,centers[j]]);
+    const contour=pts=>new T.Shape(pts.map(([x,y])=>new T.Vector2(x,y)));
+    const extrusion=(shape,d)=>new T.ExtrudeGeometry(shape,{depth:d,bevelEnabled:false,curveSegments:Math.max(8,Math.ceil(fine/3))});
+    function journalSleeve(id,mat,x,y,z,inner,outer,width){
+      const s=new T.Shape();s.absarc(0,0,outer,0,2*PI,false);
+      const hole=new T.Path();hole.absarc(0,0,inner,0,2*PI,true);s.holes.push(hole);
+      artist(id).add(extrusion(s,width).translate(x,y,z-width/2),mat);
+    }
+    // Each pair stays one selectable record. Split shell movement follows the
+    // neighboring parts so a closed ring never crosses a journal radially.
+    function shells(id,r,R,w,opening){
+      const node=items.get(id),halves=[];
+      for(const sign of [-1,1]){
+        const s=new T.Shape();s.absarc(0,0,R,0,PI,false);s.absarc(0,0,r,PI,0,true);s.closePath();
+        const mesh=new T.Mesh(extrusion(s,w).scale(1,sign,1).translate(0,0,-w/2),gold);
+        node.group.add(mesh);halves.push(mesh);
+      }
+      node.extraction=(group,t)=>{
+        const [lower,upper]=opening(t);
+        halves[0].position.y=lower;halves[1].position.y=upper;
+      };
+    }
+    function study(parent,id,name,at,delta,role,mates,travel){
+      add(parent,id,name,at,delta,role+' Illustrative geometry only.','cycle');
+      Object.assign(items.get(id),{identityGrade:'E',mates,travel});
+      return id;
+    }
+    // Open crankcase and bank-specific bores. In the vee the rods straddle
+    // a common throw, so the deck holes and the pin centers share the stagger.
+    for(const side of vee?[-1,1]:[0]){
+      const w=vee?.063:.126,d=depth/2,bottom=vee?.096:.049;
+      const shape=contour([[-w,-d],[w,-d],[w,d],[-w,d]]);
+      for(const z of centers){
+        const hole=new T.Path();hole.absarc(0,-z-side*offset,.041,0,2*PI,true);shape.holes.push(hole);
+      }
+      for(const z of centers){
+        for(const edge of [-1,1]){
+          const relief=new T.Path();relief.absarc(edge*(vee?.052:.067),-z-side*offset,.0055,0,2*PI,true);
+          shape.holes.push(relief);
+        }
+      }
+      const bank=extrusion(shape,deck-bottom).rotateX(-PI/2).translate(0,bottom,0).rotateZ(-side*angle).translate(0,-.078,0);
+      artist('block').add(bank,caseMetal);
+    }
+    for(const side of [-1,1]){
+      const width=vee?.122:.119;
+      block('block',caseMetal,[side*width,-.081,0],.019,vee?.192:.128,depth,.005);
+      for(let i=-1;i<=1;i++)block('block',iron,[side*(width+.011),-.081+.049*i,0],.011,.011,depth,.002);
+    }
     add('engine','sump','Engine oil pan',[0,-.213,0],[0,-.386,0],'Collects returning engine oil.',cfg.sources.oil?'oil':'',kia?'fill':'');
     block('sump',iron,zero,.296,.122,depth-.045,.04);block('sump',steel,[0,.068,0],.344,.018,depth,.006);
     for(let j=-2;j<=2;j++)block('sump',iron,[j*.04,-.061,.01],.015,.014,depth*.71,.004);
@@ -106,10 +159,92 @@
         cyl('oilFilter',gm?black:blue,zero,.059,.14);cyl('oilFilter',steel,[0,.066,0],.061,.014);cyl('oilFilter',iron,[0,.076,0],.027,.017,'y',6);
       }
     }
-    add('engine','rotating','Crank train',[0,-.078,0],[0,0,.66],'Simplified internal study. The animation isolates one cylinder and uses illustrative stroke geometry.','cycle');
-    add('rotating','crank','Crankshaft',zero,[0,-.16,0],'Converts piston travel into shaft rotation.','cycle');
-    cyl('crank',steel,zero,.028,depth+.048,'z');
-    const angle=van?PI/6:truck?.52:0;
+    add('engine','rotating','Crank train',[0,-.078,0],[0,0,.66],'Estimated slider-crank mechanism. Indices describe the illustration, not cylinder numbering or firing order.','cycle');
+    add('rotating','crank','Crankshaft',zero,[0,-.16,0],'Turns about the main journals. Throw indexing and counterweights are conceptual.','cycle');
+    items.get('crank').rotationAxis='local Z';
+    const extent=depth/2+.024;
+    for(let j=0;j<=n;j++){
+      const start=j?centers[j-1]+halfJournal+cheek:-extent,end=j<n?centers[j]-halfJournal-cheek:extent;
+      const at=j===0?centers[0]-pitch/2:j===n?centers[n-1]+pitch/2:(start+end)/2;
+      cyl('crank',chrome,[0,0,(start+end)/2],.017,end-start,'z');
+      const main=study('crank','main-bearing-'+(j+1),'Main bearing · '+(j+1),[0,0,at],zero,
+        'Supports the crankshaft at a main journal. Bearing grades and layout are unverified.',['crank','block'],[.52,1]);
+      shells(main,.017,.020,.019,t=>[-t*.065,t*.065]);
+      const saddle=contour([[-.119,.05],[.119,.05],[.119,-.029],[.045,-.029],[.031,-.036],[-.031,-.036],[-.045,-.029],[-.119,-.029]]);
+      const seat=new T.Path();seat.absarc(0,0,.020,0,2*PI,true);saddle.holes.push(seat);
+      artist('block').add(extrusion(saddle,.019).translate(0,-.078,at-.0095),caseMetal);
+    }
+    for(const [j,[x,y,z]] of throws.entries()){
+      const web=study('crank','crank-web-'+(j+1),'Crank webs and counterweights · '+(j+1),[0,0,z],[0,0,0],
+        'The webs join adjacent main journals to the offset crankpin. Shown as a fixed part of the crankshaft.',['crank','crankpin-'+(j+1)]);
+      const journal=study('crank','crankpin-'+(j+1),'Rod journal · '+(j+1),[x,y,z],zero,
+        'Bearing surface on the crankshaft. This detail is not a separately removable pin.',['crank',web]);
+      cyl(journal,chrome,zero,.012,halfJournal*2,'z');
+      for(const s of [-1,1]){
+        const shape=new T.Shape();
+        shape.moveTo(.016,.027);shape.absarc(0,.027,.016,0,PI,false);
+        shape.lineTo(-.021,-.008);shape.lineTo(-.034,-.026);
+        shape.quadraticCurveTo(0,-.055,.034,-.026);shape.lineTo(.021,-.008);shape.closePath();
+        artist(web).add(extrusion(shape,cheek).rotateZ(-phase[j]).translate(0,0,s*halfJournal+(s<0?-cheek:0)),iron);
+      }
+    }
+    function pistonStudy(idx,j,side){
+      const [x,y,z]=throws[j],a=side*angle,dir=side||1;
+      // Resolve the pin along the bore. The rod has the same eye spacing at
+      // each station, including when the throw lies off the cylinder axis.
+      const lateral=x*cos(a)-y*sin(a),rise=Math.sqrt(rodLength**2-lateral**2);
+      const lift=x*sin(a)+y*cos(a)+rise,tilt=Math.atan2(lateral,rise);
+      const id='piston-'+idx,rod='rod-'+idx,pin='wrist-pin-'+idx,ring='rings-'+idx;
+      const cap='rod-cap-'+idx,bearing='rod-bearing-'+idx,journal='crankpin-'+(j+1);
+      add('rotating',id,'Piston · '+idx,[lift*sin(a),lift*cos(a),z+side*offset],
+        [.16*sin(a),.16*cos(a),(j-(n-1)/2)*.031],
+        'Hollow skirt, crown and wrist pin bosses. Graphical position only. See the connecting rod and rings below.','cycle');
+      const piston=items.get(id);
+      piston.group.rotation.z=-a;piston.mates=[ring,pin,'block'];piston.travel=[.24,.8];
+      // Crown with recessed lands, a relief underneath and two curved skirts.
+      const profile=[[0,.029],[.037,.029],[.039,.027],[.039,.025],[.036,.025],[.036,.023],[.039,.023],
+        [.039,.020],[.036,.020],[.036,.018],[.039,.018],[.039,.015],[.036,.015],[.036,.012],
+        [.039,.012],[.039,.010],[.032,.010],[.031,.021],[0,.021]];
+      artist(id).add(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),fine*2),steel);
+      for(const s of [-1,1]){
+        const q=new T.Shape();q.absarc(0,0,.039,-.77,.77,false);q.absarc(0,0,.035,.77,-.77,true);q.closePath();
+        artist(id).add(extrusion(q,.034).rotateX(-PI/2).rotateY(s<0?PI:0).translate(0,-.024,0),steel);
+        journalSleeve(id,steel,0,0,s*.021,.008,.014,.020);
+      }
+      study(id,pin,'Wrist pin · '+idx,zero,[0,0,dir*.081],'Hollow pin passing through the piston bosses and the rod small end.',[id,rod],[.56,.86]);
+      journalSleeve(pin,chrome,0,0,0,.0048,.008,.067);
+      study(id,ring,'Piston ring set · '+idx,zero,[0,.052,0],'Illustrative compression and oil-control ring pack. Check installed design and gap limits.',[id,'block'],[.54,1]);
+      items.get(ring).extraction=(group,t)=>{
+        const k=1+.13*Math.min(1,t*45,(1-t)*6);group.scale.set(k,1,k);
+      };
+      for(const [k,h] of [.0135,.019,.024].entries()){
+        const w=k?.0009:.0014;
+        const shape=new T.Shape();shape.absarc(0,0,.040,0,2*PI-.04,false);shape.absarc(0,0,.036,2*PI-.04,0,true);shape.closePath();
+        artist(ring).add(extrusion(shape,2*w).rotateX(-PI/2).rotateY(k*2).translate(0,h-w,0),iron);
+      }
+      study(id,rod,'Connecting rod · '+idx,zero,[0,-.067,0],'The bored eyes connect the wrist pin to the offset journal. Beam and cap profile estimated.',[pin,cap,bearing],[.87,1]);
+      const conrod=items.get(rod);conrod.group.rotation.z=tilt;conrod.eyeSpacing=rodLength;
+      journalSleeve(rod,caseMetal,0,0,0,.008,.012,.019);
+      const L=rodLength;
+      const beam=contour([[-.007,-.009],[.007,-.009],[.005,-.024],[.008,-L+.028],[.013,-L+.014],[-.013,-L+.014],[-.008,-L+.028],[-.005,-.024]]);
+      artist(rod).add(extrusion(beam,.006).translate(0,0,-.003),caseMetal);
+      for(const s of [-1,1]){
+        const flange=contour([[.005,-.009],[.008,-.009],[.007,-.024],[.010,-L+.028],[.014,-L+.014],[.011,-L+.014],[.007,-L+.028],[.004,-.024]]);
+        artist(rod).add(extrusion(flange,.014).scale(s,1,1).translate(0,0,-.007),caseMetal);
+      }
+      const big=[lateral,-rise,0];
+      study(id,cap,'Rod cap · '+idx,big,[.264*sin(tilt),-.264*cos(tilt),0],'Completes the big end around its bearing. Separation is explanatory only.',[rod,bearing],[0,.23]);
+      items.get(cap).group.rotation.z=tilt;
+      for(const s of [-1,1]){
+        const half=new T.Shape();half.absarc(0,0,.020,0,PI,false);half.absarc(0,0,.014,PI,0,true);half.closePath();
+        const target=s>0?rod:cap,shift=s>0?-L:0;
+        artist(target).add(extrusion(half,.022).scale(1,s,1).translate(0,shift,-.011),caseMetal);
+        for(const k of [-1,1])block(target,caseMetal,[k*.019,shift+s*.004,0],.007,.008,.019,.001);
+      }
+      study(id,bearing,'Rod bearing · '+idx,big,zero,'Journal bearing between the rod and crankpin. Shell section and material are illustrative.',[cap,rod,journal]);
+      items.get(bearing).group.rotation.z=tilt;
+      shells(bearing,.012,.014,.021,t=>[-.21*Math.min(1,t/.23),-.104*Math.max(0,(t-.87)/.13)]);
+    }
     for(let bank=0;bank<cfg.banks;bank++){
       const side=cfg.banks===1?0:bank?1:-1;
       const suffix=bank?'-b':'',prefix=cfg.banks===2?(bank?'Far bank':'Near bank'):'Inline';
@@ -123,15 +258,7 @@
       if(!wj&&!truck)for(const x of [-.058,.058])cyl(head,iron,[x,.042,0],.017,depth,'z');
       for(const [j,z] of centers.entries()){
         const i=j+bank*n+1,idx=String(i);
-        const cylId='piston-'+idx,phi=2*PI*j/n;
-        add('rotating',cylId,'Piston and rod · '+idx,[side*.074,.12,z+side*.013],[side*.18,.163,(j-(n-1)/2)*.032],
-          'Visual position in the model. No firing order or exact pin offset inferred.','cycle');
-        items.get(cylId).group.rotation.z=-side*angle;
-        cyl(cylId,steel,zero,.047,.071);
-        for(const y of [.009,.019,.029])torus(cylId,iron,[0,y,0],.046,.0027);
-        block(cylId,caseMetal,[0,-.071,0],.029,.117,.026,.007);
-        torus(cylId,steel,[0,-.127,0],.021,.008,'z');
-        cyl('crank',iron,[.014*cos(phi),.014*sin(phi),z+side*.023],.051,.026,'z');
+        pistonStudy(idx,j,side);
         const id='plug-'+idx;
         add(head,id,'Spark plug · '+idx,[wj?-.118:0,.089,z],[wj?-.16:0,.105,0],'Ignites mixture at the plug gap. Index is graphical.','cycle');
         cyl(id,ivory,zero,.014,.093);cyl(id,steel,[0,-.033,0],.019,.024,'y',6);
@@ -145,7 +272,6 @@
         }
       }
     }
-    if(wj||truck)cyl('block',steel,[0,.031,0],.021,depth+.027,'z');
     add('engine','intake','Intake manifold',[0,.292,0],[0,.52,0],'Distributes air to the intake ports.',truck?'fuel':van?'bolt':'');
     const mpos=wj?.253:0;
     block('intake',truck?steel:black,[mpos,.035,0],.176,.112,depth*.83,.038);

@@ -1,6 +1,6 @@
 # LLamasGarage parts explorer
 
-See the [current engineering ledger](ENGINEERING_LEDGER.md) for the v40 dashboard, mechanical studies, tests and outstanding work. The following review records the v39 baseline.
+See the [current engineering ledger](ENGINEERING_LEDGER.md) for the v41 dashboard, mechanical studies, tests and outstanding work. The following review records the v39 baseline.
 
 Review build against Pages revision `542ba91`. The assembly explorer is an instructional model. A reference on a part describes a particular service claim. It does not authenticate the mesh position, fastening pattern, access clearance, installed options or condition of the actual vehicle.
 

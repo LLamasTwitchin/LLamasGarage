@@ -172,3 +172,10 @@
   #workbench .ws-spread input{min-width:75px}
   #workbench .ws-tabs{padding-inline:6px}
 }
+#workbench .ws-loop{width:100%;max-height:183px;display:block;margin:0 auto 6px}
+#workbench .ws-loop text{font:600 11px var(--mono);text-anchor:middle;fill:#e8eff1}
+#workbench .ws-fault-edge{color:#ff8071;font-weight:900}
+#workbench .ws-active-node{color:#ffbc70;border-color:#d69a4b}
+#workbench .ws-path-note{font-size:11px}
+#workbench #ws-reading{font-variant-numeric:tabular-nums}
+#workbench .ws-saved button:disabled{opacity:.55;cursor:default}

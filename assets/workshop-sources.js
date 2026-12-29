@@ -2,6 +2,48 @@
 (function(root){
   const records={
   "mazda": {
+    "fuelChart": {
+      "title": "Service archive · B4000 fuel gauge",
+      "section": "Fig. 12 · sheets 1–3, steps 1–9",
+      "scope": "1994 B4000 2WD 4.0 OHV. Confirm standard or sport cluster and the original connector before applying the chart.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-29",
+      "status": "Chart reviewed · installed equipment unconfirmed",
+      "url": "https://charm.li/Mazda/1994/B4000%202WD%20V6-4.0L%20OHV/Repair%20and%20Diagnosis/Instrument%20Panel%2C%20Gauges%20and%20Warning%20Indicators/Fuel%20Gauge/Testing%20and%20Inspection/",
+      "claims": [
+        {
+          "kind": "circuit",
+          "key": "gauge",
+          "component": "cluster",
+          "description": "Fuel gauge Fig. 12 includes fuse 7, the cluster feed and return, and an anti-slosh circuit. The chart uses a substitute resistance to test the gauge response.",
+          "verified": false
+        }
+      ],
+      "research": "Identify the fitted cluster and any wiring repairs before mapping terminals."
+    },
+    "tempChart": {
+      "title": "Service archive · B4000 temperature gauge",
+      "section": "Temperature/oil gauge sheets 1–2 · flowcharts 1 and 2",
+      "scope": "1994 B4000 2WD 4.0 OHV. Instrument gauge circuit only. Excludes the engine control ECT input.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-29",
+      "status": "Chart reviewed · installed equipment unconfirmed",
+      "url": "https://charm.li/Mazda/1994/B4000%202WD%20V6-4.0L%20OHV/Repair%20and%20Diagnosis/Instrument%20Panel%2C%20Gauges%20and%20Warning%20Indicators/Temperature%20Gauge/Testing%20and%20Inspection/",
+      "claims": [
+        {
+          "kind": "circuit",
+          "key": "temp",
+          "component": "tempSender",
+          "description": "The instrument flowchart separates pointer movement, other indicators, fuse 7, cluster power and return checks.",
+          "verified": false
+        }
+      ],
+      "conflict": "The archive introduction says Fig. 30 but the sheets say Fig. 20. Use the temperature/oil gauge chart heading and confirm the manual edition."
+    },
     "rearGear": {
       "title": "MazdaPartsNow · 1994 B4000 rear axle",
       "section": "Rear axle diagram · 2, 5–14, 18, 20–24",
@@ -131,6 +173,46 @@
     }
   },
   "jeep": {
+    "idleChart": {
+      "title": "Service archive · WJ P0505",
+      "section": "P0505 · monitor, set condition and possible causes",
+      "scope": "2004 Grand Cherokee 4WD 4.0 L VIN S chart. Confirm drivetrain, engine and PCM application. No engine operation until fire risk is cleared.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-29",
+      "status": "Chart reviewed · installed equipment unconfirmed",
+      "url": "https://charm.li/Jeep/2004/Grand%20Cherokee%204WD%20L6-4.0L%20VIN%20S/Repair%20and%20Diagnosis/A%20L%20L%20%20Diagnostic%20Trouble%20Codes%20%28%20DTC%20%29/Testing%20and%20Inspection/P%20Code%20Charts/P0505/",
+      "claims": [
+        {
+          "kind": "circuit",
+          "key": "idle",
+          "component": "iac",
+          "description": "P0505 monitors four IAC driver circuits at power-up with battery voltage above 11.5 V. A short while the motor is active can trigger the monitor.",
+          "verified": false
+        }
+      ]
+    },
+    "heaterChart": {
+      "title": "Service archive · WJ P0161",
+      "section": "P0161 · test note and possible causes",
+      "scope": "2004 Grand Cherokee 4WD 4.0 L VIN S chart. Match the emissions package and 2/2 sensor. Engine off pending fire hazard clearance.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-29",
+      "status": "Chart reviewed · installed equipment unconfirmed",
+      "url": "https://charm.li/Jeep/2004/Grand%20Cherokee%204WD%20L6-4.0L%20VIN%20S/Repair%20and%20Diagnosis/A%20L%20L%20%20Diagnostic%20Trouble%20Codes%20%28%20DTC%20%29/Testing%20and%20Inspection/P%20Code%20Charts/P0161/",
+      "claims": [
+        {
+          "kind": "circuit",
+          "key": "heater",
+          "component": "o2-4",
+          "description": "The 2/2 heater chart cross-references P0135 methodology. Keep the actual 2/2 circuit identity and verify heater supply, element and control separately.",
+          "verified": false
+        }
+      ]
+    },
     "frontBrake": {
       "title": "2004 WJ service manual · front brakes",
       "section": "Group 5, Brakes • specifications p. 5-8 and front caliper installation step 3, fig. 40",
@@ -209,8 +291,35 @@
       "url": "https://oljeep.com/gw/97_2005_parts_lists/Jeep%20Parts%20List%202004%20WJ.PDF#page=121"
     },
     "oxygen": {
+      "accessed": "2026-12-29",
+      "parts": [
+        {
+          "number": "56028995AA",
+          "component": "o2-1",
+          "description": "2004 WJ 4.0 L · front branch, before catalyst",
+          "verified": false
+        },
+        {
+          "number": "56028997AA",
+          "component": "o2-2",
+          "description": "2004 WJ 4.0 L · front branch, after catalyst",
+          "verified": false
+        },
+        {
+          "number": "56028994AA",
+          "component": "o2-3",
+          "description": "2004 WJ 4.0 L · rear branch, before catalyst",
+          "verified": false
+        },
+        {
+          "number": "05139021AA",
+          "component": "o2-4",
+          "description": "2004 WJ 4.0 L · rear branch, after catalyst",
+          "verified": false
+        }
+      ],
       "title": "Mopar electrical parts catalog",
-      "section": "Oxygen sensors • WJ 2004 4.0 rows",
+      "section": "Oxygen sensors • PDF page 22, WJ 2004 4.0 rows",
       "scope": "Match emissions label and connector before ordering",
       "grade": "A",
       "date": "Unknown",
@@ -226,6 +335,75 @@
     }
   },
   "kia": {
+    "shiftDiagram": {
+      "title": "Service archive · Sorento shift and key lock",
+      "section": "SD452-1 and SD452-2 · solenoid branch and connector views",
+      "scope": "2011 XM 2WD 2.4 L automatic. Confirm exact connector view, engine, production and key system. No jumper or back-probe instructions.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-29",
+      "status": "Chart reviewed · installed equipment unconfirmed",
+      "url": "https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/Transmission%20and%20Drivetrain/Automatic%20Transmission%2FTransaxle/Shift%20Interlock/Diagrams/Electrical%20Diagrams/",
+      "claims": [
+        {
+          "kind": "circuit",
+          "key": "interlock",
+          "component": "shiftLock",
+          "description": "The 4WD-labeled 10 A feed supplies the shift solenoid. The PCM circuit and Park position switch are separate branches.",
+          "verified": false
+        },
+        {
+          "kind": "terminal",
+          "key": "I/P-A:27",
+          "component": "distribution",
+          "description": "I/P-A cavity 27 · supply from the 4WD-labeled fuse to F06.",
+          "verified": false
+        },
+        {
+          "kind": "terminal",
+          "key": "F06:11",
+          "component": "shiftLock",
+          "description": "F06 cavity 11 · shift solenoid supply, W/B on SD452-1.",
+          "verified": false
+        },
+        {
+          "kind": "terminal",
+          "key": "F06:10",
+          "component": "shiftLock",
+          "description": "F06 cavity 10 · shift solenoid control, O/B on SD452-1.",
+          "verified": false
+        },
+        {
+          "kind": "terminal",
+          "key": "CF11:8",
+          "component": "shiftLock",
+          "description": "CF11 cavity 8 · intermediate connection in the F06 control path.",
+          "verified": false
+        }
+      ],
+      "research": "Confirm the engine-specific PCM connector and key option. A fuse label does not establish drivetrain."
+    },
+    "brakeChart": {
+      "title": "Service archive · Sorento C1513",
+      "section": "C1513 · General Information, DTC description",
+      "scope": "2011 Sorento 2WD 2.4 L. HECU brake input only. Check switch revision, repairs and campaign status separately.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-29",
+      "status": "Chart reviewed · installed equipment unconfirmed",
+      "url": "https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/A%20L%20L%20%20Diagnostic%20Trouble%20Codes%20%28%20DTC%20%29/Testing%20and%20Inspection/C%20Code%20Charts/C1513/General%20Information/",
+      "claims": [
+        {
+          "kind": "circuit",
+          "key": "brake",
+          "component": "brakeSwitch",
+          "description": "C1513 concerns brake switch information monitored by the HECU. Compare with PCM correlation evidence separately.",
+          "verified": false
+        }
+      ]
+    },
     "frontBrake": {
       "title": "Service archive · Sorento front disc brake",
       "section": "Replacement • front brake pads steps 1–2, illustration 1657933533 (lower guide B). Inspection • disc and pad thickness",
@@ -315,14 +493,48 @@
     },
     "signals": {
       "title": "Kia service archive · P0504",
-      "section": "General information • existing profile link",
-      "scope": "2.4 2WD • availability unconfirmed",
-      "grade": "C",
+      "section": "General information · brake test and lamp switch correlation",
+      "scope": "2011 Sorento 2WD 2.4 L. PCM correlation only. Confirm fitted switch and production revision.",
+      "grade": "B",
+      "accessed": "2026-12-29",
+      "revision": "Unknown",
+      "status": "Chart reviewed · installed equipment unconfirmed",
       "date": "Unknown",
       "url": "https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/A%20L%20L%20%20Diagnostic%20Trouble%20Codes%20%28%20DTC%20%29/Testing%20and%20Inspection/P%20Code%20Charts/P0504/General%20Information/"
     }
   },
   "chevy": {
+    "fanOperation": {
+      "title": "Service archive · Equinox two-speed fan",
+      "section": "2.4 L cooling fan · overview and low/high operation",
+      "scope": "2012 Equinox FWD 2.4 L. Match engine code, single fan and shroud resistor before applying.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-29",
+      "status": "Chart reviewed · installed equipment unconfirmed",
+      "url": "https://charm.li/Chevrolet/2012/Equinox%20FWD%20L4-2.4L/Repair%20and%20Diagnosis/Engine%2C%20Cooling%20and%20Exhaust/Cooling%20System/Radiator%20Cooling%20Fan/Description%20and%20Operation/Cooling%20Fan%20%282.4L%29/",
+      "claims": [
+        {
+          "kind": "circuit",
+          "key": "fan",
+          "component": "fan",
+          "description": "The ECM controls two relays. Low speed uses a shroud resistor. High speed feeds the same fan motor directly.",
+          "verified": false
+        }
+      ]
+    },
+    "fanChart": {
+      "title": "Service archive · Equinox fan control feedback",
+      "section": "LEA P0480 · DTC descriptors and code conditions",
+      "scope": "2012 Equinox FWD 2.4 L LEA only. Verify RPO and installed relay arrangement.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-29",
+      "status": "Chart reviewed · installed equipment unconfirmed",
+      "url": "https://charm.li/Chevrolet/2012/Equinox%20FWD%20L4-2.4L/Repair%20and%20Diagnosis/A%20L%20L%20%20Diagnostic%20Trouble%20Codes%20%28%20DTC%20%29/Testing%20and%20Inspection/P%20Code%20Charts/P0480/"
+    },
     "frontBrake": {
       "title": "Service archive · Equinox front brake caliper hardware",
       "section": "Removal steps 1–6 and installation steps 1–7",
@@ -414,6 +626,37 @@
     }
   },
   "dodge": {
+    "blowerEnable": {
+      "title": "Service archive · Grand Caravan rear blower",
+      "section": "Rear blower motor · Operation",
+      "scope": "2012 Grand Caravan 3.6 L with rear HVAC. Confirm front control panel and installed options.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-29",
+      "status": "Chart reviewed · installed equipment unconfirmed",
+      "url": "https://charm.li/Dodge%20and%20Ram/2012/Grand%20Caravan%20V6-3.6L/Repair%20and%20Diagnosis/Heating%20and%20Air%20Conditioning/Blower%20Motor/Description%20and%20Operation/Rear%20Blower%20Motor%20-%20Operation/",
+      "claims": [
+        {
+          "kind": "circuit",
+          "key": "hvac",
+          "component": "blower",
+          "description": "The TIPM supplies the rear blower with ignition on. Rear blower operation also requires the front panel rear control to be on.",
+          "verified": false
+        }
+      ]
+    },
+    "blowerChart": {
+      "title": "Service archive · Grand Caravan blower diagnosis",
+      "section": "Blower motor · Testing and Inspection, speed, noise and vibration",
+      "scope": "2012 Grand Caravan 3.6 L. Distinguish front and rear controls. Restraint system precautions apply to panel work.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-29",
+      "status": "Chart reviewed · installed equipment unconfirmed",
+      "url": "https://charm.li/Dodge%20and%20Ram/2012/Grand%20Caravan%20V6-3.6L/Repair%20and%20Diagnosis/Heating%20and%20Air%20Conditioning/Blower%20Motor/Testing%20and%20Inspection/"
+    },
     "frontBrake": {
       "title": "Service archive · Grand Caravan front caliper",
       "section": "Front caliper installation • steps 1–4",

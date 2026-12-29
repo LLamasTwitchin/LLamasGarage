@@ -65,6 +65,10 @@ for(const [id,p] of Object.entries(profiles)){
   const check=()=>V.create(model,{...cfg,sources:{...cfg.sources,fixture:source}},p).metrics;
   assert.equal(check().verifiedTerminals,m.verifiedTerminals+1);
   assert.equal(check().verifiedPartNumbers,m.verifiedPartNumbers+1);
+  source.claims.push({kind:'torque',key:cfg.specs.find(r=>r[2].includes('N·m'))[0],component:'body',verified:true,description:'Wrong part'});
+  assert.equal(check().verifiedTorques,m.verifiedTorques);
+  source.parts.push({number:'missing-owner',verified:true});
+  assert.equal(check().verifiedPartNumbers,m.verifiedPartNumbers+1);
   source.conflict='Test conflict';
   assert.equal(check().verifiedTerminals,m.verifiedTerminals);
   assert.equal(check().verifiedPartNumbers,m.verifiedPartNumbers);

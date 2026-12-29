@@ -1,12 +1,40 @@
 # LLamasGarage engineering ledger
 
-## Local build 40
+## Release 41
 
-Base ab63f4f with application revision 044532d. The original guide, project directory, owner histories and warnings remain available. No publication. Read this alongside [WORKSHOP.md](WORKSHOP.md), whose inventory and benchmarks describe the earlier v39 build.
+Use Simulator → Verification or the Verify tab in Parts explorer. Dashboard results open the corresponding diagnosis or circuit. Export evidence downloads the profile's public research register and component grades. The export excludes personal notes, observations and checklist data. The non-WebGL directory uses the same register. Automated parity checks compare its entire export to the rendered model’s export.
+
+### Current coverage
+
+| Vehicle | Selectable | Mesh owners | Documented identities | Hardware | Listed torque operations | Catalog numbers | Profile URLs | Diagnostic cases |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Mazda B4000 | 220 | 204 | 52 | 29 | 3 | 6 | 13 | 9 |
+| Jeep WJ | 192 | 178 | 45 | 8 | 2 | 7 | 12 | 7 |
+| Kia Sorento | 167 | 153 | 35 | 7 | 5 | 2 | 13 | 7 |
+| Chevrolet Equinox | 171 | 157 | 43 | 9 | 4 | 2 | 12 | 6 |
+| Dodge Grand Caravan | 185 | 171 | 35 | 10 | 4 | 1 | 11 | 7 |
+
+The 935 selectable entries include assemblies and 863 components that own a mesh. Of those components, 210 have documented identities within a source scope. Every geometry and location is still an estimate. More selectable parts do not establish greater source coverage. Hardware includes examples. The number of missing assemblies is a partial audit.
+
+### Implementation and checks
+
+- [x] Rebuilt the crank train at all 26 cylinder positions. Open cylinder bores, hollow pistons, wrist pins, rings, rods, caps, bearings, crankpins and counterweights can be inspected in the assembly tree. Engine dimensions, cylinder numbering and phasing are conceptual.
+- [x] Added ten diagnostic branches and ten references. The linked source register covers Mazda instrument tests, WJ idle and heater faults, Sorento brake and interlock inputs, Equinox fan control and Caravan rear blower operation. Retained the Mazda figure-number conflict. Four Sorento connector entries are conditional references. Four Jeep oxygen sensor entries are scoped to the [2004 WJ 4.0 L catalog](https://starparts.chrysler.com/starlibrary/marketing/electrical.pdf#page=22).
+- [x] Added a meter schematic, distinct open and high-resistance behavior, matching probe indicators and isolated continuity mode. The exercise uses an independent DC loop. No terminal in the meter is an instruction to probe a vehicle.
+- [x] Ran all nine Node checks and three Chromium checks in scripts/check-*. Use node scripts/check-workshop.js --index after graph changes. Browser checks use Playwright. Set TARGET_URL for a separate published-site check with scripts/check-release.cjs.
+- [ ] Continue the equipment and measurement tasks below. Obtain installed equipment evidence before applying any conditional record. Resolve actual harness routing, component-level clearances, full service dependencies, real device and extended performance validation.
+
+### Release benchmark
+
+Windows, i5-13400F and GTX 1660 SUPER 6 GB, driver 596.36. Chromium 156.0.8078.4 headless, ANGLE D3D11, 1920 × 1080 viewport, 1195 × 783 canvas. scripts/benchmark-orbit.cjs measured 100 camera updates after 12 warm-up frames. Headless throughput ranged from 278.9 to 281.9 frames/s. The 95th percentile interval was 5.0–5.7 ms. Heap estimates were coarse at 72.2 MB. This does not establish sustained display frame rate or VRAM use. The first local page took 2314 ms to reach controls and subsequent profiles took 771–802 ms. The assembled scenes used 330–462 draws and 345,048–410,988 triangles.
+
+## Historical local build 40
+
+Base ab63f4f with application revision 044532d. The original guide, project directory, owner histories and warnings remain available. This build was tested locally before release 41. Read this alongside [WORKSHOP.md](WORKSHOP.md), whose inventory and benchmarks describe the earlier v39 build.
 
 Open a vehicle, choose Simulator → Parts explorer → Verify. Choose an evidence field, filter by grade or toggle the overlay. Search the research register for a conflict, source or component. For a mechanical study choose a scope such as Rear axle, Differential carrier or Front left disc brake and vary Explode. Display contains saved views, inspection undo/redo, visibility inversion, clipping and measurement units. Pin parts to inspect together. On Mazda, Differential shows an open carrier example. Inspect a documented bolt opens the coupling study and links to a separate bulletin sequence.
 
-## Coverage matrix
+## Build 40 coverage matrix
 
 | Profile | Selectable before → after | Mesh owners | Documented identities | Hardware | Listed torques | Catalog numbers | Sources | Cases |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -39,7 +67,7 @@ The live [source records](assets/workshop-sources.js) include section locators, 
 - [ ] All vehicles. Replace remaining generic gearbox, suspension, cabin and engine representations. Add validated harnesses, terminal data, hydraulic and fluid routes, and individual tool, thread, reuse, sequence and removal records. Expand service mode beyond the scoped Mazda bulletin. Add full collision checks, documented manufacturing detail, additional constrained mechanisms and equipment-specific diagnostic branching. Ground navigation and parts in complete inventories before calculating coverage.
 - [ ] Test physical mobile devices, sustained operation, GPU memory and on-demand subassembly streaming. Target actual 60 FPS navigation on the reference machine. A headless throughput test cannot establish sustained interactive display performance.
 
-## Test record
+## Build 40 test record
 
 Passed check-guide.js, check-hub.js, check-workshop.js, check-axle.js, check-fleet.js, check-verification.js, check-engineering.js, check-explorer-browser.cjs and check-engineering-browser.cjs. Run each with Node from scripts/ using the repository root as working directory. Browser checks require Playwright and Chromium. CAPTURE_DIR enables evidence collection. PWEXE can select a Chromium executable.
 

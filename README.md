@@ -12,6 +12,10 @@ For a personal shortcut, use **Shop → Project Index**. Entries stay in your br
 
 ## Parts explorer
 
+Choose **Verification** in the simulator to inspect source coverage, search for unresolved questions and export a vehicle's reference data. Open **Parts explorer** and choose an assembly to inspect the geometry. Equipment identification and measurements still require independent confirmation.
+
+[Verification dashboard](./index.html#vehicle=mazda-b4000-1994&section=simulator&part=vehicle&mode=parts&tab=verify) · [Mazda rear axle](./index.html#vehicle=mazda-b4000-1994&section=simulator&part=rearAxle&mode=parts&isolate=rearAxle&spread=65) · [Crank train](./index.html#vehicle=mazda-b4000-1994&section=simulator&part=rotating&mode=parts&isolate=rotating&spread=0) · [Engineering ledger](./ENGINEERING_LEDGER.md)
+
 Choose a vehicle, open Simulator and select **Parts explorer** or **Exploded**. Choose **Inspect a documented bolt** for a service reference. On phones use **Bolt** and **Inspect**. Search across vehicles by part, code or symptom. Try P0505. The original simulator and case log remain available via **Back to garage**.
 
 See [workshop coverage and test results](./WORKSHOP.md) for record counts, evidence limits, setup, tests and the remaining work. The model shows estimated positions. Confirm the installed equipment and read the complete service procedure before acting on a specification.

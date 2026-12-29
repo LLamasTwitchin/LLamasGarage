@@ -48,6 +48,16 @@
     ['gearset','Transmission gearset'],['masterCylinder','Brake master cylinder'],
     ['heaterCore','Heater core'],['steeringShaft','Steering shaft'],['harness','Wiring harness']
   ];
+  function fromDirectory(cfg,profile,index,rows){
+    if(!index||rows?.length!==index.length)throw Error('Incomplete workshop directory');
+    const items=new Map(),parts=[];
+    rows.forEach(([refs,specs,identityGrade,owned,hardware,rotorDimensions,role],i)=>{
+      const [id,name]=index[i];
+      items.set(id,{id,key:cfg.id+'/'+id,name,refs,specs,role,identityGrade,rotorDimensions,hardware:hardware===1,fastener:hardware===2});
+      if(owned)parts.push({userData:{owner:id}});
+    });
+    return {items,register:create({items,parts},cfg,profile)};
+  }
   function create(model,cfg,profile){
     if(cfg.id!==profile.id||!model.items.has('vehicle'))throw Error('Verification requires the active vehicle');
     const owners=new Set(model.parts.map(o=>o.userData.owner));
@@ -57,7 +67,7 @@
     const entries=[],numbers=new Set(),verifiedNumbers=new Set(),torques=new Set(),fasteners=new Set();
     const listed={fastener:fasteners,torque:torques,circuit:new Set(cfg.circuits.map(c=>c.id)),terminal:new Set(),dimension:new Set()};
     const verified=Object.fromEntries(Object.keys(listed).map(kind=>[kind,new Set()]));
-    const add=(kind,name,note,id,ref)=>entries.push({kind,name,note,id,ref});
+    const add=(kind,name,note,id,ref,route)=>entries.push({kind,name,note,id,ref,route});
     const onDrawing=id=>records.has(id)?id:undefined;
     for(const p of model.items.values()){
       if(p.key!==cfg.id+'/'+p.id)throw Error('Foreign component in evidence register');
@@ -95,7 +105,7 @@
       for(const item of s.parts||[]){
         if(!item.number)continue;
         numbers.add(item.number);
-        if(item.verified===true&&s.grade==='A'&&!s.conflict&&(!item.component||onDrawing(item.component)))verifiedNumbers.add(item.number);
+        if(item.verified===true&&s.grade==='A'&&!s.conflict&&onDrawing(item.component))verifiedNumbers.add(item.number);
         add('Catalog',item.number,item.description+' · '+s.scope,onDrawing(item.component),key);
       }
     }
@@ -108,8 +118,8 @@
       if(partNumber)numbers.add(s.value);
       add(partNumber?'Catalog':isTorque?'Torque':'Specification',s.label,s.value+' · '+s.note,part.id,s.ref);
     }
-    for(const c of cfg.cases)add('Diagnostic',c.title,c.question,onDrawing(c.part));
-    for(const c of cfg.circuits)add('Circuit',c.name,'Functional study · terminal routing unknown.',onDrawing(c.nodes.at(-2)),c.source);
+    for(const c of cfg.cases)add('Diagnostic',c.title,c.question,onDrawing(c.part),c.refs[0],c.id);
+    for(const c of cfg.circuits)add('Circuit',c.name,'Functional study · terminal routing unknown.',onDrawing(c.nodes.at(-2)),c.source,c.id);
     for(const [key,s] of referenced)add('Source',s.title,s.section+' · '+s.scope,undefined,key);
     // A source may explicitly record equipment-matched claims. A document's
     // grade, by itself, is never sufficient. Keys for torque, hardware and
@@ -119,10 +129,15 @@
       if(!key||!description||!onDrawing(component)||!Object.hasOwn(listed,kind))continue;
       if(kind==='dimension'||kind==='terminal')listed[kind].add(key);
       if(!listed[kind].has(key))continue;
-      if(claim.verified===true&&s.grade==='A'&&!s.conflict)verified[kind].add(key);
-      add('Source',s.title,description,component,ref);
+      const part=model.items.get(component);
+      const matches=kind==='torque'||kind==='fastener'
+        ?part.specs.includes(key)&&cfg.specifications[key]?.ref===ref&&(kind!=='fastener'||part.fastener)
+        :kind==='circuit'?cfg.circuits.some(c=>c.id===key&&c.source===ref&&c.nodes.includes(component))
+        :kind==='dimension'?part.refs.includes(ref):true;
+      if(matches&&claim.verified===true&&s.grade==='A'&&!s.conflict)verified[kind].add(key);
+      add(kind==='terminal'?'Terminal':'Source',kind==='terminal'?key:s.title,description+' · '+s.scope,component,ref);
     }
-    const components=Array.from(owners);
+    const components=Array.from(owners).sort();
     for(const id of components){
       const p=model.items.get(id);
       const detail=Object.entries(fields).map(([k,title])=>title+' '+labels[grade(id,k)]).join(' · ');
@@ -154,7 +169,7 @@
       return settings();
     }
     reset();
-    const kinds=['Missing assembly','Conflict','Research','Torque','Specification','Dimension','Catalog','Diagnostic','Circuit','Source','Component'];
+    const kinds=['Missing assembly','Conflict','Research','Torque','Specification','Dimension','Terminal','Catalog','Diagnostic','Circuit','Source','Component'];
     function search(q='',kind='all'){
       const terms=q.toLowerCase().trim().split(/\s+/);
       return entries.filter(e=>{
@@ -164,7 +179,15 @@
         return terms.every(t=>text.includes(t));
       });
     }
-    function render(container,{pick,apply}){
+    // Only public technical records are included. Never include saved observations or notes.
+    function exportData(){
+      return {vehicle:cfg.id,application:cfg.config,limitations:cfg.limit,counts:metrics,
+        evidenceFields:fields,confidence:labels,components:components.map(id=>{
+          const p=model.items.get(id);
+          return {id,name:p.name,grades:records.get(id),references:p.refs,specifications:p.specs};
+        }),register:entries,sources:cfg.sources};
+    }
+    function render(container,{pick,apply,flat=false}){
       const m=metrics;
       const options=(entries,current)=>entries.map(([key,title])=>'<option value="'+esc(key)+'"'+(key===current?' selected':'')+'>'+esc(title)+'</option>').join('');
       const tiles=[[m.total,'Components'],[m.documented,'Documented'],[m.estimated,'Estimated 3D']];
@@ -199,6 +222,7 @@
             <p>Listed counts include distinct fastener operations, torque references, catalog numbers and conceptual circuits. Verified requires direct evidence matched to the installed vehicle. A bulletin alone cannot confirm equipment.</p>
             <p>Cases count explorer decision trees. Source URLs exclude general references. Missing assemblies come from a limited audit. Zero conflicts means none recorded.</p>
           </details>
+          <button type="button" class="wv-export">Export evidence · JSON</button>
           <h4>Research register</h4>
           <div class="wv-nav">${links.map(([kind,name,count])=>`<button type="button" data-wv-kind="${kind}">${name}<b>${count}</b></button>`).join('')}</div>
           <div class="wv-search"><input id="wv-search" type="search" placeholder="Search gaps, parts, sources…" aria-label="Search research register" autocomplete="off" value="${esc(query)}">
@@ -207,13 +231,19 @@
         </section>`;
       const panel=container.querySelector('.wv'), $=s=>panel.querySelector(s);
       const field=$('#wv-field'), overlay=$('#wv-overlay'), box=$('#wv-search'), kind=$('#wv-kind');
+      if(flat)overlay.hidden=true;
+      $('.wv-export').onclick=()=>{
+        const url=URL.createObjectURL(new Blob([JSON.stringify(exportData(),null,2)],{type:'application/json'}));
+        const a=document.createElement('a');a.href=url;a.download=cfg.id+'-evidence.json';a.click();
+        setTimeout(()=>URL.revokeObjectURL(url),10000);
+      };
       let limit=24;
       function results(){
         const hits=search(query,category);
         for(const b of panel.querySelectorAll('[data-wv-kind]'))b.setAttribute('aria-pressed',String(b.dataset.wvKind===category));
         $('.wv-result-count').textContent=hits.length?hits.length+' matching record'+(hits.length===1?'':'s'):'No records match. Try another term or clear filters.';
         $('.wv-results').innerHTML=hits.slice(0,limit).map(e=>{
-          const title=e.id?'<button type="button" data-wv-pick="'+esc(e.id)+'">'+esc(e.name)+' <span aria-hidden="true">›</span></button>':'<strong>'+esc(e.name)+'</strong>';
+          const title=e.id?'<button type="button" data-wv-pick="'+esc(e.id)+'" data-route="'+esc(e.route)+'" data-kind="'+esc(e.kind)+'">'+esc(e.name)+' <span aria-hidden="true">›</span></button>':'<strong>'+esc(e.name)+'</strong>';
           const s=e.ref&&sources[e.ref];
           const link=s&&/^https:\/\//.test(s.url)?'<a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.grade+' · '+s.section)+' ↗</a>':'';
           return '<article><small>'+esc(e.kind)+'</small>'+title+'<div>'+esc(e.note)+'</div>'+link+'</article>';
@@ -250,9 +280,10 @@
           if(grade(wvPick,state.field)!==state.grade&&state.grade!=='all'){
             state.grade='all';apply(state.field,state.grade,state.overlay);
           }
-          pick(wvPick);
+          pick(wvPick,b.dataset.kind,b.dataset.route);
         }else if(wvGrade){
           state.grade=state.grade===wvGrade?'all':wvGrade;
+          if(flat){category=kind.value='Component';query=box.value='';}
           update();
         }else if(wvKind){
           category=category===wvKind?'all':wvKind;
@@ -267,8 +298,8 @@
       };
       refresh();
     }
-    return {render,grade,metrics,records,settings,reset,search};
+    return {render,grade,metrics,records,settings,reset,search,exportData};
   }
-  root.WorkshopVerification={create,colors,fields,labels};
+  root.WorkshopVerification={create,fromDirectory,colors,fields,labels};
   if(typeof module!=='undefined')module.exports=root.WorkshopVerification;
 })(typeof window==='undefined'?globalThis:window);

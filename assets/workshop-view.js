@@ -129,13 +129,14 @@
         }
       }
       if(state.mode==='flow'||state.mode==='electric'&&state.circuit){
-        const flow=state.mode==='flow',ids=flow?state.flow.nodes:state.circuit.nodes.concat('negative');
+        const flow=state.mode==='flow',trace=flow?null:root.WorkshopEngineering.trace(state.circuit.nodes,state.fault,state.disconnected);
+        const ids=flow?state.flow.nodes:trace.nodes;
         for(let j=1;j<ids.length;j++){
           const a=center(ids[j-1]),b=center(ids[j]),end=j>=ids.length-2;
           const peak=a.clone().lerp(b,.5).add(V(0,end?-.21:.29,0));
-          const curve=new T.QuadraticBezierCurve3(a,peak,b),fault=state.fault;
-          const color=flow?({coolant:j===4?'#45d2ff':'#ff6338',fuelFlow:'#ffbc45',air:'#80ebfa',gas:'#ff8945',drive:'#c4f257'}[state.flow.id]):fault!=='normal'?'#ff6d5a':end?'#49caff':'#ffb43b';
-          const open=fault==='supply'&&j===1||fault==='return'&&j===ids.length-2;
+          const curve=new T.QuadraticBezierCurve3(a,peak,b);
+          const color=flow?({coolant:j===4?'#45d2ff':'#ff6338',fuelFlow:'#ffbc45',air:'#80ebfa',gas:'#ff8945',drive:'#c4f257'}[state.flow.id]):j===trace.affected?'#ff6d5a':state.disconnected?'#a8b3b8':end?'#49caff':'#ffb43b';
+          const open=!flow&&trace.cut===j;
           if(open){
             const line=curve.getPoints(20);stroke(line.slice(0,9),color,1,true);stroke(line.slice(12),color,1,true);
           }else{
@@ -146,7 +147,7 @@
             arrow.quaternion.setFromUnitVectors(V(0,1,0),curve.getTangent(.64));
             arrow.renderOrder=9;overlay.add(arrow);
           }
-          if(fault==='normal'){
+          if(flow||trace.active){
             const dot=new T.Mesh(new T.SphereGeometry(.027,10,8),new T.MeshBasicMaterial({color:'#fff9d4',depthTest:false,transparent:true}));
             dot.renderOrder=10;overlay.add(dot);paths.push(curve);dots.push(dot);
           }
@@ -346,13 +347,13 @@
     function tick(now){
       frame=0;if(!visible||document.hidden)return;
       const dt=last?Math.min(200,now-last):16;last=now;
-      if(state.play)advance(dt*.236*state.speed);
+      if(state.play)advance(dt*.236*state.speed*(state.mode==='electric'?state.currentRatio:1));
       if(tween){
         const t=Math.min(1,Math.max(0,(now-tween.time)/585));
         state.fraction=tween.start+(tween.end-tween.start)*t*t*(3-2*t);
         model.spread(state.fraction,state.level,state.scope,state.amounts);
         host.dispatchEvent(new CustomEvent('spread',{detail:state.fraction}));
-        if(t>=1){const reframe=tween.refit;tween=null;update();if(reframe)fit();}
+        if(t>=1){const reframe=tween.refit;tween=null;update();if(reframe)fit();host.dispatchEvent(new Event('spreadend'));}
         invalidate();
       }
       if(focusTween){

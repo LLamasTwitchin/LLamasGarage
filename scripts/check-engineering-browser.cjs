@@ -57,6 +57,11 @@ server.listen(0,'127.0.0.1',async()=>{
       assert.equal(await p.locator('.wv-results article').count(),1);
     }
     await action('restore');
+    await visit(id,'rotating','&isolate=rotating&spread=0');
+    await capture(make+'-crank-train');
+    await visit(id,'piston-1','&isolate=piston-1&spread=85');
+    await capture(make+'-piston');
+    await action('restore');
     for(const angle of ['quarter','rearQuarter','driver','passenger','front','rear','top','bottom','engine','interior','dashboard','frontAxle','rearAxle','gearbox','power']){
       await p.selectOption('#ws-camera',angle);
       assert(await p.evaluate(()=>model.parts.some(o=>o.visible)&&engine.pose().eye.every(Number.isFinite)));
