@@ -26,7 +26,7 @@ Choose a vehicle to open its case log, troubleshooting guides and interactive 3D
 
 | Vehicle | Quick links |
 | --- | --- |
-| [2011 Kia Sorento II (XM)](https://llamastwitchin.github.io/LLamasGarage/#vehicle=kia-sorento-2011) | [Reverse blocked](https://llamastwitchin.github.io/LLamasGarage/#vehicle=kia-sorento-2011&section=guide-content) · [Printable shift-lock checks](./assets/docs/2011-Sorento-shift-lock.pdf) |
+| [2011 Kia Sorento II (XM)](https://llamastwitchin.github.io/LLamasGarage/#vehicle=kia-sorento-2011) | [Reverse blocked](https://llamastwitchin.github.io/LLamasGarage/#vehicle=kia-sorento-2011&section=guide-content) · [Printable shift-lock checks](./assets/docs/2011-Sorento-shift-lock.pdf) · [History card 2026-12-29](./assets/docs/2011-kia-sorento-sas988-2026-12-29.png) |
 | [2004 Jeep Grand Cherokee](https://llamastwitchin.github.io/LLamasGarage/#vehicle=jeep-grand-cherokee-2004) | [Laredo window checklist](./assets/docs/2004-Jeep-Laredo-Windows.pdf) |
 | [1994 Mazda B4000](https://llamastwitchin.github.io/LLamasGarage/#vehicle=mazda-b4000-1994) | [Case log](https://llamastwitchin.github.io/LLamasGarage/#vehicle=mazda-b4000-1994&section=case-log) |
 | [2012 Chevrolet Equinox](https://llamastwitchin.github.io/LLamasGarage/#vehicle=chevy-equinox-2012) | [Case log](https://llamastwitchin.github.io/LLamasGarage/#vehicle=chevy-equinox-2012&section=case-log) |
@@ -34,7 +34,7 @@ Choose a vehicle to open its case log, troubleshooting guides and interactive 3D
 
 ## Sorento case
 
-The 2.4L front-wheel-drive automatic starts in Neutral after the manual release. Drive is selectable, but the lever stops before Reverse. A tracker was connected to the brake pedal wiring. The brake lights work. The cause is unconfirmed. The guide covers brake signals, the interior 4WD 10 A fuse, shift-lock power and mechanical checks. The last NHTSA lookup listed two incomplete recalls. Keep the vehicle outside and away from structures until 23V652 is complete. Arrange professional recovery for the blocked shifter.
+The 2.4L front-wheel-drive automatic starts in Neutral after the manual release. Drive is selectable, but the lever stops before Reverse. A tracker was connected to the brake pedal wiring. The brake lights work. The cause is unconfirmed. The guide covers brake signals, the interior 4WD 10 A fuse, shift-lock power and mechanical checks. The last NHTSA lookup listed two incomplete recalls. Keep the vehicle outside and away from structures until 23V652 is complete. Arrange professional recovery for the blocked shifter. The [29 December 2026 history card](./assets/docs/2011-kia-sorento-sas988-2026-12-29.png) is the BeenVerified paste for plate SAS988, Oklahoma: last reported mileage 77,502 in July 2018, estimated mileage 180,502, market value $4,450, and four open items (23V652, 23V877, CS2304A, CS2312). Salvage, title records, and title brands were still locked in that paste.
 
 ## Grand Caravan lab
 
