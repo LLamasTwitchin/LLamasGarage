@@ -1,5 +1,57 @@
 # LLamasGarage engineering ledger
 
+## v43 review · 2026-12-29
+
+Local review based on v41 (0423746) and the unpublished v42 changes listed below. Cache key `llamasgarage-v43`.
+
+- The [Dodge Canada preliminary specifications, page 2](https://www.fcapresskit.ca/2012/data/contents/Press-Releases/Dodge/Grand-Caravan/CN_2012_DG_GrCaravan_SP.pdf#page=2) give 1,725 mm for overall height. That value replaces the 1,750 mm estimate for the matching profile. On the finished shell the highest vertex is 1,725.2879 mm above the ground plane. The 0.2879 mm difference falls inside the 1.27 mm numerical check. This checks the rendering only. Equipment on the owner's van remains unconfirmed. Missing or conflicting evidence leaves the estimate in place.
+- Open Verify on the Grand Caravan and toggle height or wheelbase. Use Display to switch the ruler to inches. No geometry, location, fitment or torque grades were promoted.
+- Cycle shows four stroke midpoints and a degree slider. Copy link pauses on a whole crank degree between 0 and 719. The cam turns once per two crank revolutions. The visible lobe geometry drives the modeled valve lift. This single-cylinder teaching model omits real timing, overlap and firing order.
+- The nine Node checks and four Chromium suites passed locally. The new `scripts/check-cycle-browser.cjs` covers links across five profiles, slider drag, keyboard control, playback, a simulated clipboard, phone layout and the two Dodge rulers. The explorer checks cover offline use and the fallback without WebGL. No physical engine test or sustained GPU benchmark was performed.
+
+## Continuation after v41
+
+Local branch `axle-span-evidence`, based on published `0423746`. Not pushed. Offline cache name is `llamasgarage-v42`.
+
+The 1994 Cab Plus wheelbase is a structured claim on the KBB specifications table, read 2026-12-29. Every Cab Plus column lists Wheel Base 125 inches and overall length 202.7 inches. The claim value is the model parameter for the front and rear axle centerlines. Production geometry and location grades remain E. One span does not authenticate the axle, its housing, or its hardware.
+
+| Item | Value |
+|---|---|
+| Recorded | 125 in |
+| Model stations and mesh centerlines | 124.9956 in |
+| Difference | −0.0044 in |
+| Numerical tolerance | 0.05 in |
+| Source grade | C |
+| Verified dimensions | 0 |
+
+The 0.05 in window covers millimetre rounding of the two stations. KBB states no tolerance, and this window is not a manufacturing tolerance. The mesh world-Z difference matches that rounded station formula within 0.0001 in. A binding value of 114 in moves the stations. Deleting the claim restores the profile wheelbase. A long-bed requirement, a conflict flag, the Jeep profile, and an unrelated torque do not raise a grade. A synthetic fixture in `scripts/check-verification.js` can raise one mesh owner's geometry grade and restores E when removed. It is not production data.
+
+CarsDirect's 1994 B4000 specs page, on the selected SE 4x2 Long Bed trim, lists wheelbase 114 inches and length 197.5 inches. That body is excluded. Its Cab Plus column was not the selected trim during this read.
+
+Reference 11 was re-read on the MazdaPartsNow rear axle diagram. It is the pinion-gear thrust washer. ZZM0-27-256 is noted 7.5 in ring gear. ZZM1-27-256 is noted 8.5 in ring gear. Ring-and-pinion rows on the same diagram are 7.5 and 8.8 in. No installed gear size follows from those notes.
+
+The same measurement now covers the other four profiles. Each claim names the vehicle, the axle centerlines, the configuration token, and the unit as published. A span can place the axle stations. Setting `authenticates` on that claim still leaves rear-axle geometry and location at E. Verified dimensions stay 0. Selectable, mesh, and documented-identity counts are unchanged.
+
+| Vehicle | Recorded | Model | Difference | Numerical tolerance | Source grade |
+|---|---:|---:|---:|---:|---|
+| 1994 Mazda B4000 | 125 in | 124.9956 in | −0.0044 in | 0.05 in | C |
+| 2004 Jeep WJ | 105.9 in | 105.9144 in | +0.0144 in | 0.05 in | C |
+| 2011 Kia Sorento | 106.3 in | 106.2832 in | −0.0168 in | 0.05 in | C |
+| 2012 Chevrolet Equinox | 112.5 in | 112.4592 in | −0.0408 in | 0.05 in | C |
+| 2012 Dodge Grand Caravan | 3078 mm | 3077.7225 mm | −0.2775 mm | 1.27 mm | A |
+
+Read 2026-12-29. JeepSpecs exterior table, Wheelbase row: 105.9 in, length 181.7 in, overhangs 32.1 / 43.6 in. The shell's rear overhang stays 43.7 in so the length closes. KBB Sorento specs, Wheel Base row: 106.3 in on all four columns. KBB Equinox specs, Wheel Base row: 112.5 in on the LS, LT, and LTZ columns. The centered Equinox overhangs remain estimates. Dodge Canadian specifications, page 2, Wheelbase row: 3,078 mm (121.2 in). The claim uses 3,078 mm. The 121.2 in figure is the rounded companion and is not the model input.
+
+The same Dodge page lists overall height 1,725 mm (67.9 in). The shell still uses 1.75 m. That 25 mm difference is recorded on the span source and is not applied.
+
+Node checks passed: `check-axle.js`, `check-diagnostic-sources.js`, `check-engineering.js`, `check-fleet.js`, `check-guide.js`, `check-hub.js`, `check-rotating.js`, `check-verification.js`, `check-workshop.js`. Chromium 156.0.8078.4 through Playwright 1.64.0 passed `check-release.cjs`, `check-engineering-browser.cjs`, and `check-explorer-browser.cjs`. The verify panel shows each span, and the component count still equals the estimated-mesh count. Captures are in `%TEMP%\lg-span-capture\span-*.jpg`. Headless orbit counts from this run are throughput only. No sustained frame-rate benchmark was run.
+
+The fallback directory's input handler no longer reads `state.wheelbase` after WebGL setup has set `state` to null.
+
+Still blocked: Mazda axle tag, differential type, ratio, drum diameter, transmission, and confirmation of the two-piece shaft. Rear track 57.3 in is still not a measurement of this truck. KBB lists 6.6 in minimum ground clearance on the B4000 LE column. The shell still uses the recorded 6.7 in rocker. No installed-equipment grade follows from these spans.
+
+Next task: decide the Grand Caravan shell height against the published 1,725 mm with the same claim gate, then render it. Do not assign Mazda axle hardware until an equipment record identifies the installed unit.
+
 ## Release 41
 
 Use Simulator → Verification or the Verify tab in Parts explorer. Dashboard results open the corresponding diagnosis or circuit. Export evidence downloads the profile's public research register and component grades. The export excludes personal notes, observations and checklist data. The non-WebGL directory uses the same register. Automated parity checks compare its entire export to the rendered model’s export.

@@ -39,10 +39,78 @@ for(const [id,p] of Object.entries(profiles)){
   assert.equal(v.search('1FAA-26-012','Catalog').length,cfg.make==='mazda'?1:0);
   if(cfg.make==='mazda'){
     assert(v.search('8.5','Conflict').length);
+    assert.match(v.search('8.5','Conflict')[0].note,/thrust washer/);
     assert.equal(v.search('joint retaining','Torque').length,1,'four actual instances share a torque record');
     assert.equal(v.grade('joint-bolt-1','geometry'),'E');
+    assert.equal(v.grade('joint-bolt-1','location'),'E');
     assert.equal(v.grade('joint-bolt-1','identity'),'B');
+    const unit=0.0254*B.STAGE;
+    const meshIn=(model.world.get('rearAxle').z-model.world.get('frontAxle').z)/unit;
+    const row=v.exportData().measurements[0];
+    assert.equal(v.exportData().measurements.length,1);
+    assert.equal(row.recorded,125);
+    assert.equal(row.unit,'in');
+    assert.equal(row.component,'rearAxle');
+    assert.equal(row.field,'location');
+    assert.equal(row.authenticates,false);
+    assert.equal(row.applicable,true);
+    assert.equal(row.grade,'C');
+    assert(Math.abs(row.measured-meshIn)<1e-4,row.measured+' vs mesh '+meshIn);
+    assert(Math.abs(row.difference)<=0.05&&Math.abs(row.difference)>0);
+    assert.equal(row.numericalTolerance,0.05);
+    assert.equal(v.grade('rearAxle','geometry'),'E');
+    assert.equal(v.grade('rearAxle','location'),'E');
+    assert.equal(m.verifiedDimensions,0);
+    assert.equal(m.estimated,m.total);
   }
+  const spans={
+    mazda:{recorded:125,unit:'in',grade:'C',dimensions:1},
+    jeep:{recorded:105.9,unit:'in',grade:'C',dimensions:7},
+    kia:{recorded:106.3,unit:'in',grade:'C',dimensions:7},
+    chevy:{recorded:112.5,unit:'in',grade:'C',dimensions:7},
+    dodge:{recorded:3078,unit:'mm',grade:'A',dimensions:8}
+  };
+  const expect=spans[cfg.make];
+  const rows=v.exportData().measurements;
+  assert.equal(rows.length,cfg.make==='dodge'?2:1,cfg.make);
+  if(cfg.make==='dodge'){
+    const h=rows[1];
+    assert.equal(h.key,'height');assert.equal(h.recorded,1725);
+    assert(h.applicable&&h.withinTolerance&&!h.authenticates);
+    assert(Math.abs(h.measured-1725)<1.27);
+    assert.equal(v.grade('body','geometry'),'E');
+    const different=structuredClone(cfg);
+    different.sources.span.claims[1].requires='unconfirmed trim';
+    assert.equal(B.heightClaims(p,different)[0].applicable,false);
+    assert.equal(B.boundBody(p,different).model.bodyIn.height,1.75/.0254);
+    assert.equal(B.wheelbaseClaims(p,different)[0].applicable,true);
+    const duplicate=structuredClone(cfg);
+    duplicate.sources.span.claims.push({...cfg.sources.span.claims[1]});
+    assert(B.heightClaims(p,duplicate).every(row=>!row.applicable));
+    assert(!B.heightClaims(p,{...cfg,id:'unknown'})[0].applicable);
+    assert(!B.heightClaims(p,{...cfg,sources:{span:{...cfg.sources.span,conflict:true}}})[0].applicable);
+  }
+  const spanRow=rows[0];
+  assert.equal(spanRow.recorded,expect.recorded,cfg.make);
+  assert.equal(spanRow.unit,expect.unit);
+  assert.equal(spanRow.grade,expect.grade);
+  assert.equal(spanRow.component,'rearAxle');
+  assert.equal(spanRow.field,'location');
+  assert.equal(spanRow.authenticates,false);
+  assert.equal(spanRow.applicable,true);
+  assert.equal(spanRow.aligned,true);
+  assert.equal(spanRow.withinTolerance,true);
+  assert.equal(spanRow.numericalTolerance,expect.unit==='mm'?1.27:0.05);
+  assert.equal(spanRow.manufacturingTolerance,null);
+  const factor=expect.unit==='mm'?25.4:1;
+  const mesh=(model.world.get('rearAxle').z-model.world.get('frontAxle').z)/(0.0254*B.STAGE)*factor;
+  assert(Math.abs(spanRow.measured-mesh)<1e-4,cfg.make+' '+spanRow.measured+' vs '+mesh);
+  assert(Math.abs(spanRow.difference)>0&&Math.abs(spanRow.difference)<=spanRow.numericalTolerance);
+  assert.equal(m.dimensions,expect.dimensions,cfg.make);
+  assert.equal(m.verifiedDimensions,0);
+  assert.equal(v.grade('rearAxle','geometry'),'E');
+  assert.equal(v.grade('rearAxle','location'),'E');
+  console.log(cfg.make,spanRow.recorded,spanRow.unit,'model',spanRow.measured,'diff',spanRow.difference);
   assert.equal(v.search('','Component').length,m.total);
   for(const field of Object.keys(V.fields)){
     let total=0;
@@ -73,5 +141,75 @@ for(const [id,p] of Object.entries(profiles)){
   assert.equal(check().verifiedTerminals,m.verifiedTerminals);
   assert.equal(check().verifiedPartNumbers,m.verifiedPartNumbers);
 }
+// The production catalog above is the v41 all-estimated result. The cases
+// below are isolated fixtures. They must not be copied into workshop-sources.
+const mazdaId='mazda-b4000-1994',mazdaProfile=profiles[mazdaId];
+const spanIn=built=> (built.world.get('rearAxle').z-built.world.get('frontAxle').z)/(0.0254*B.STAGE);
+const production=M.build(T,B,mazdaProfile,D.catalog(mazdaId,mazdaProfile));
+const productionSpan=spanIn(production);
+function withLayout(edit){
+  const cfg=structuredClone(D.catalog(mazdaId,mazdaProfile));
+  edit(cfg);
+  const built=M.build(T,B,mazdaProfile,cfg);
+  return {cfg,built,view:()=>V.create(built,cfg,mazdaProfile)};
+}
+const longbed=withLayout(cfg=>{cfg.sources.layout.claims[0].value=114;});
+assert(Math.abs(spanIn(longbed.built)-114)<0.05,'binding claim must move the axle stations');
+assert(Math.abs(spanIn(longbed.built)-productionSpan)>1);
+assert.equal(longbed.view().grade('rearAxle','location'),'E');
+assert(Math.abs(longbed.view().exportData().measurements[0].measured-spanIn(longbed.built))<1e-4);
+const withdrawn=withLayout(cfg=>{delete cfg.sources.layout.claims;});
+assert(Math.abs(spanIn(withdrawn.built)-productionSpan)<1e-6,'removing the claim restores the profile wheelbase');
+assert.deepEqual(withdrawn.view().exportData().measurements,[]);
+assert.equal(withdrawn.view().metrics.estimated,withdrawn.view().metrics.total);
+const mixed=withLayout(cfg=>{
+  cfg.sources.fixture={title:'Synthetic span fixture',scope:'Test only',section:'Fixture',date:'Unknown',grade:'C',url:'https://example.invalid/fixture',
+    claims:[{kind:'dimension',key:'fixture-span',field:'geometry',component:'joint-bolt-1',parameter:'bodyIn.wheelbase',binds:false,authenticates:true,vehicle:'mazda-b4000-1994',value:125,unit:'in',numericalToleranceIn:0.05,description:'Synthetic geometry claim. Not a vehicle measurement.',verified:false}]};
+});
+mixed.built.items.get('joint-bolt-1').refs.push('fixture');
+assert.equal(mixed.view().grade('joint-bolt-1','geometry'),'C');
+assert.equal(mixed.view().grade('joint-bolt-1','location'),'E');
+assert.equal(mixed.view().grade('rearAxle','geometry'),'E');
+assert.equal(mixed.view().grade('rearAxle','location'),'E');
+assert.equal(mixed.view().metrics.estimated,mixed.view().metrics.total-1);
+delete mixed.cfg.sources.fixture;
+assert.equal(V.create(mixed.built,mixed.cfg,mazdaProfile).grade('joint-bolt-1','geometry'),'E');
+assert.equal(V.create(mixed.built,mixed.cfg,mazdaProfile).metrics.estimated,V.create(mixed.built,mixed.cfg,mazdaProfile).metrics.total);
+const flagged=withLayout(cfg=>{cfg.sources.layout.claims[0].authenticates=true;});
+flagged.built.items.get('rearAxle').refs.push('layout');
+assert.equal(flagged.view().exportData().measurements[0].authenticates,false);
+assert.equal(flagged.view().grade('rearAxle','location'),'E');
+assert.equal(flagged.view().metrics.estimated,flagged.view().metrics.total);
+const wrongOption=withLayout(cfg=>{
+  const claim=cfg.sources.layout.claims[0];
+  claim.requires='long-bed';claim.authenticates=true;claim.field='location';
+});
+wrongOption.built.items.get('rearAxle').refs.push('layout');
+assert(Math.abs(spanIn(wrongOption.built)-productionSpan)<1e-6);
+assert.equal(wrongOption.view().exportData().measurements[0].applicable,false);
+assert.equal(wrongOption.view().grade('rearAxle','location'),'E');
+const conflicted=withLayout(cfg=>{
+  cfg.sources.layout.conflict='Synthetic conflict';
+  cfg.sources.layout.claims[0].authenticates=true;
+});
+conflicted.built.items.get('rearAxle').refs.push('layout');
+assert.equal(conflicted.view().grade('rearAxle','location'),'E');
+assert.equal(conflicted.view().metrics.verifiedDimensions,0);
+const torque=withLayout(cfg=>{
+  cfg.sources.fixture={title:'Torque fixture',scope:'Test only',section:'Fixture',date:'Unknown',grade:'A',url:'https://example.invalid/torque',
+    claims:[{kind:'torque',key:'joint',component:'rearAxle',description:'Unrelated torque',verified:true}]};
+});
+assert.equal(torque.view().grade('rearAxle','geometry'),'E');
+assert.equal(torque.view().grade('rearAxle','location'),'E');
+assert.equal(torque.view().grade('joint-bolt-1','geometry'),'E');
+assert.equal(torque.view().metrics.verifiedTorques,0);
+const jeepId='jeep-grand-cherokee-2004',jeepProfile=profiles[jeepId],jeepCfg=structuredClone(D.catalog(jeepId,jeepProfile));
+jeepCfg.sources.fixture={title:'Wrong vehicle fixture',scope:'Test only',section:'Fixture',date:'Unknown',grade:'C',url:'https://example.invalid/jeep',
+  claims:[{kind:'dimension',key:'wheelbase',field:'location',component:'rearAxle',parameter:'bodyIn.wheelbase',binds:true,authenticates:true,requires:'Cab Plus',value:125,unit:'in',numericalToleranceIn:0.05,description:'Cab Plus span offered to the wrong vehicle.',verified:true}]};
+const jeepBuilt=M.build(T,B,jeepProfile,jeepCfg);
+jeepBuilt.items.get('rearAxle').refs.push('fixture');
+assert(Math.abs(spanIn(jeepBuilt)-105.9)<0.05);
+assert.equal(V.create(jeepBuilt,jeepCfg,jeepProfile).grade('rearAxle','location'),'E');
+assert.equal(V.create(jeepBuilt,jeepCfg,jeepProfile).grade('rearAxle','geometry'),'E');
 console.table(report);
 console.log('check-verification: ok');

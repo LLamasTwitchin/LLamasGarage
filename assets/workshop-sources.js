@@ -70,7 +70,7 @@
           "component": "diff-cover"
         }
       ],
-      "conflict": "Reference 11 includes an 8.5 in listing alongside 7.5 and 8.8 in families. Do not infer a gear size from this catalog."
+      "conflict": "Reference 11 is a pinion-gear thrust washer. ZZM0-27-256 is noted 7.5 in ring gear and ZZM1-27-256 is noted 8.5 in ring gear. Other rows on the same diagram list 7.5 and 8.8 in parts and do not list an 8.5 in ring and pinion. Re-read 2026-12-29. Do not infer an installed gear size from either note."
     },
     "rearBrake": {
       "title": "MazdaPartsNow · 1994 B4000 rear brakes",
@@ -101,11 +101,35 @@
     },
     "layout": {
       "title": "KBB · Cab Plus body dimensions",
-      "section": "Specifications • length and wheelbase",
-      "scope": "Cab Plus body family only",
+      "section": "Specifications table · Wheel Base row",
+      "scope": "1994 B-Series Cab Plus columns only. Not a tape measurement of this truck. The long-bed column is a different body.",
       "grade": "C",
       "date": "Unknown",
-      "url": "https://www.kbb.com/mazda/b-series-cab-plus/1994/"
+      "revision": "Unknown",
+      "accessed": "2026-12-29",
+      "status": "Secondary published span. Installed axle unconfirmed.",
+      "url": "https://www.kbb.com/mazda/b-series-cab-plus/1994/specs/",
+      "research": "Rear track 57.3 in remains a separate 1996 body-decode figure and does not grade this axle. KBB lists 6.6 in minimum ground clearance on the B4000 LE column. The shell still uses the recorded 6.7 in Ranger-table rocker and says so.",
+      "claims": [
+        {
+          "kind": "dimension",
+          "key": "wheelbase",
+          "field": "location",
+          "component": "rearAxle",
+          "parameter": "bodyIn.wheelbase",
+          "binds": true,
+          "authenticates": false,
+          "vehicle": "mazda-b4000-1994",
+          "requires": "Cab Plus",
+          "value": 125,
+          "unit": "in",
+          "from": "Front axle centerline",
+          "to": "Rear axle centerline",
+          "numericalToleranceIn": 0.05,
+          "verified": false,
+          "description": "KBB lists Wheel Base 125 inches on every 1994 B-Series Cab Plus column, including 2WD B4000 LE and the 4WD columns. Overall length on that table is 202.7 inches. Accessed 2026-12-29. CarsDirect's 1994 B4000 specs page, on the SE 4x2 Long Bed trim, lists wheelbase 114 inches and length 197.5 inches. That long-bed body is not bound. The compared distance is only the span between the modeled axle centerlines. It does not locate the housing, spring pads, pinion, track or installed axle."
+        }
+      ]
     },
     "front": {
       "title": "Mazda parts catalog · front suspension",
@@ -233,6 +257,37 @@
       "date": "Unknown",
       "revision": "Unknown",
       "accessed": "2026-12-28"
+    },
+    "span": {
+      "title": "JeepSpecs · 2004 Grand Cherokee WJ",
+      "section": "Exterior dimensions · Length · Wheelbase",
+      "scope": "2004 WJ body. Drive option unconfirmed.",
+      "grade": "C",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-29",
+      "status": "Published model reference only. Installed equipment unconfirmed.",
+      "url": "https://jeepspecs.com/models/jeep-grand-cherokee/2004-dimensions-and-specifications/",
+      "claims": [
+        {
+          "kind": "dimension",
+          "key": "wheelbase",
+          "vehicle": "jeep-grand-cherokee-2004",
+          "component": "rearAxle",
+          "field": "location",
+          "parameter": "bodyIn.wheelbase",
+          "binds": true,
+          "authenticates": false,
+          "verified": false,
+          "value": 105.9,
+          "unit": "in",
+          "to": "Rear axle centerline",
+          "numericalToleranceIn": 0.05,
+          "description": "Wheelbase only. Published overhangs plus span differ from the overall length by 0.1 in. The modeled rear overhang remains an adjustment.",
+          "from": "Front axle centerline",
+          "requires": "WJ"
+        }
+      ]
     },
     "layout": {
       "title": "Jeep WJ brochure · technical specifications",
@@ -435,6 +490,37 @@
       "revision": "Unknown",
       "accessed": "2026-12-28"
     },
+    "span": {
+      "title": "KBB · 2011 Kia Sorento",
+      "section": "Dimensions, Weights & Capacities · Wheel Base",
+      "scope": "2011 Sorento XM. All four columns include this span. The FWD reference excludes SX body dimensions.",
+      "grade": "C",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-29",
+      "status": "Published model reference only. Installed equipment unconfirmed.",
+      "url": "https://www.kbb.com/kia/sorento/2011/specs/",
+      "claims": [
+        {
+          "kind": "dimension",
+          "key": "wheelbase",
+          "vehicle": "kia-sorento-2011",
+          "component": "rearAxle",
+          "field": "location",
+          "parameter": "bodyIn.wheelbase",
+          "binds": true,
+          "authenticates": false,
+          "verified": false,
+          "value": 106.3,
+          "unit": "in",
+          "to": "Rear axle centerline",
+          "numericalToleranceIn": 0.05,
+          "description": "Common to the FWD and AWD columns. Overall length varies by trim. No axle or brake option follows from this span.",
+          "from": "Front axle centerline",
+          "requires": "XM"
+        }
+      ]
+    },
     "layout": {
       "title": "Kia Media · 2011 Sorento",
       "section": "Powertrain and suspension",
@@ -576,6 +662,37 @@
       "revision": "Unknown",
       "accessed": "2026-12-28"
     },
+    "span": {
+      "title": "KBB · 2012 Chevrolet Equinox",
+      "section": "Dimensions, Weights & Capacities · Wheel Base",
+      "scope": "2012 Equinox LS, LT and LTZ FWD columns. Trim remains open.",
+      "grade": "C",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-29",
+      "status": "Published model reference only. Installed equipment unconfirmed.",
+      "url": "https://www.kbb.com/chevrolet/equinox/2012/specs/",
+      "claims": [
+        {
+          "kind": "dimension",
+          "key": "wheelbase",
+          "vehicle": "chevy-equinox-2012",
+          "component": "rearAxle",
+          "field": "location",
+          "parameter": "bodyIn.wheelbase",
+          "binds": true,
+          "authenticates": false,
+          "verified": false,
+          "value": 112.5,
+          "unit": "in",
+          "to": "Rear axle centerline",
+          "numericalToleranceIn": 0.05,
+          "description": "Only the axle spacing is cited. Equal overhangs used to center the modeled wheelbase are estimates.",
+          "from": "Front axle centerline",
+          "requires": "2WD"
+        }
+      ]
+    },
     "layout": {
       "title": "Car and Driver · Equinox LS FWD",
       "section": "Chassis, engine and dimensions",
@@ -687,6 +804,53 @@
       "date": "Unknown",
       "revision": "Unknown",
       "accessed": "2026-12-28"
+    },
+    "span": {
+      "title": "Dodge · 2012 Canadian Grand Caravan",
+      "section": "Page 2 · Dimensions and capacities · Wheelbase and overall height",
+      "scope": "Preliminary Canadian specification at curb weight. Market and installed equipment unconfirmed.",
+      "grade": "A",
+      "date": "Unknown",
+      "revision": "Preliminary",
+      "accessed": "2026-12-29",
+      "status": "Published model reference only. Installed equipment unconfirmed.",
+      "research": "The Canadian reference at curb weight uses 1,725 mm overall height with standard wheels and tires. Actual trim and roof accessories remain unknown.",
+      "url": "https://www.fcapresskit.ca/2012/data/contents/Press-Releases/Dodge/Grand-Caravan/CN_2012_DG_GrCaravan_SP.pdf#page=2",
+      "claims": [
+        {
+          "kind": "dimension",
+          "key": "wheelbase",
+          "vehicle": "dodge-grand-caravan-2012",
+          "component": "rearAxle",
+          "field": "location",
+          "parameter": "bodyIn.wheelbase",
+          "binds": true,
+          "authenticates": false,
+          "verified": false,
+          "value": 3078,
+          "unit": "mm",
+          "to": "Rear axle centerline",
+          "numericalToleranceIn": 0.05,
+          "description": "Canadian reference model only. Use the 3,078 mm specification directly. The accompanying 121.2 in value is rounded.",
+          "from": "Front axle centerline"
+        },
+        {
+          "kind": "dimension",
+          "key": "height",
+          "vehicle": "dodge-grand-caravan-2012",
+          "component": "body",
+          "field": "geometry",
+          "parameter": "bodyIn.height",
+          "from": "Ground plane",
+          "to": "Highest body point",
+          "binds": true,
+          "authenticates": false,
+          "verified": false,
+          "value": 1725,
+          "unit": "mm",
+          "description": "Overall height at curb weight with standard wheels and tires. Canadian preliminary model only. Do not use this estimate to determine clearance."
+        }
+      ]
     },
     "layout": {
       "title": "Dodge · 2012 Grand Caravan specifications",

@@ -60,20 +60,52 @@ async function review(){
     const exported=JSON.parse(txt);
     assert.equal(exported.vehicle,kia);assert.equal(exported.counts.terminals,4);
     assert.equal(exported.counts.total,exported.components.length);
+    assert.equal(exported.measurements.length,1);
+    assert.equal(exported.measurements[0].recorded,106.3);
+    assert.equal(exported.measurements[0].unit,'in');
+    assert.equal(exported.measurements[0].authenticates,false);
+    assert.equal(exported.measurements[0].applicable,true);
+    assert.equal(exported.counts.verifiedDimensions,0);
+    assert.equal(exported.counts.estimated,exported.counts.total);
     const ids=await p.evaluate(()=>Object.keys(WorkshopData.setups));
     for(const id of ids){
       await visit(id,'&part=vehicle&mode=parts&tab=verify');
       await p.waitForFunction(k=>window.activeVehicleProfile?.id===k&&document.querySelector('.wv-total'),id);
       const n=await p.locator('.wv-total dd').allTextContents();
       assert.equal(n[0],n[2]);assert(+n[0]>140);
+      await p.waitForSelector('.wv-measure');
+      const spanText=await p.innerText('.wv-measure');
+      assert.match(spanText,/This span does not grade the rear axle/);
+      const figures={
+        'dodge-grand-caravan-2012':[/3078 mm/,/3077\.7225 mm/,/-0\.2775 mm/,/Numerical tolerance 1\.27 mm/],
+        'jeep-grand-cherokee-2004':[/105\.9 in/,/105\.9144 in/,/\+0\.0144 in/,/Numerical tolerance 0\.05 in/],
+        'mazda-b4000-1994':[/125 in/,/124\.9956 in/,/-0\.0044 in/,/Numerical tolerance 0\.05 in/],
+        'chevy-equinox-2012':[/112\.5 in/,/112\.4592 in/,/-0\.0408 in/,/Numerical tolerance 0\.05 in/],
+        'kia-sorento-2011':[/106\.3 in/,/106\.2832 in/,/-0\.0168 in/,/Numerical tolerance 0\.05 in/]
+      };
+      for(const re of figures[id])assert.match(spanText,re,id+' '+spanText);
+      await shot('span-'+id);
       console.log(id,n.join('/'));
     }
     await visit(mazda,'&part=rearAxle&isolate=rearAxle&spread=65&mode=parts');
     await p.waitForSelector('#ws-spread');assert.equal(await p.inputValue('#ws-spread'),'65');
     await shot('axle');
+    await p.click('[data-act=tab][data-value=verify]');
+    await p.waitForSelector('.wv-measure');
+    const spanText=await p.innerText('.wv-measure');
+    assert.match(spanText,/125 in/);
+    assert.match(spanText,/124\.9956 in/);
+    assert.match(spanText,/-0\.0044 in/);
+    assert.match(spanText,/Numerical tolerance 0\.05 in/);
+    assert.match(spanText,/This span does not grade the rear axle/);
+    assert.equal(await p.locator('.wv-total dd').nth(0).innerText(),await p.locator('.wv-total dd').nth(2).innerText());
+    await shot('span');
     await p.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;
       HTMLCanvasElement.prototype.getContext=function(t,...args){return t.includes('webgl')?null:get.call(this,t,...args)};});
     await p.reload();await p.waitForSelector('.ws-fallback #wv-kind');
+    await p.selectOption('#wv-kind','Dimension');
+    assert.equal(await p.locator('.wv-results article').count(),1);
+    assert.match(await p.innerText('.wv-results'),/125 in recorded/);
     await p.selectOption('#wv-kind','Component');await p.fill('#wv-search','wrist pin');
     await p.locator('[data-wv-pick="wrist-pin-1"]').click();
     assert.match(await p.innerText('#ws-text-part'),/Wrist pin/);

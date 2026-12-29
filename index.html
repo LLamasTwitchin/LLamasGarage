@@ -587,6 +587,8 @@ applyVehicleChrome();
 window.vehicleGuideUi={selectPart,getSceneMode:()=>sceneMode,getSelected:()=>selected,getShowPath:()=>showPath};
 })();
 </script>
+<script src="./assets/workshop-sources.js"></script>
+<script src="./assets/workshop-data.js"></script>
 <script src="./assets/vehicle-webgl.js"></script>
 <script>
 (()=>{const picker=document.querySelector('#symptom-picker'),button=document.querySelector('#open-picked-guide'),note=document.querySelector('#picker-note');if(!picker||!button)return;button.addEventListener('click',()=>{if(!picker.value){note.textContent='Choose a symptom first.';picker.focus();return}const i=guides.findIndex(g=>g.title===picker.value);if(i<0){note.textContent='That guide is not available yet. Choose another symptom or use the symptom list.';return}guideIndex=i;renderGuides();note.textContent=`Opened “${guides[i].title}”. The guide gives safe observations and explains what they do not prove.`;document.querySelector('#troubleshooting').scrollIntoView({behavior:'smooth',block:'start'})});picker.addEventListener('change',()=>{note.textContent=picker.value?'Ready to open the matching symptom guide.':'Choose a symptom; no vehicle data is collected.'})})();
@@ -651,8 +653,6 @@ window.vehicleGuideUi={selectPart,getSceneMode:()=>sceneMode,getSelected:()=>sel
 <script src="./assets/projects.js"></script>
 <script src="./assets/hub.js"></script>
 <script src="./assets/garage-nav.js"></script>
-<script src="./assets/workshop-sources.js"></script>
-<script src="./assets/workshop-data.js"></script>
 <script src="./assets/mazda-axle.js"></script>
 <script src="./assets/fleet-assemblies.js"></script>
 <script src="./assets/assembly-model.js"></script>

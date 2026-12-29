@@ -146,6 +146,18 @@
   #workbench .ws-modes button:nth-child(-n+3){flex-grow:1.6}
   #workbench .ws-local{min-width:115px}
 }
+#workbench .ws-cycle{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#workbench .ws-cycle button{padding:7px 0;font-size:clamp(10px,1vw,13px);border-bottom:2px solid var(--phase)}
+#workbench .ws-cycle button:nth-child(1){--phase:#4ddcf2}
+#workbench .ws-cycle button:nth-child(2){--phase:#63a8ff}
+#workbench .ws-cycle button:nth-child(3){--phase:#ff9b32}
+#workbench .ws-cycle button:nth-child(4){--phase:#eb7650}
+#workbench .ws-cycle button[aria-pressed=true]{background:#0e1517;color:var(--phase);border-color:var(--phase)}
+#workbench .ws-scrub{display:flex;gap:10px;align-items:center}
+#workbench #ws-crank{flex:1;min-width:70px;padding:0}
+#workbench #ws-angle{color:var(--ink);font:600 12px var(--mono);min-width:168px;text-align:right}
+#workbench .ws-stroke{font-size:13px;min-height:1.5em}
+@media(max-width:535px){#workbench .ws-cycle{grid-template-columns:1fr 1.52fr 1fr 1fr}#workbench .ws-stroke{min-height:3em}}
 @media(prefers-reduced-motion:reduce){#workbench *{scroll-behavior:auto}}
 
 #workbench .ws-audit-reset{position:absolute;bottom:12px;right:12px;color:#f6c589;border-color:#a57545;background:#211e1af0;text-transform:capitalize}

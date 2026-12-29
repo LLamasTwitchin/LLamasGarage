@@ -30,6 +30,7 @@
     if(mode==='diagnose')q.set('case',caseId);
     if(mode==='electric')q.set('circuit',wire);
     if(mode==='flow')q.set('flow',state.flow.id);
+    if(mode==='motion'&&state?.mode==='motion'&&!state.play)q.set('angle',Math.floor(state.phase));
     if(tab==='verify'&&mode==='parts'){
       q.set('tab','verify');
       if(register&&vehicle===profile.id){
@@ -37,6 +38,7 @@
         if(field!=='identity')q.set('field',field);
         if(grade!=='all')q.set('grade',grade);
         if(overlay)q.set('overlay','1');
+        if(state.wheelbase&&id==='vehicle')q.set('dimension',state.wheelbase==='height'?'height':'wheelbase');
       }
     }
     if(mode==='electric'&&state?.mode==='electric'&&state.circuit?.id===wire&&vehicle===profile.id)q.set('fault',state.fault);
@@ -67,7 +69,10 @@
         <div class="ws-toolbar"><select id="ws-camera" aria-label="View preset">${Object.entries(cameras).map(([id,t])=>opt(id,t)).join('')}</select>
          ${button('fit','Fit')}${button('xray','X-ray')}${button('wire','Wireframe')}${button('settings','Display')}${button('full','Enlarge')}</div>
         <div class="ws-stage"><canvas aria-label="Interactive assembly. Drag to rotate, wheel to zoom, click a part to inspect."></canvas>
-          <svg class="ws-lines" aria-hidden="true"><line stroke="#f5a247" stroke-width="1.35"/></svg>
+          <svg class="ws-lines" aria-hidden="true"><line stroke="#f5a247" stroke-width="1.35"/>
+            <g class="ws-wheelbase" style="display:none"><path/><circle r="5"/><circle r="5"/>
+              <g><rect x="-78" y="-12" rx="5" width="156" height="25"/><text y="4" text-anchor="middle"></text></g>
+            </g></svg>
           <button class="ws-callout" data-act="focus" hidden></button>
           <div class="ws-distance"></div><div class="ws-missing">3D is unavailable. Use the parts list or return to the garage for the 2D guide.</div>
           <div class="ws-viewmark"></div><button class="ws-audit-reset" data-act="clear-view" hidden></button>
@@ -109,7 +114,7 @@
   function clearAudit(){
     register.reset();state.verification=null;
   }
-  const viewKeys=['scope','level','fraction','selected','isolated','xray','wire','opacity','cut','depth','ghost','trails','labels','fasteners','bay','underside','imperial'];
+  const viewKeys=['scope','level','fraction','selected','isolated','xray','wire','opacity','cut','depth','ghost','trails','labels','fasteners','bay','underside','imperial','wheelbase'];
   function snapshot(){
     return {...Object.fromEntries(viewKeys.map(k=>[k,state[k]])),pose:engine.pose(),camera:$('#ws-camera').value,
       amounts:{...state.amounts},hidden:[...state.hidden],multi:[...state.multi],only:state.only?[...state.only]:null,audit:register.settings()};
@@ -269,12 +274,15 @@
     const ancestors=model.path(id);
     const out=$('#ws-info');
     for(const b of all('.ws-tabs [data-act=tab]'))b.setAttribute('aria-pressed',String(tab===b.dataset.value));
+    if(state.wheelbase&&(tab!=='verify'||state.selected!=='vehicle'||state.isolated||state.fraction)){
+      state.wheelbase=false;engine.wake();
+    }
     if(tab==='verify'){
       register.render(out,{pick(id,kind,route){
         if(kind==='Diagnostic')return mode('diagnose',route);
         if(kind==='Circuit')return mode('electric',route);
         clearAudit();select(id,true);
-      },apply:auditView});
+      },apply:auditView,wheelbase:state.wheelbase});
       return;
     }
     const keys=p.refs.concat(p.specs.map(s=>cfg.specifications[s]?.ref));
@@ -329,7 +337,7 @@
         '<p>When one side slows, the other gains the same speed. The spiders now turn on the cross shaft. The average remains the carrier speed.</p>'+
         '<p>Illustrative tooth counts and speeds. No fitted differential type, gear ratio or factory timing is implied. Bearings are shown as stationary references.</p>'+button('pick','Inspect carrier','carrier')+sources(['rearGear']));
     }else if(state.mode==='motion'){
-      html+=header('Conceptual motion','<p>One cylinder cutaway. A full four-stroke cycle takes two crank revolutions and one cam revolution. This rig illustrates the relationship only. No valve timing or firing order is specified for this vehicle.</p>'+sources(['cycle']));
+      html+=header('Conceptual motion','<p>One cylinder cutaway. A full four-stroke cycle takes two crank revolutions and one cam revolution. This rig illustrates the relationship only. Pick a stroke to freeze its midpoint or drag the crank slider. Blue shows intake and compression, orange shows power and exhaust. Copy link pauses at the displayed angle. This study omits real valve overlap, timing and firing order.</p>'+sources(['cycle']));
     }else{
       if(aliases[id])html+='<small>Also indexed under '+esc(aliases[id])+'</small>';
       html+='<p>'+esc(p.role)+'</p><div class="ws-inline">'+button('focus','Focus')+button('isolate',state.isolated===id?'Show all':'Isolate')+button('sub','Explode group')+button('hide',state.hidden.has(id)?'Show':'Hide',id)+'</div>';
@@ -355,6 +363,28 @@
     for(const b of all('[data-act=tab]'))b.setAttribute('aria-pressed',String(tab===b.dataset.value));
   }
 
+  function cycleReadout(degree){
+    const scrub=$('#ws-crank');
+    if(!scrub)return;
+    const stroke=Math.floor(degree/180);
+    const readout=$('#ws-angle');
+    const cam=degree/2;
+    if(+scrub.value!==degree)scrub.value=degree;
+    readout.textContent='Crank '+degree+'° · Cam '+cam+'°';
+    scrub.setAttribute('aria-valuetext',cycles[stroke].split(' · ')[0]+', crank '+degree+' degrees');
+    if(scrub.dataset.stroke!==String(stroke)){
+      scrub.dataset.stroke=stroke;
+      $('.ws-stroke').textContent=cycles[stroke];
+      for(const el of all('[data-act=stroke]'))el.setAttribute('aria-pressed',String(+el.dataset.value===stroke));
+    }
+  }
+  function seekCycle(angle,updateLink=true){
+    if(state.mode!=='motion'||!Number.isInteger(angle)||angle<0||angle>=720)return;
+    state.play=false;
+    engine.step(angle-state.phase);
+    $('[data-act=play]').textContent='Play';
+    cycleReadout(angle);if(updateLink)sync();
+  }
   function controls(){
     const c=state.circuit;
     let html='';
@@ -377,12 +407,13 @@
       html='<div class="ws-inline"><select aria-label="Choose diagnostic case" id="ws-case">'+cfg.cases.map(c=>opt(c.id,c.title,c===currentCase)).join('')+'</select>'+button('focus','Locate')+'</div><small>Owner history and hypotheses · check safety restrictions before any inspection.</small>';
     }else if(state.mode==='differential'){
       html='<div class="ws-inline"><label for="ws-bias">Wheel speeds</label><select id="ws-bias">'+[[-.5,'Left faster'],[0,'Straight ahead'],[.5,'Right faster']].map(([v,t])=>opt(v,t,state.bias===v)).join('')+'</select></div>';
-    }else html='<div class="ws-stroke"></div>';
+    }else html='<div class="ws-cycle">'+['Intake','Compression','Power','Exhaust'].map((name,i)=>button('stroke',name,i)).join('')+'</div>'+
+      '<div class="ws-scrub"><input type="range" id="ws-crank" aria-label="Crank angle over two revolutions" min="0" max="719" step="1"><output id="ws-angle" for="ws-crank" aria-live="off"></output></div><div class="ws-stroke"></div>';
     if(state.mode==='differential'||state.mode==='motion'||state.mode==='flow'||state.mode==='electric'&&state.currentRatio>0){
       html+='<div class="ws-inline">'+button('play',state.play?'Pause':'Play')+button('step','Step')+button('rewind','Reset')+'<select aria-label="Animation speed" id="ws-speed">'+[.25,.5,1,2].map(n=>opt(n,n+'×',n===state.speed)).join('')+'</select></div>';
     }
     $('#ws-controls').innerHTML=html;
-    if($('.ws-stroke'))$('.ws-stroke').textContent=cycles[Math.floor(state.phase/180)];
+    if(state.mode==='motion')cycleReadout(Math.floor(state.phase));
     for(const b of all('.ws-modes button'))b.setAttribute('aria-pressed',String(state.mode===b.dataset.value));
     for(const k of ['xray','wire','labels','trails','ghost','fasteners','measure'])$('[data-act='+k+']').setAttribute('aria-pressed',String(state[k]));
     $('.ws-viewmark').textContent=state.bay?'Engine bay · body removed':state.mode==='flow'?'Illustrative flow':state.mode==='motion'?'Single cylinder · concept':state.isolated?'Isolated · '+model.items.get(state.isolated).name:cfg.engine+' · '+cfg.structure;
@@ -441,7 +472,7 @@
     if(matchMedia('(max-width:920px)').matches&&zoom)$('.ws-center').scrollIntoView({block:'start'});
   }
   function mode(next,value){
-    clearAudit();state.only=null;state.multi.clear();engine.measure(null);tab='card';answer='';state.mode=next;state.play=false;state.phase=0;
+    state.wheelbase=false;clearAudit();state.only=null;state.multi.clear();engine.measure(null);tab='card';answer='';state.mode=next;state.play=false;state.phase=0;
     state.hidden.clear();state.isolated=null;state.underside=state.bay=false;$('#ws-camera').value='quarter';$('#ws-settings').hidden=true;state.wire=false;state.xray=false;state.cut='off';state.opacity=1;
     $('#ws-plane').value='off';$('#ws-alpha').value='100';state.scope='vehicle';state.level=5;
     if(next==='diagnose'){
@@ -467,6 +498,13 @@
     state.depth=0;$('#ws-depth').value='0';$('#ws-camera').value='quarter';
     mode('parts');$('#ws-camera').value='quarter';engine.spread(0,true,false);engine.angle('quarter');refresh();
   }
+  function showWheelbase(key='wheelbase'){
+    if(!register.exportData().measurements.some(m=>m.applicable&&m.key===key))return;
+    mode('parts');tab='verify';state.selected='vehicle';state.amounts={};state.wheelbase=key==='height'?'height':true;
+    $('#ws-camera').value='driver';
+    engine.spread(0,true,false);engine.preset('driver');refresh();
+    if(matchMedia('(max-width:920px)').matches)$('.ws-center').scrollIntoView({block:'start'});
+  }
   function readLocation(){
     const q=route(),id=q.get('part');
     if(q.get('vehicle')!==profile.id||!id)return;
@@ -475,6 +513,7 @@
     const m=q.get('mode');
     if(m==='differential'&&cfg.make==='mazda'||m==='electric'||m==='diagnose'||m==='flow'||m==='motion'){
       mode(m,q.get(m==='electric'?'circuit':m==='flow'?'flow':'case'));
+      if(m==='motion'&&/^\d{1,3}$/.test(q.get('angle')||''))seekCycle(Number(q.get('angle')));
       if(m==='electric'&&Object.hasOwn(E.faults,q.get('fault'))){state.fault=q.get('fault');updateBench();}
       if(m==='electric'||m==='flow'){
         if((m==='electric'?state.circuit:state.flow).nodes.includes(id)||m==='electric'&&id==='negative')expose(id);
@@ -491,6 +530,7 @@
         $('#ws-camera').value=angle;engine.angle(angle);
       }else if(q.has('spread'))engine.fit(id==='vehicle'?null:id);
       if(q.get('tab')==='verify'){
+        if(id==='vehicle'&&register.exportData().measurements.some(m=>m.applicable&&m.key===q.get('dimension')))return showWheelbase(q.get('dimension'));
         tab='verify';
         const v=register.reset({field:q.get('field'),grade:q.get('grade'),overlay:q.get('overlay')==='1'});
         if(v.grade!=='all'||v.overlay||v.field!=='identity')auditView(v.field,v.grade,v.overlay);
@@ -548,7 +588,7 @@
         $('.ws-stage').addEventListener('spread',e=>{
           if(!$('#ws-spread'))return;$('[data-act=spread]').textContent=e.detail>.95?'Reassemble':'Expand';$('#ws-spread').value=Math.round(e.detail*100);$('.ws-spread output').textContent=Math.round(e.detail*100)+'%';
         });
-        $('.ws-stage').addEventListener('stroke',e=>{if($('.ws-stroke'))$('.ws-stroke').textContent=cycles[e.detail];});
+        $('.ws-stage').addEventListener('stroke',e=>cycleReadout(e.detail));
       }
       engine.show();
       if(initial){state.selected='power';mode('parts');}
@@ -581,12 +621,16 @@
     const {act,value}=b.dataset;
     if(act==='close'){close();return;}
     if(act==='copy'){
+      if(state?.mode==='motion')seekCycle(Math.floor(state.phase));
       try{await navigator.clipboard.writeText(location.href);inform('Part link copied');}catch{inform('Copy the current address from your browser.');}return;
     }
     if(!engine)return;
     const id=state.selected,p=model.items.get(id);
-    if(['pick','example','hide','focus','isolate','sub','spread','restore','preset','wire','labels','xray','fasteners','ghost','trails','invert','connections','hardware','inside','compare','load-view','clear-view','member','unpin','service'].includes(act))remember();
+    if(['wheelbase','pick','example','hide','focus','isolate','sub','spread','restore','preset','wire','labels','xray','fasteners','ghost','trails','invert','connections','hardware','inside','compare','load-view','clear-view','member','unpin','service'].includes(act))remember();
     switch(act){
+      case 'wheelbase':
+        if(state.wheelbase!==(value==='height'?'height':true))return showWheelbase(value||'wheelbase');
+        state.wheelbase=false;engine.refresh();refresh(false);return;
       case 'service':{
         if(!steps[value])return;
         serviceStep=+value;tab='service';clearAudit();state.only=null;state.hidden.clear();
@@ -633,7 +677,7 @@
         const g=itemsGroup();state.scope=g.id;state.level=5;expose(id);state.isolated=g.id;
         engine.spread(0,true,false);engine.spread(1);break;
       }
-      case 'spread':engine.spread(state.fraction>.95?0:1);break;
+      case 'spread':state.wheelbase=false;engine.spread(state.fraction>.95?0:1);break;
       case 'restore':reset();return;
       case 'star':toggleList('stars',id);return;
       case 'task':toggleList('tasks',id);return;
@@ -650,9 +694,10 @@
       case 'circuit':mode('electric',value);return;
       case 'path':expose(value);engine.refresh();engine.fit(value);break;
       case 'fuse':expose('distribution');engine.refresh();engine.fit('distribution');inform('Distribution block highlighted. Confirm '+value+' on the physical cover.');break;
-      case 'play':state.play=!state.play;engine.wake();controls();return;
-      case 'rewind':state.play=false;engine.step(-state.phase);controls();return;
-      case 'step':state.play=false;engine.step(state.mode==='differential'?15:state.mode==='motion'?90:72);controls();return;
+      case 'stroke':seekCycle(+value*180+90);return;
+      case 'play':state.play=!state.play;engine.wake();controls();sync();return;
+      case 'rewind':state.play=false;engine.step(-state.phase);controls();sync();return;
+      case 'step':state.play=false;engine.step(state.mode==='differential'?15:state.mode==='motion'?90:72);controls();sync();return;
       case 'measure':
         startMeasure=state.measure?'':id;
         engine.measure(startMeasure);if(startMeasure)inform('Choose a second part. Model scale only.');break;
@@ -667,7 +712,12 @@
       (saved.results[currentCase.id]??={}).text=el.value;persist();return;
     }
     if(el.id==='ws-find'){tree();return;}
+    // A long drag can exceed the browser's history write limit. Commit the URL on change.
+    if(el.id==='ws-crank'){seekCycle(v,false);return;}
     if(el.id==='ws-notes'){saved.notes[state.selected]=el.value;persist();return;}
+    if(state?.wheelbase&&(el.id==='ws-spread'||el.id==='ws-local')){
+      state.wheelbase=false;info();
+    }
     if(el.id==='ws-spread'){
       engine.spread(v/100,true,false);$('[data-act=spread]').textContent=v>95?'Reassemble':'Expand';$('.ws-spread output').textContent=v+'%';return;
     }
@@ -684,6 +734,7 @@
     if(!engine)return;
     if(['ws-camera','ws-scope','ws-level','ws-plane'].includes(el.id))remember();
     switch(el.id){
+      case 'ws-crank':sync();return;
       case 'ws-outcome':(saved.results[currentCase.id]??={}).outcome=v;persist();info();return;
       case 'ws-test':case 'ws-red':case 'ws-black':
         probes[el.id.slice(3)]=el.id==='ws-test'?v:+v;

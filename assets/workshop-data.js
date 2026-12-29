@@ -1,5 +1,6 @@
-/* Stable part keys are local to the profile. Grade E covers every 3D transform.
-   References describe the specific claims in a record, never mesh coordinates. */
+/* Stable part keys are local to the profile. Geometry and location stay grade E
+   unless one scoped measurement matches that field. A reference never supplies
+   the grade of a different field or a neighboring part. */
 (function(root){
   const grades={A:'OEM or agency document',B:'Workshop or corroborated technical reference',C:'Secondary or contextual reference',D:'Owner report',E:'Illustrative model',UNKNOWN:'Evidence missing'};
   const setups={

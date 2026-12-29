@@ -51,7 +51,9 @@
   // Calibrate wheelbase and track against published 2012 body dimensions.
   const root=new THREE.Group();root.scale.set(1.16,.73,1);scene.add(root);
   const upholstery=mat(palette.interior||'#30383a',.88,.02),seatInsert=mat(palette.interior||'#30383a',.92,.01);
-  const built=window.VehicleBodies.build({THREE,profile,materials:{paint,wheelFinish,upholstery,seatInsert}});
+  const reference=window.WorkshopData?.setups[profile.id]&&window.WorkshopSources
+    ?window.VehicleBodies.boundBody(profile,window.WorkshopData.catalog(profile.id,profile)):profile;
+  const built=window.VehicleBodies.build({THREE,profile:reference,materials:{paint,wheelFinish,upholstery,seatInsert}});
   const {body:bodyGroup,cabin,under:frameGroup,axles}=built;
   const {front:axleFront,rear:axleRear}=axles;
   const bayGroup=new THREE.Group(),wireframeGroup=new THREE.Group();

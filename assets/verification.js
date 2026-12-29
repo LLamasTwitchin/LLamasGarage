@@ -50,13 +50,15 @@
   ];
   function fromDirectory(cfg,profile,index,rows){
     if(!index||rows?.length!==index.length)throw Error('Incomplete workshop directory');
-    const items=new Map(),parts=[];
-    rows.forEach(([refs,specs,identityGrade,owned,hardware,rotorDimensions,role],i)=>{
+    const items=new Map(),parts=[],world=new Map(),dimensions={};
+    rows.forEach(([refs,specs,identityGrade,owned,hardware,rotorDimensions,role,z],i)=>{
       const [id,name]=index[i];
+      if(id==='body'&&Number.isFinite(rows[i][8]))dimensions.renderedHeight=rows[i][8];
+      if(Number.isFinite(z))world.set(id,{z});
       items.set(id,{id,key:cfg.id+'/'+id,name,refs,specs,role,identityGrade,rotorDimensions,hardware:hardware===1,fastener:hardware===2});
       if(owned)parts.push({userData:{owner:id}});
     });
-    return {items,register:create({items,parts},cfg,profile)};
+    return {items,register:create({items,parts,world,dimensions},cfg,profile)};
   }
   function create(model,cfg,profile){
     if(cfg.id!==profile.id||!model.items.has('vehicle'))throw Error('Verification requires the active vehicle');
@@ -69,6 +71,47 @@
     const verified=Object.fromEntries(Object.keys(listed).map(kind=>[kind,new Set()]));
     const add=(kind,name,note,id,ref,route)=>entries.push({kind,name,note,id,ref,route});
     const onDrawing=id=>records.has(id)?id:undefined;
+    const bodies=root.VehicleBodies;
+    // Compare the assembled coordinates, independently of the input formula
+    // and current disassembly animation. The offline index stores these too.
+    const z=id=>model.world?.get(id)?.z;
+    const span=(z('rearAxle')-z('frontAxle'))/(0.0254*bodies.STAGE);
+    const aligned=['front','rear'].every(end=>['left','right'].every(side=>
+      Math.abs(z(end+'Axle')-z(end+'-'+side+'-wheel'))<1e-6));
+    const round=n=>Math.round(n*10000)/10000;
+    const measurements=[];
+    const options=String(cfg.config||'').split('·').map(s=>s.trim());
+    for(const {ref,source,claim,applicable,factor} of bodies.wheelbaseClaims(profile,cfg)){
+      if(!Number.isFinite(span))continue;
+      const value=span*factor,tolerance=round(0.05*factor);
+      // A published axle-center span may move the body stations. It never
+      // grades the rear axle, even when the claim flag says authenticates.
+      const bodySpan=claim.component==='rearAxle'&&claim.key==='wheelbase'&&claim.field==='location';
+      const scoped=!bodySpan&&claim.authenticates===true&&claim.vehicle===profile.id&&!source.conflict
+        &&['A','B','C'].includes(source.grade)&&!!source.section&&!!source.url
+        &&(!claim.requires||options.includes(claim.requires));
+      const close=aligned&&Math.abs(value-claim.value)<=tolerance;
+      measurements.push({key:claim.key,component:claim.component,field:claim.field==='geometry'?'geometry':'location',authenticates:scoped,
+        unit:claim.unit,recorded:claim.value,measured:round(value),difference:round(value-claim.value),
+        numericalTolerance:tolerance,manufacturingTolerance:null,aligned,
+        withinTolerance:close&&(applicable||scoped),applicable,
+        points:[claim.from,claim.to],source:ref,grade:source.grade,note:claim.description});
+    }
+    for(const {ref,source,claim,applicable,factor} of bodies.heightClaims(profile,cfg)){
+      const measured=model.dimensions?.renderedHeight*factor/(.0254*bodies.STAGE);
+      if(!Number.isFinite(measured))continue;
+      // An envelope constraint cannot verify the shape of a body panel.
+      const tolerance=round(0.05*factor);
+      measurements.push({key:'height',component:claim.component,field:'geometry',authenticates:false,
+        unit:claim.unit,recorded:claim.value,measured:round(measured),difference:round(measured-claim.value),
+        numericalTolerance:tolerance,manufacturingTolerance:null,aligned:true,applicable,
+        withinTolerance:applicable&&Math.abs(measured-claim.value)<=tolerance,
+        points:[claim.from,claim.to],source:ref,grade:source.grade,note:claim.description});
+    }
+    function measurementGrade(part,field){
+      const hits=measurements.filter(row=>row.authenticates&&row.withinTolerance&&row.field===field&&row.component===part.id&&part.refs.includes(row.source)&&grades.includes(row.grade));
+      return hits.length===1?hits[0].grade:'E';
+    }
     for(const p of model.items.values()){
       if(p.key!==cfg.id+'/'+p.id)throw Error('Foreign component in evidence register');
       const specs=p.specs.map(k=>cfg.specifications[k]).filter(s=>s&&documented(sourceGrade(s.ref)));
@@ -89,7 +132,7 @@
       const specification=grades.find(g=>specs.some(s=>sourceGrade(s.ref)===g))||(rotor?sourceGrade('rotor'):'UNKNOWN');
       const service=specs.find(s=>procedures[cfg.make]?.[s.id]===s.ref&&p.refs.includes(s.ref));
       const procedure=service?sourceGrade(service.ref):'UNKNOWN';
-      records.set(p.id,{identity,geometry:'E',location:'E',specification,procedure});
+      records.set(p.id,{identity,geometry:measurementGrade(p,'geometry'),location:measurementGrade(p,'location'),specification,procedure});
       if(torque && p.fastener)fasteners.add(torque.id);
     }
     function grade(id,field='identity'){
@@ -127,15 +170,21 @@
     for(const [ref,s] of referenced)for(const claim of s.claims||[]){
       const {kind,key,component,description}=claim;
       if(!key||!description||!onDrawing(component)||!Object.hasOwn(listed,kind))continue;
-      if(kind==='dimension'||kind==='terminal')listed[kind].add(key);
-      if(!listed[kind].has(key))continue;
+      const row=kind==='dimension'?measurements.find(item=>item.source===ref&&item.key===key&&item.component===component):null;
+      const listedKey=kind==='dimension'?ref+'/'+key:key;
+      if(kind==='dimension'){if(!row)continue;listed.dimension.add(listedKey);}
+      else if(kind==='terminal')listed.terminal.add(key);
+      else if(!listed[kind].has(key))continue;
       const part=model.items.get(component);
-      const matches=kind==='torque'||kind==='fastener'
+      const matched=kind==='torque'||kind==='fastener'
         ?part.specs.includes(key)&&cfg.specifications[key]?.ref===ref&&(kind!=='fastener'||part.fastener)
         :kind==='circuit'?cfg.circuits.some(c=>c.id===key&&c.source===ref&&c.nodes.includes(component))
-        :kind==='dimension'?part.refs.includes(ref):true;
-      if(matches&&claim.verified===true&&s.grade==='A'&&!s.conflict)verified[kind].add(key);
-      add(kind==='terminal'?'Terminal':'Source',kind==='terminal'?key:s.title,description+' · '+s.scope,component,ref);
+        :kind==='dimension'?part.refs.includes(ref)&&row.authenticates&&row.withinTolerance:true;
+      if(matched&&claim.verified===true&&s.grade==='A'&&!s.conflict)verified[kind].add(listedKey);
+      if(kind==='dimension'){
+        const diff=(row.difference>0?'+':'')+row.difference+' '+row.unit;
+        add('Dimension',s.title,row.measured+' '+row.unit+' model · '+row.recorded+' '+row.unit+' recorded · difference '+diff+' · numerical tolerance '+row.numericalTolerance+' '+row.unit+'. '+(row.applicable?'Configuration matches. ':'Not applied. ')+(row.authenticates?'Scoped to one field. ':'Does not grade the component. ')+description,component,ref);
+      }else add(kind==='terminal'?'Terminal':'Source',kind==='terminal'?key:s.title,description+' · '+s.scope,component,ref);
     }
     const components=Array.from(owners).sort();
     for(const id of components){
@@ -146,9 +195,8 @@
     }
     const quantity=(field,g)=>components.filter(id=>grade(id,field)===g).length;
     const countKind=kind=>entries.filter(e=>e.kind===kind).length;
-    // Current workshop has no as-installed verification records for mounts,
-    // torque, end-to-end wiring, terminals or measured dimensions. Conditional
-    // publications count only as references, even for repeated instances.
+    // Verified counts still require a grade A claim matched to installed
+    // equipment. A published span can be listed without verifying a part.
     const metrics={
       total:components.length,documented:components.filter(id=>documented(grade(id))).length,
       estimated:quantity('geometry','E'),missing:countKind('Missing assembly'),
@@ -181,13 +229,13 @@
     }
     // Only public technical records are included. Never include saved observations or notes.
     function exportData(){
-      return {vehicle:cfg.id,application:cfg.config,limitations:cfg.limit,counts:metrics,
+      return {vehicle:cfg.id,application:cfg.config,limitations:cfg.limit,counts:metrics,measurements,
         evidenceFields:fields,confidence:labels,components:components.map(id=>{
           const p=model.items.get(id);
           return {id,name:p.name,grades:records.get(id),references:p.refs,specifications:p.specs};
         }),register:entries,sources:cfg.sources};
     }
-    function render(container,{pick,apply,flat=false}){
+    function render(container,{pick,apply,flat=false,wheelbase=false}){
       const m=metrics;
       const options=(entries,current)=>entries.map(([key,title])=>'<option value="'+esc(key)+'"'+(key===current?' selected':'')+'>'+esc(title)+'</option>').join('');
       const tiles=[[m.total,'Components'],[m.documented,'Documented'],[m.estimated,'Estimated 3D']];
@@ -204,6 +252,23 @@
           <h2>Verification</h2>
           <dl class="wv-total">${tiles.map(([n,title])=>'<div><dt>'+title+'</dt><dd>'+n+'</dd></div>').join('')}</dl>
           <div class="wv-caption">Documented identities can have estimated geometry. Counts cover this model only.</div>
+          ${measurements.map(row=>{
+            const src=sources[row.source];
+            const status=!row.applicable?'Not applied':!row.aligned?'Wheel alignment mismatch':row.withinTolerance?'Within rounding allowance':'Outside rounding allowance';
+            return `<section class="wv-measure">
+              <h3>${row.key==='height'?'Overall height · rendered body':'Wheelbase · axle-center span'}</h3>
+              <p>${esc(row.points.join(' to '))}</p>
+              <dl><div><dt>Recorded</dt><dd>${esc(row.recorded)} ${row.unit}</dd></div><div><dt>Model</dt><dd>${row.measured} ${row.unit}</dd></div><div><dt>Difference</dt><dd>${(row.difference>0?'+':'')+row.difference} ${row.unit}</dd></div></dl>
+              <strong class="wv-status" data-pass="${row.withinTolerance}">${status}</strong>
+              <p>${row.key==='height'?'This check does not grade the body.':'This span does not grade the rear axle.'} Numerical tolerance ${row.numericalTolerance} ${row.unit}. Not a manufacturing tolerance.</p>
+              <a href="${esc(src.url)}" target="_blank" rel="noopener noreferrer">${esc(src.title)} ↗</a>
+              <p>${esc(src.scope)}</p>
+              ${flat||!row.applicable?'':row.key==='height'?'<button type="button" data-act="wheelbase" data-value="height" aria-pressed="'+(wheelbase==='height')+'">'+(wheelbase==='height'?'Hide height':'Show height on model')+'</button>':'<button type="button" data-act="wheelbase" aria-pressed="'+(wheelbase===true)+'">'+(wheelbase===true?'Hide wheelbase':'Show wheelbase on model')+'</button>'}
+              <details><summary>Measurement method · ${esc(row.grade)}</summary>
+                <p>${esc(src.section)}. ${esc(row.note)}</p>
+                <p>${row.key==='height'?'Ground to highest coachwork vertex before disassembly. The numerical allowance covers mesh rounding. Vehicle equipment and clearance remain unknown.':'Assembled model coordinates, checked against all four wheel centers. Numerical tolerance '+row.numericalTolerance+' '+row.unit+' accounts for station rounding. Not a manufacturing tolerance. This span does not grade the rear axle.'}</p>
+              </details></section>`;
+          }).join('')}
           <div class="wv-controls">
             <select id="wv-field" aria-label="Evidence field">${options(Object.entries(fields),state.field)}</select>
             <button type="button" id="wv-overlay" aria-pressed="${state.overlay}">Overlay <span>${state.overlay?'on':'off'}</span></button>
@@ -218,7 +283,7 @@
           </table>
           <details><summary>How to read these counts</summary>
             <p>Each component owns a visible mesh in the model. Group headings and additional meshes on the same component add nothing to the count.</p>
-            <p>Grades describe the selected field within its source scope. A through C count as documented identities. The specification overlay shows the strongest listed claim per component. Model geometry and positions remain estimates.</p>
+            <p>Grades describe the selected field within its source scope. A through C count as documented identities. The specification overlay shows the strongest listed claim per component. Geometry and location stay estimated unless one measurement is scoped to that field and matches the model. A span does not move any other grade.</p>
             <p>Listed counts include distinct fastener operations, torque references, catalog numbers and conceptual circuits. Verified requires direct evidence matched to the installed vehicle. A bulletin alone cannot confirm equipment.</p>
             <p>Cases count explorer decision trees. Source URLs exclude general references. Missing assemblies come from a limited audit. Zero conflicts means none recorded.</p>
           </details>

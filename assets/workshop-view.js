@@ -263,7 +263,53 @@
       if(hover!==id){hover=id;canvas.style.cursor=id?'pointer':'grab';style();}
     };
     canvas.onpointerleave=()=>{hover='';style();};
+    const ruler=host.querySelector('.ws-wheelbase');
+    function projectSpan(){
+      ruler.style.display='none';
+      if(!state.wheelbase||state.mode!=='parts'||state.fraction||state.cut!=='off'||state.isolated)return;
+      if(state.wheelbase==='height'){
+        if(!allowed('body'))return;
+        const {peak,renderedHeight}=model.dimensions;
+        const ends=[peak.clone(),peak.clone().setY(root.VehicleBodies.GROUND)].map(v=>v.project(camera));
+        if(ends.some(p=>Math.max(Math.abs(p.x),Math.abs(p.y),Math.abs(p.z))>1))return;
+        const [[x,y],[a,b]]=ends.map(p=>[(p.x+1)*width/2,(1-p.y)*height/2]);
+        if(Math.abs(b-y)<55)return;
+        const left=(x+a)/2>width/2,guide=left?25:width-25;
+        ruler.children[0].setAttribute('d','M'+x+' '+y+'H'+guide+'V'+b+'H'+a);
+        for(const [i,point] of [[x,y],[a,b]].entries()){
+          ruler.children[i+1].setAttribute('cx',point[0]);ruler.children[i+1].setAttribute('cy',point[1]);
+        }
+        const mm=renderedHeight*1000/root.VehicleBodies.STAGE;
+        ruler.querySelector('text').textContent='MODEL · '+(state.imperial?(mm/25.4).toFixed(2)+' in':mm.toFixed(1)+' mm');
+        const rotate=Math.abs(y-b)>165;
+        const tx=rotate?guide:left?84:width-84;
+        ruler.lastElementChild.setAttribute('transform','translate('+tx+' '+((y+b)/2)+')'+(rotate?' rotate(-90)':''));
+        ruler.style.display='';return;
+      }
+      const side=camera.position.x<0?'left':'right';
+      const points=[];
+      for(const end of ['front','rear']){
+        const id=end+'-'+side+'-wheel';
+        if(!allowed(id))return;
+        const point=items.get(id).group.getWorldPosition(V()).project(camera);
+        if(Math.max(Math.abs(point.x),Math.abs(point.y),Math.abs(point.z))>1)return;
+        points.push([(point.x+1)*width/2,(1-point.y)*height/2]);
+      }
+      const [[x,y],[a,b]]=points;
+      if(Math.abs(x-a)<82)return;
+      const line=Math.min(height-25,Math.max(y,b)+Math.min(110,height*.22));
+      if(line<Math.max(y,b)+14)return;
+      ruler.style.display='';
+      ruler.children[0].setAttribute('d','M'+x+' '+y+'V'+(line+7)+'M'+a+' '+b+'V'+(line+7)+'M'+x+' '+line+'H'+a);
+      points.forEach(([u,v],i)=>{
+        ruler.children[i+1].setAttribute('cx',u);ruler.children[i+1].setAttribute('cy',v);
+      });
+      ruler.lastElementChild.setAttribute('transform','translate('+((x+a)/2)+' '+line+')');
+      const mm=(world.get('rearAxle').z-world.get('frontAxle').z)*1000/root.VehicleBodies.STAGE;
+      ruler.querySelector('text').textContent='MODEL · '+(state.imperial?(mm/25.4).toFixed(4)+' in':mm.toFixed(2)+' mm');
+    }
     function label(){
+      projectSpan();
       const id=state.selected;
       const show=state.labels&&allowed(id)&&state.mode!=='motion'&&id!=='vehicle';
       note.hidden=true;leader.style.display='none';if(!show)return;
@@ -306,21 +352,33 @@
     rig(rotor,new T.BoxGeometry(.196,.671,.113),rim,0,0,.108);
     cylinder(rotor,.096,.205,brass,0,radius,.183).rotation.x=Math.PI/2;
     cylinder(rotor,.196,.161,rim,0,-radius,.09).rotation.x=Math.PI/2;
-    cam.position.y=2.116;
+    // Illustrative flat followers. The circular nose meets the base circle's
+    // lower tangent at +/-45 cam degrees. Both geometry and lift use that offset.
+    const baseRadius=.162,eccentric=.144,nose=baseRadius-eccentric*Math.SQRT1_2;
+    const springs=[],charge=new T.MeshBasicMaterial({transparent:true,opacity:.24,depthWrite:false});
+    const gas=cylinder(lab,.305,1,charge);
+    cam.position.y=1.623+.306+.021+baseRadius;
     cylinder(cam,.081,.967,rim).rotation.z=PIhalf();
     function PIhalf(){return Math.PI/2;}
     for(const s of [-1,1]){
       const mat=s<0?inlet:outlet;
       const valve=new T.Group();valve.position.x=.192*s;lab.add(valve);valves.push(valve);
       cylinder(valve,.028,.318,aluminum,0,.151);cylinder(valve,.097,.03,mat);
-      cylinder(valve,.059,.042,brass,0,.306);
+      cylinder(valve,.113,.042,brass,0,.306);
+      const wire=[];
+      for(let j=0;j<=96;j++){
+        const t=j/96,a=t*10*Math.PI;wire.push(V(.069*Math.cos(a),t*.134,.069*Math.sin(a)));
+      }
+      springs.push(rig(lab,new T.TubeGeometry(new T.CatmullRomCurve3(wire),96,.008,6,false),rim,.192*s,1.772,0));
       const phi=s<0?Math.PI/4:Math.PI*7/4;
-      cylinder(cam,.107,.114,mat,.192*s,-.048*Math.cos(phi),.048*Math.sin(phi)).rotation.z=PIhalf();
+      cylinder(cam,baseRadius,.111,mat,.192*s).rotation.z=PIhalf();
+      cylinder(cam,nose,.111,mat,.192*s,-eccentric*Math.cos(phi),eccentric*Math.sin(phi)).rotation.z=PIhalf();
+      valve.userData.phase=phi;
     }
     for(let i=0;i<3;i++){
       const arrow=new T.ArrowHelper(V(0,-1,0),V(),.153,0x67dae8,.067,.056);flow.add(arrow);
     }
-    let lastStroke=-1;
+    let lastAngle=-1;
     function cycle(){
       const a=state.phase*Math.PI/180,x=-radius*Math.sin(a),y=radius*Math.cos(a);
       const rise=Math.sqrt(rodLength*rodLength-x*x);
@@ -328,13 +386,22 @@
       rod.position.set(x/2,y+rise/2,.286);rod.rotation.z=Math.atan2(x,rise);
       cam.rotation.x=a/2;
       const idx=Math.floor(state.phase/180)%4,f=state.phase%180/180;
-      valves.forEach((v,i)=>{v.position.y=1.623-((i===0?0:3)===idx?.095*Math.sin(f*Math.PI):0);});
+      valves.forEach((v,i)=>{
+        const lift=Math.max(0,nose+eccentric*Math.cos(cam.rotation.x-v.userData.phase)-baseRadius);
+        v.position.y=1.623-lift;
+        springs[i].scale.y=1-lift/.134;
+      });
+      const crown=piston.position.y+.141;
+      gas.position.y=(1.606+crown)/2;gas.scale.y=1.606-crown;
+      charge.color.set([0x4ddcf2,0x63a8ff,0xff9b32,0xeb6231][idx]);
+      charge.opacity=[.23,.23+.33*f,.72-.45*f,.26][idx];
       flow.visible=idx===0||idx===3;
       flow.children.forEach((arrow,j)=>{
         arrow.position.set((idx===0?-1:1)*(.075+.102*j),1.56-.166*(idx===0?f:1-f),.309);
         arrow.setDirection(V(0,idx===0?-1:1,0));arrow.setColor(idx===0?0x67dae8:0xff953c);
       });
-      if(idx!==lastStroke){lastStroke=idx;host.dispatchEvent(new CustomEvent('stroke',{detail:idx}));}
+      const degree=Math.floor(state.phase);
+      if(degree!==lastAngle){lastAngle=degree;host.dispatchEvent(new CustomEvent('stroke',{detail:degree}));}
     }
     function advance(deg){
       state.phase=(state.phase+deg+720)%720;

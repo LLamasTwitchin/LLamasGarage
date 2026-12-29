@@ -11,10 +11,22 @@
     const stock=profile.model.palette||{};
     const materials={openWheel:!truck,paint:new T.MeshPhysicalMaterial({color:stock.body||'#94999c',metalness:.63,roughness:.24,clearcoat:.5}),
       wheelFinish:M(stock.wheel||'#aab0b7',.64,.3),upholstery:M(stock.interior||'#30383a',.02,.88),seatInsert:M(stock.interior||'#34383c',.01,.7)};
-    const shell=B.build({THREE:T,profile,materials});
+    const shell=B.build({THREE:T,profile:B.boundBody(profile,cfg),materials});
     // The legacy viewer scales the scene root. This viewer uses the uniform
     // stage directly, so remove the inverse transform on the supplied groups.
     for(const g of [shell.body,shell.cabin,shell.wheel])g.scale.set(1,1,1);
+    // Measure finished coachwork independently of the input and the explosion.
+    const peak=new T.Vector3(0,-Infinity,0),sample=new T.Vector3();
+    shell.body.updateMatrixWorld(true);
+    shell.body.traverse(mesh=>{
+      if(!mesh.isMesh)return;
+      const vertices=mesh.geometry.attributes.position;
+      for(let i=0;i<vertices.count;i++){
+        sample.fromBufferAttribute(vertices,i).applyMatrix4(mesh.matrixWorld);
+        if(sample.y>peak.y)peak.copy(sample);
+      }
+    });
+    shell.peak=peak;shell.renderedHeight=peak.y-B.GROUND;
     const F=shell.axles.front,R=shell.axles.rear,r=shell.wheelRadius,h=B.GROUND+r,L=shell.length,W=shell.width;
     const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
     const zero=[0,0,0],fine=quality==='ultra'?36:quality==='low'?12:22;

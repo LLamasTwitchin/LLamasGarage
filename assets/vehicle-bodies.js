@@ -9,16 +9,62 @@
   const STAGE=4.4/5.151,SX=1.16,SY=0.73,GROUND=0.075;
   const inch=n=>n*0.0254;
   const stage=n=>inch(n)*STAGE;
+  const round=n=>Math.round(n*1000)/1000;
+  // Axle stations are rounded independently to 0.001 stage unit. The span helper uses
+  // that same rounding so a recorded wheelbase can be compared with the mesh.
+  function stations(spec){
+    const half=stage(spec.length)/2;
+    return {front:round(-half+stage(spec.frontOverhang)),rear:round(-half+stage(spec.frontOverhang)+stage(spec.wheelbase))};
+  }
+  function axleSpanInches(spec){
+    if(!spec||![spec.length,spec.frontOverhang,spec.wheelbase].every(Number.isFinite))return null;
+    const {front,rear}=stations(spec);
+    return (rear-front)/inch(1)/STAGE;
+  }
+  const vanBody={width:1.998/.0254,length:5.151/.0254,height:1.75/.0254,
+      frontOverhang:.961/.0254,wheelbase:3.078/.0254,trackFront:1.666/.0254,trackRear:1.647/.0254,tire:[225,65,17]};
+  // Normalize only at the model boundary. Do not round metric publications to
+  // the accompanying decimal-inch value or match options by substring.
+  function dimensionClaims(profile,cfg,key){
+    const height=key==='height';
+    const candidates=[];
+    const options=String(cfg.config||'').split('·').map(s=>s.trim());
+    for(const [ref,source] of Object.entries(cfg.sources)){
+      for(const claim of source.claims||[]){
+        if(claim.kind!=='dimension'||claim.parameter!=='bodyIn.'+key)continue;
+        const factor=claim.unit==='in'?1:claim.unit==='mm'?25.4:null;
+        if(!factor||!Number.isFinite(claim.value)||claim.value<=0)continue;
+        const eligible=claim.vehicle===profile.id&&cfg.id===profile.id&&claim.key===key&&claim.binds===true
+          &&(height?claim.component==='body'&&claim.field==='geometry'&&claim.from==='Ground plane'&&claim.to==='Highest body point'
+            :claim.component==='rearAxle'&&claim.field==='location'&&claim.from==='Front axle centerline'&&claim.to==='Rear axle centerline')
+          &&(!claim.requires||options.includes(claim.requires))&&!source.conflict
+          &&['A','B','C'].includes(source.grade)&&!!source.section&&!!source.url;
+        candidates.push({ref,source,claim,factor,eligible});
+      }
+    }
+    const unique=candidates.filter(c=>c.eligible).length===1;
+    return candidates.map(c=>({...c,applicable:c.eligible&&unique}));
+  }
+  const wheelbaseClaims=(p,c)=>dimensionClaims(p,c,'wheelbase');
+  const heightClaims=(p,c)=>dimensionClaims(p,c,'height');
+  function boundBody(profile,cfg){
+    const spec=profile.model.bodyIn||(profile.id==='dodge-grand-caravan-2012'?vanBody:null);
+    if(!spec)return profile;
+    const binding=wheelbaseClaims(profile,cfg).find(c=>c.applicable);
+    const wheelbase=binding?binding.claim.value/binding.factor:spec.wheelbase;
+    const vertical=heightClaims(profile,cfg).find(c=>c.applicable);
+    const height=vertical?vertical.claim.value/vertical.factor:spec.height;
+    if(spec===profile.model.bodyIn&&spec.wheelbase===wheelbase&&spec.height===height)return profile;
+    return {...profile,model:{...profile.model,bodyIn:{...spec,wheelbase,height}}};
+  }
   function layout(spec){
     const half=stage(spec.length)/2;
-    const front=-half+stage(spec.frontOverhang);
-    const rear=front+stage(spec.wheelbase);
+    const {front,rear}=stations(spec);
     const track=n=>stage(n)/2/SX;
-    const round=n=>Math.round(n*1000)/1000;
     return {
       proportions:{width:round(inch(spec.width)),length:round(inch(spec.length)),height:round(inch(spec.height))},
       standIn:{nose:round(-half),tail:round(half),width:round(stage(spec.width)/SX)},
-      axles:{front:round(front),rear:round(rear),trackFront:round(track(spec.trackFront)),trackRear:round(track(spec.trackRear))}
+      axles:{front,rear,trackFront:round(track(spec.trackFront)),trackRear:round(track(spec.trackRear))}
     };
   }
   function closes(spec){
@@ -93,8 +139,7 @@
     const make=profile.id.split('-')[0],shape=shapes[make];
     const truck=make==='mazda',van=make==='dodge',jeep=make==='jeep',chevy=make==='chevy',kia=make==='kia';
     const {roof,cowl,end,back,hood,belt,sill,roofWidth,panes}=shape;
-    const spec=profile.model.bodyIn||{width:1.998/.0254,length:5.151/.0254,height:1.75/.0254,
-      frontOverhang:.961/.0254,wheelbase:3.078/.0254,trackFront:1.666/.0254,trackRear:1.647/.0254,tire:[225,65,17]};
+    const spec=profile.model.bodyIn||vanBody;
     const L=stage(spec.length),H=stage(spec.height),W=stage(spec.width)/2;
     const {axles}=layout(spec),stations=[axles.front/L+.5,axles.rear/L+.5];
     const [section,aspect,inches]=spec.tire,R=(inches*25.4+2*section*aspect/100)*STAGE/2000;
@@ -548,7 +593,7 @@
     w.finish();
     return {body,cabin,under,wheel,wheelRadius:R,axles,length:L,width:W*2,height:H};
   }
-  const api={STAGE,SX,SY,GROUND,layout,closes,build,batch};
+  const api={STAGE,SX,SY,GROUND,layout,closes,build,batch,stations,axleSpanInches,boundBody,wheelbaseClaims,heightClaims};
   rootFactory.VehicleBodies=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
