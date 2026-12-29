@@ -510,8 +510,14 @@
     for(let j=0;j<56;j++)for(const s of [-1,1]){
       w.patch(black,1,2,(u,v)=>polar(s*half*(.54+.385*v),R*(1.006-.045*v*v),(j+.22*u+.32*v)/56));
     }
-    lathe(trim,[[-half*.77,0],[-half*.77,rim],[half*.89,rim],[half*.89,rim*.935],[half*.15,rim*.935]]);
-    lathe(satin,[[half*.32,0],[half*.32,rim*.795],[half*.25,rim*.795]]);
+    if(M.openWheel){
+      // Show the brake through the spokes, keeping the legacy fallback intact.
+      lathe(trim,[[-half*.77,rim*.935],[-half*.77,rim],[half*.89,rim],[half*.89,rim*.935],[-half*.77,rim*.935]]);
+      lathe(satin,[[.8*half,rim*.34],[.8*half,rim*.27],[.34*half,rim*.27],[.34*half,0]]);
+    }else{
+      lathe(trim,[[-half*.77,0],[-half*.77,rim],[half*.89,rim],[half*.89,rim*.935],[half*.15,rim*.935]]);
+      lathe(satin,[[half*.32,0],[half*.32,rim*.795],[half*.25,rim*.795]]);
+    }
     ring(bright,half*.94,rim,.009);
     ring(wheelFinish,half*.91,rim*.932,.009);
     ring(trim,half*.33,rim*.636,.005);

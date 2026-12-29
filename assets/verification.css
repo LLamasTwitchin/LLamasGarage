@@ -1,0 +1,58 @@
+/* The register shares the workshop's local system fonts, ink and focus states. */
+@media(min-width:1101px){
+  #workbench:not(.ws-wide) .ws-layout:has(.wv){grid-template-columns:clamp(230px,19vw,310px) minmax(0,1fr) clamp(360px,28vw,464px)}
+}
+@media(min-width:921px) and (max-width:1100px){
+  #workbench:not(.ws-wide) .ws-layout:has(.wv){grid-template-columns:190px minmax(0,1fr) 310px}
+}
+#workbench #ws-info:has(.wv){padding:16px 14px}
+#workbench .wv{font-size:13px;font-variant-numeric:tabular-nums;container-type:inline-size}
+#workbench .wv-eyebrow,#workbench .wv table thead th,#workbench .wv-total dt,#workbench .wv-result-count{font:700 11px/1.4 var(--mono);color:var(--m);letter-spacing:.055em;text-transform:uppercase}
+#workbench .wv-eyebrow{color:var(--a)}
+#workbench .wv h2{margin:3px 0 14px;font-size:25px}
+#workbench .wv-total{display:flex;justify-content:space-between;margin:0;padding:12px 0;border-block:1px solid var(--rule);background:#12181b}
+#workbench .wv-total div{display:flex;flex-direction:column-reverse;align-items:center;flex:1}
+#workbench .wv-total div+div{border-left:1px solid var(--rule)}
+#workbench .wv-total dt{letter-spacing:0;text-transform:none}
+#workbench .wv-total dd{font:700 27px/1.16 var(--mono);letter-spacing:-.045em;margin:0 0 4px;color:var(--ink)}
+#workbench .wv-total div:last-child dd{color:#c293ff}
+#workbench .wv-caption{font-size:12px;color:#b2c0c2;margin:9px 0 14px}
+#workbench .wv-controls,#workbench .wv-search,#workbench .wv-filter{display:flex;align-items:center;gap:7px;justify-content:space-between}
+#workbench .wv-controls select,#workbench .wv-search input{flex:1;width:0}
+#workbench .wv-grades{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:7px}
+#workbench .wv-grades button,#workbench .wv-nav button{display:flex;align-items:center;gap:6px;text-align:left;padding:7px 8px;font-size:12px}
+#workbench .wv-grades i{display:inline-grid;place-items:center;min-width:17px;height:17px;border-radius:2px;font:800 12px var(--mono);background:var(--swatch);color:#11181b}
+#workbench .wv-grades button[aria-pressed=true]{border-color:var(--swatch);color:var(--swatch);background:#101618}
+#workbench .wv button:disabled{color:var(--m);border-color:var(--rule);background:#161e21;cursor:default}
+#workbench .wv-grades b,#workbench .wv-nav b{margin-left:auto;font:700 13px var(--mono)}
+#workbench .wv-filter{margin-bottom:8px;font:12px var(--mono)}
+#workbench .wv-filter button{background:none;border:none;color:var(--a);padding-right:3px}
+#workbench .wv-filter button:disabled{color:var(--m)}
+#workbench .wv table{width:100%;border-collapse:collapse;margin:0;table-layout:auto;font:13px/1.4 system-ui}
+#workbench .wv th,#workbench .wv td{border:none;border-bottom:1px solid var(--rule);background:transparent;white-space:normal;font-weight:500;text-align:left;color:var(--ink);padding:5px 2px}
+#workbench .wv td,#workbench .wv thead th:not(:first-child){font:700 13px var(--mono);text-align:right}
+#workbench .wv td:last-child{background:#11181a;color:#d0dedd;padding-right:5px}
+#workbench .wv thead th:not(:first-child){font-size:11px}
+#workbench .wv details{background:none;margin:0;border:none;padding:0}
+#workbench .wv summary{padding:9px 0;color:#ffc076;font-size:12px;cursor:pointer}
+#workbench .wv-nav{display:grid;gap:5px;grid-template-columns:1fr 1fr}
+#workbench .wv-nav button:first-child{grid-column:1/-1}
+#workbench .wv-nav b{color:#ffb866}
+#workbench .wv-search{margin:12px 0}
+#workbench .wv-search input{cursor:text;background:#101618}
+#workbench .wv-search select{max-width:39%}
+#workbench .wv-results article{padding:10px 0;border-bottom:1px solid var(--rule)}
+#workbench .wv-results article>button{border:none;background:none;color:#ffc076;padding:3px 0 6px;text-align:left;font-size:13px}
+#workbench .wv-results article>button:hover{text-decoration:underline;text-underline-offset:3px}
+#workbench .wv-results article>div{margin:4px 0;color:#c4d2d5;font-size:12px;line-height:1.5}
+#workbench .wv-results a{font-size:12px}
+#workbench .wv-more{width:100%;margin-top:10px}
+@container(max-width:310px){
+  #workbench .wv-grades button,#workbench .wv-nav button{padding:8px 4px;gap:4px;font-size:11px}
+  #workbench .wv-grades b{font-size:11px}
+  #workbench .wv-total dt{font-size:10px}
+  #workbench .wv table{font-size:12px}
+}
+@media(max-width:920px){
+  #workbench .wv button,#workbench .wv input,#workbench .wv select{min-height:38px}
+}

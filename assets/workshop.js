@@ -11,12 +11,13 @@
   const button=(action,label,value='',cls='')=>'<button type="button" data-act="'+action+'" data-value="'+esc(value)+'" class="'+cls+'">'+esc(label)+'</button>';
   const opt=(v,t,active)=>'<option value="'+esc(v)+'"'+(active?' selected':'')+'>'+esc(t)+'</option>';
   const key='garage-workshop-1/'+profile.id;
-  let saved={stars:[],tasks:[],done:[],notes:{},quality:'auto'};
+  let saved={stars:[],tasks:[],done:[],notes:{},results:{},quality:'auto'};
   try{const x=JSON.parse(localStorage.getItem(key));if(x&&Array.isArray(x.stars)&&Array.isArray(x.tasks)&&Array.isArray(x.done)&&x.notes)Object.assign(saved,x);}catch{}
   let engine,model,state,tab='card',filter='all',answer='',currentCase=cfg.cases[0],startMeasure='',messageTimer;
   const expanded=new Set(['vehicle','power']);
   const cameras={exploded:'Exploded',quarter:'Front ¾',rearQuarter:'Rear ¾',front:'Front',rear:'Rear',driver:'Driver side',passenger:'Passenger side',top:'Top',bottom:'Bottom',engine:'Engine bay',interior:'Interior',dashboard:'Dashboard',gearbox:'Transmission',frontAxle:'Front suspension',rearAxle:'Rear suspension',power:'Electrical'};
   const modes={parts:'Mechanical',electric:'Electrical',diagnose:'Diagnostics',flow:'Flow',motion:'Cycle'};
+  if(cfg.make==='mazda')modes.differential='Differential';
   const levels=['Assembled','Main groups','Systems','Assemblies','Parts','Fasteners'];
   const cycles=['Intake · inlet opens as the piston descends.','Compression · both valves shut as the piston rises.','Power · expanding gas drives the piston down.','Exhaust · outlet opens on the return stroke.'];
   const route=()=>new URLSearchParams(location.hash.slice(1));
@@ -29,6 +30,11 @@
     if(mode==='diagnose')q.set('case',caseId);
     if(mode==='electric')q.set('circuit',wire);
     if(mode==='flow')q.set('flow',state.flow.id);
+    if(tab==='verify'&&mode==='parts')q.set('tab','verify');
+    if(vehicle===profile.id&&mode==='parts'&&state.mode==='parts'&&id===state.selected){
+      if(state.isolated)q.set('isolate',state.isolated);
+      q.set('spread',Math.round(state.fraction*100));
+    }
     return '#'+q;
   }
   function sync(){if(dialog.open)history.replaceState(null,'',link());}
@@ -55,11 +61,12 @@
           <svg class="ws-lines" aria-hidden="true"><line stroke="#f5a247" stroke-width="1.35"/></svg>
           <button class="ws-callout" data-act="focus" hidden></button>
           <div class="ws-distance"></div><div class="ws-missing">3D is unavailable. Use the parts list or return to the garage for the 2D guide.</div>
-          <div class="ws-viewmark"></div>
+          <div class="ws-viewmark"></div><button class="ws-audit-reset" data-act="clear-view" hidden></button>
           <div class="ws-cube" aria-label="Quick camera views">
             <svg viewBox="0 0 84 86"><g tabindex="0" role="button" aria-label="View top" data-act="preset" data-value="top"><path d="m8 24 34-17 34 17-34 17Z"/><text x="42" y="27">TOP</text></g><g tabindex="0" role="button" aria-label="View front" data-act="preset" data-value="front"><path d="M8 24v36l34 18V41Z"/><text transform="translate(25 53) skewY(26)">FRT</text></g><g tabindex="0" role="button" aria-label="View driver side" data-act="preset" data-value="driver"><path d="M76 24v36L42 78V41Z"/><text transform="translate(59 53) skewY(-26)">L</text></g></svg>
           </div>
           <div id="ws-settings" hidden>
+            <div class="ws-inline ws-saved">${button('undo','Undo')}${button('redo','Redo')}${button('save-view','Save view')}${button('load-view','Load view')}${button('invert','Invert visible')}${button('units','mm / in')}</div>
             <label>Quality<select id="ws-quality">${['auto','low','medium','high','ultra'].map(x=>opt(x,x==='auto'?'Automatic':x,x===saved.quality)).join('')}</select></label>
             <label>Cut plane<select id="ws-plane">${['off','x','y','z'].map(x=>opt(x,x.toUpperCase())).join('')}</select></label>
             <label>Cut depth<input type="range" id="ws-depth" min="-320" max="320" value="0"></label>
@@ -71,11 +78,106 @@
         <div id="ws-controls"></div>
         <div class="ws-modes">${Object.entries(modes).map(([k,v])=>button('mode',v,k)).join('')}</div>
        </main>
-       <aside class="ws-details"><div class="ws-tabs">${button('tab','Inspect','card')}${button('tab','Sources','sources')}${button('tab','Notes','notes')}</div>
+       <aside class="ws-details"><div class="ws-tabs">${button('tab','Inspect','card')}${button('tab','Verify','verify')}${button('tab','Sources','sources')}${button('tab','Notes','notes')}</div>
           <div id="ws-info"></div>
        </aside>
       </div><div class="ws-toast" role="status"></div>`;
   }
+  const E=window.WorkshopEngineering,steps=E.service(cfg);
+  let register,graph,serviceStep=0;
+  const probes={red:2,black:3,test:'volts'};
+  const past=[],future=[];
+  function auditView(field,grade,overlay){
+    const refit=grade!=='all'||(state.verification&&state.verification.grade!=='all');
+    state.verification={field,grade,overlay,colors:WorkshopVerification.colors,lookup:id=>register.grade(id,field)};
+    if(refit){
+      state.only=null;state.isolated=null;state.hidden.clear();state.bay=state.underside=false;state.fasteners=true;
+    }
+    engine.refresh();
+    if(refit)engine.fit();
+    controls();sync();
+  }
+  function clearAudit(){
+    register.reset();state.verification=null;
+  }
+  const viewKeys=['scope','level','fraction','selected','isolated','xray','wire','opacity','cut','depth','ghost','trails','labels','fasteners','bay','underside','imperial'];
+  function snapshot(){
+    return {...Object.fromEntries(viewKeys.map(k=>[k,state[k]])),pose:engine.pose(),camera:$('#ws-camera').value,
+      amounts:{...state.amounts},hidden:[...state.hidden],multi:[...state.multi],only:state.only?[...state.only]:null,audit:register.settings()};
+  }
+  function remember(){
+    if(!engine||state.mode!=='parts')return;
+    past.push(snapshot());if(past.length>35)past.shift();future.length=0;
+  }
+  function recover(v){
+    if(!v||!model.items.has(v.selected)||!model.items.has(v.scope)||v.isolated&&!model.items.has(v.isolated))return inform('No compatible saved view.');
+    if(state.mode!=='parts')mode('parts');
+    for(const k of viewKeys)state[k]=v[k];
+    state.amounts={...v.amounts};state.hidden=new Set(v.hidden);state.multi=new Set(v.multi);state.only=v.only?new Set(v.only):null;
+    const a=register.reset(v.audit);
+    state.verification={...a,colors:WorkshopVerification.colors,lookup:id=>register.grade(id,a.field)};
+    $('#ws-camera').value=v.camera;$('#ws-plane').value=v.cut;$('#ws-depth').value=100*v.depth;$('#ws-alpha').value=100*v.opacity;
+    for(const k of model.path(v.selected))expanded.add(k);
+    engine.spread(v.fraction,true,false);engine.restorePose(v.pose);refresh();
+  }
+  function toggleMember(id){
+    if(state.multi.has(id))state.multi.delete(id);else state.multi.add(id);
+    engine.refresh();info();controls();
+  }
+  function showSet(ids){
+    if(!ids.length)return;
+    clearAudit();state.fasteners=true;state.bay=state.underside=false;state.isolated=null;state.hidden.clear();
+    state.only=new Set(ids);engine.refresh();engine.fit();refresh();
+  }
+  function inspection(p){
+    const links=graph.edges.get(p.id)||[];
+    const names=Object.keys(register.records.get(p.id));
+    let html='<div class="ws-grade" aria-label="Evidence by field">'+names.map(k=>{
+      const grade=register.grade(p.id,k);
+      return '<span>'+esc(k)+' <b style="color:'+WorkshopVerification.colors[grade]+'">'+(grade==='UNKNOWN'?'?':grade)+'</b></span>';
+    }).join('')+'</div>';
+    const hardware=[...model.items.values()].filter(n=>(n.fastener||n.hardware)&&(model.within(n.id,p.id)||n.mates?.includes(p.id)));
+    const selected=state.multi.has(p.id);
+    html+='<div class="ws-inline">'+button('member',selected?'Unpin':'Pin part',p.id);
+    if(state.multi.size)html+=button('compare','Show pinned ('+state.multi.size+')')+button('unpin','Clear pins');
+    if(p.children.length)html+=button('inside','Show internals');
+    if(hardware.length)html+=button('hardware','Hardware · '+hardware.length);
+    if(links.length)html+=button('connections','Show connections');
+    html+='</div>';
+    if(state.multi.size)html+=header('Pinned parts',Array.from(state.multi,k=>{
+      const n=model.items.get(k);
+      return button('pick',n.name,k,'ws-related')+'<small>'+esc(n.specs.map(v=>cfg.specifications[v].label+' · '+cfg.specifications[v].value).join(' / ')||'Specification unknown')+'</small>';
+    }).join(''));
+    if(p.quantity)html+='<p>Referenced quantity · '+esc(p.quantity)+'</p>';
+    if(p.rotationAxis)html+='<p>Model rotation axis · '+esc(p.rotationAxis)+'</p>';
+    if(p.fastener||p.hardware){
+      html+=header('Attachment', '<p>'+esc(p.fastener?'Service reference below. Modeled hole positions are estimated.':'Representative hardware. Exact fit and torque are unknown.')+'</p>');
+      if(p.mates?.length)html+='<small>Connected parts appear in teal when visible with the evidence overlay off.</small>';
+      if(steps.length&&(p.id==='yoke-nut'||p.id.startsWith('joint-bolt-')))html+=button('service','Bulletin sequence',p.id==='yoke-nut'?'2':'5');
+    }
+    const unique=[...new Set(links.map(e=>e.id))];
+    if(unique.length)html+=header('Connected components',unique.map(id=>button('pick',model.items.get(id).name,id,'ws-related')).join(''));
+    return html;
+  }
+  function bench(){
+    const s=E.solve(state.fault),ohms=probes.test==='ohms';
+    const select=(id,label,key,options)=>'<label>'+label+'<select aria-label="'+label+'" id="'+id+'">'+options.map(([v,t])=>opt(v,t,probes[key]===v)).join('')+'</select></label>';
+    const taps=E.points.map((s,i)=>[i,s]);
+    const strips=['Feed','Relay','Load','Return'].map((t,i)=>'<div class="'+(s.open===i?'broken':'')+'"><b>'+t+'</b><br>'+(s.open===i?'Open':s.ohms[i]+' Ω')+'</div>').join('');
+    return header('Virtual meter · simulated','<div class="ws-bench"><div class="ws-strip">'+strips+'</div><p>Independent 12 V teaching loop. Values are illustrative. No vehicle terminals or service limits.</p>'+
+      select('ws-test','Meter','test',[['volts','Voltage drop'],['ohms','Continuity · isolated']])+
+      select('ws-red','Red','red',taps)+select('ws-black','Black','black',taps)+
+      '<output id="ws-reading">'+E.reading(state.fault,probes.red,probes.black,probes.test)+'</output>'+
+      '<small>'+(ohms?'Supply removed for this reading. Only the selected series path is measured.':'Simulated current · '+s.amps.toFixed(2)+' A. Red potential minus black potential.')+'</small><p>'+
+      esc(({short:'A short has already opened the protective device. This model does not simulate the transient.',sensor:'The load represents a broken resistive sensing element.',relay:'The relay contact remains open.',resistance:'Extra resistance consumes part of the supply voltage.',ground:'Return resistance raises the low side of the load above source negative.'})[state.fault]||'Trace the drop across each segment.')+'</p></div>');
+  }
+  function diagnosticLog(c){
+    const r=saved.results[c.id]||{};
+    return header('Observed result','<label>Test, conditions and units<textarea id="ws-observed" rows="3" maxlength="2200" placeholder="Local record • omit personal details and VINs">'+esc(r.text)+'</textarea></label>'+
+      '<select id="ws-outcome" aria-label="Observed outcome">'+['Unclassified','Pass','Fail','Inconclusive'].map(k=>opt(k,k,k===r.outcome)).join('')+'</select>'+
+      '<p>'+esc(({Pass:'Record which hypothesis the test excludes. '+c.verify,Fail:'Retain the measured result and the applicable limit. Check for conflicting evidence before assigning a cause.',Inconclusive:'Preserve both branches. Confirm configuration, prerequisites and test conditions.'})[r.outcome]||'Compare with the applicable service chart. Stored on this browser only.')+'</p>');
+  }
+
   const aliases={pcm:'ECM engine computer control module',iac:'idle air control motor',ect:'engine coolant temperature sensor',abs:'anti lock brakes HECU',shiftLock:'interlock solenoid',sump:'oil pan',map:'manifold absolute pressure',distribution:'fuse box power center',shaft:'driveshaft prop shaft',ignitionPack:'coil pack',sender:'fuel sending unit float',silencer:'muffler',transmission:'gearbox',alternator:'generator',fan:'radiator fan',cluster:'gauges',brakeSwitch:'stop lamp switch'};
   function tree(){
     const query=$('#ws-find').value.trim().toLowerCase(),out=$('#ws-list');
@@ -125,12 +227,23 @@
     const p=model.items.get(state.selected),id=p.id;
     const ancestors=model.path(id);
     const out=$('#ws-info');
+    for(const b of all('.ws-tabs [data-act=tab]'))b.setAttribute('aria-pressed',String(tab===b.dataset.value));
+    if(tab==='verify'){
+      register.render(out,{pick(id){clearAudit();select(id,true);},apply:auditView});
+      return;
+    }
     const keys=p.refs.concat(p.specs.map(s=>cfg.specifications[s]?.ref));
     if(state.mode==='diagnose')keys.push(...currentCase.refs);
     if(state.mode==='electric'&&state.circuit.source)keys.push(state.circuit.source);
     let html='<div class="ws-crumb">'+ancestors.slice(1,-1).map(k=>button('pick',model.items.get(k).name,k)).join(' / ')+'</div><h2>'+esc(p.name)+'</h2>';
     html+='<div class="ws-id">'+esc(p.key)+'</div>';
-    if(tab==='notes'){
+    if(tab==='service'&&steps.length){
+      const [nums,title,part,summary]=steps[serviceStep];
+      html=header('03-001/99 · service reference','<h2>Cab Plus driveline</h2><div class="ws-warn">Two-piece layout only. Verify the equipment. Use the complete bulletin and safe support procedure. The exploded view is illustrative.</div>'+
+        '<h3>'+esc(nums+' · '+title)+'</h3><p>'+esc(summary)+'</p>'+
+        steps.map(([n,t],i)=>button('service',n+' · '+t,i,'ws-related'+(i===serviceStep?' current':''))).join('')+
+        button('pick','Inspect '+model.items.get(part).name,part)+sources(['joint']));
+    }else if(tab==='notes'){
       html+=header('Repair notes','<p>Only on this browser. Leave out personal details and VINs.</p><textarea aria-label="Local repair notes" id="ws-notes" rows="8">'+esc(saved.notes[id]||'')+'</textarea>'+button('note','Save notes'));
     }else if(tab==='sources'){
       html+='<p>'+esc(cfg.config)+'</p><p>'+esc(cfg.limit)+'</p>';
@@ -146,25 +259,34 @@
       html+=header('Next decision',answer&&answer!=='unknown'?'<p>Does independent evidence support this branch?</p><div class="ws-inline">'+button('confirm','Yes','yes')+button('confirm','No','no')+button('confirm','Unknown','unknown')+'</div><p id="ws-decision" role="status"></p>':'<p>Answer the evidence check first. An unknown result leaves both branches open.</p>');
       html+=header('Compare both branches','<p><b>Yes</b> · '+esc(c.yes)+'</p><p><b>No</b> · '+esc(c.no)+'</p>');
       html+=header('Evidence and tools','<p>Record symptoms and freeze-frame data where available. Use a compatible scanner, the exact service chart and a qualified technician for loaded tests. No fault is confirmed by a code alone.</p>');
+      html+=diagnosticLog(c);
       html+=header('Post-repair check','<p>'+esc(c.verify)+'</p>');
       html+=guideLink(profile.caseLog?'case-log':'troubleshooting','Original vehicle history and guides')+sources(c.refs);
     }else if(state.mode==='electric'){
       const c=state.circuit;
       html+='<div class="ws-warn">'+esc(cfg.danger)+'</div>';
+      html+=bench();
       html+=header('Functional path · E','<p>Orange shows the supply or control relationship. Blue shows the conceptual return. These are logical links, not terminal assignments, cable routes or a series wiring diagram.</p>');
       html+=header('Protected functions',c.protectedBy.map(f=>'<div class="ws-fuse">'+button('fuse',(cfg.make==='dodge'?'Cavity ':'Label / row ')+f.cavity+' · '+(f.amp?f.amp+' A':'relay'),f.cavity)+'<p>'+esc(f.name)+'</p><small>'+esc(f.limit||('Screenshot '+(f.n?'#'+f.n:'index unavailable')+' · check TIPM lid'))+'</small></div>').join('')||'<p>Exact fuse and relay assignment unknown.</p>');
       const others=relatedPaths(id).filter(path=>path!==c);
       if(others.length)html+=header('Also uses '+p.name,others.map(path=>button('circuit',path.name,path.id,'ws-related')).join(''));
-      html+=header('Simulation','<p>'+esc(state.fault==='normal'?'A complete example loop allows flow. Actual enable conditions vary.':'An open '+state.fault+' interrupts this example loop. Both opens can look like a dead load. Compare command, protected feed and return using the correct diagram.')+'</p>');
+
       html+=header('Evidence',sources([c.source])||'<p>No verified end-to-end diagram. No pin or wire-color data shown.</p>');
     }else if(state.mode==='flow'){
       html+=header(state.flow.name+' · illustrative','<p>'+esc(state.flow.description)+'</p><p>Arrows show functional direction. Paths and speeds are schematic. Use the part buttons to locate each stage.</p>');
       html+=header('Selected stage','<p>'+esc(p.role)+'</p>'+button('pick','Inspect part',id)+sources(keys));
+    }else if(state.mode==='differential'){
+      const delta=Math.round(state.bias*100);
+      html+=header('Open differential · concept','<p>The ring gear turns the carrier around the axle axis. At equal wheel speeds, the two spider gears orbit without spinning on the cross shaft.</p>'+
+        '<div class="ws-spec"><small>Relative speeds · carrier = 100</small><strong>L '+(100-delta)+' / R '+(100+delta)+'</strong></div>'+
+        '<p>When one side slows, the other gains the same speed. The spiders now turn on the cross shaft. The average remains the carrier speed.</p>'+
+        '<p>Illustrative tooth counts and speeds. No fitted differential type, gear ratio or factory timing is implied. Bearings are shown as stationary references.</p>'+button('pick','Inspect carrier','carrier')+sources(['rearGear']));
     }else if(state.mode==='motion'){
       html+=header('Conceptual motion','<p>One cylinder cutaway. A full four-stroke cycle takes two crank revolutions and one cam revolution. This rig illustrates the relationship only. No valve timing or firing order is specified for this vehicle.</p>'+sources(['cycle']));
     }else{
       if(aliases[id])html+='<small>Also indexed under '+esc(aliases[id])+'</small>';
       html+='<p>'+esc(p.role)+'</p><div class="ws-inline">'+button('focus','Focus')+button('isolate',state.isolated===id?'Show all':'Isolate')+button('sub','Explode group')+button('hide',state.hidden.has(id)?'Show':'Hide',id)+'</div>';
+      html+=inspection(p);
       if(p.specs.length)for(const k of p.specs){
         const spec=cfg.specifications[k],ref=cfg.sources[spec.ref];
         html+='<div class="ws-spec"><small>'+esc(spec.label)+'</small><strong>'+esc(spec.value)+'</strong><p>'+esc(spec.note)+'</p><a href="'+esc(ref.url)+'" target="_blank" rel="noopener noreferrer">'+esc(ref.grade+' · '+ref.section)+' ↗</a></div>';
@@ -189,12 +311,13 @@
   function controls(){
     const c=state.circuit;
     let html='';
+    for(const b of all('.ws-saved button:not([data-act=units])'))b.disabled=state.mode!=='parts';
     if(state.mode==='parts'){
       const group=itemsGroup();
       html='<div class="ws-spread"><label for="ws-spread">Explode <output>'+Math.round(state.fraction*100)+'%</output></label><input id="ws-spread" type="range" min="0" max="100" value="'+Math.round(state.fraction*100)+'">'+button('spread',state.fraction>.95?'Reassemble':'Expand')+button('restore','Reset')+'</div>';
       html+='<div class="ws-inline"><select id="ws-level" aria-label="Assembly level">'+levels.map((v,i)=>opt(i,i+' · '+v,state.level===i)).join('')+'</select><select id="ws-scope" aria-label="Explosion scope">'+Array.from(model.items.values()).filter(n=>n.children.length).map(n=>opt(n.id,n.id==='vehicle'?'All systems':n.name,state.scope===n.id)).join('')+'</select><label class="ws-local" title="'+esc(group.name)+'">Group travel <input type="range" id="ws-local" min="0" max="200" value="'+((state.amounts[group.id]??1)*100)+'" aria-label="Travel of '+esc(group.name)+'"></label></div>';
     }else if(state.mode==='electric'){
-      html='<div class="ws-inline"><select id="ws-circuit" aria-label="Choose circuit">'+cfg.circuits.map(v=>opt(v.id,v.name,c===v)).join('')+'</select><select id="ws-fault" aria-label="Simulated circuit state">'+['normal','supply','return'].map(v=>opt(v,v==='normal'?'Normal model':'Open '+v,state.fault===v)).join('')+'</select></div>';
+      html='<div class="ws-inline"><select id="ws-circuit" aria-label="Choose circuit">'+cfg.circuits.map(v=>opt(v.id,v.name,c===v)).join('')+'</select><select id="ws-fault" aria-label="Simulated circuit state">'+Object.entries(E.faults).map(([v,label])=>opt(v,label,state.fault===v)).join('')+'</select></div>';
       const protectedPaths=cfg.circuits.flatMap(v=>v.protectedBy.map(f=>opt(v.id+'|'+f.cavity,f.cavity+' · '+v.name,false)));
       if(protectedPaths.length)html+='<select id="ws-protection" aria-label="Trace protection"><option value="">Fuse or relay → protected function</option>'+protectedPaths.join('')+'</select>';
       html+='<div class="ws-inline ws-flow">'+c.nodes.map(id=>button('path',model.items.get(id).name,id)).join(' → ')+'</div>';
@@ -202,8 +325,10 @@
       html='<select aria-label="Choose flow" id="ws-flow">'+cfg.flows.map(v=>opt(v.id,v.name,v===state.flow)).join('')+'</select><div class="ws-inline ws-flow">'+state.flow.nodes.map(id=>button('path',model.items.get(id).name,id)).join(' → ')+'</div>';
     }else if(state.mode==='diagnose'){
       html='<div class="ws-inline"><select aria-label="Choose diagnostic case" id="ws-case">'+cfg.cases.map(c=>opt(c.id,c.title,c===currentCase)).join('')+'</select>'+button('focus','Locate')+'</div><small>Owner history and hypotheses · check safety restrictions before any inspection.</small>';
+    }else if(state.mode==='differential'){
+      html='<div class="ws-inline"><label for="ws-bias">Wheel speeds</label><select id="ws-bias">'+[[-.5,'Left faster'],[0,'Straight ahead'],[.5,'Right faster']].map(([v,t])=>opt(v,t,state.bias===v)).join('')+'</select></div>';
     }else html='<div class="ws-stroke"></div>';
-    if(state.mode==='motion'||state.mode==='flow'||state.mode==='electric'&&state.fault==='normal'){
+    if(state.mode==='differential'||state.mode==='motion'||state.mode==='flow'||state.mode==='electric'&&state.fault==='normal'){
       html+='<div class="ws-inline">'+button('play',state.play?'Pause':'Play')+button('step','Step')+button('rewind','Reset')+'<select aria-label="Animation speed" id="ws-speed">'+[.25,.5,1,2].map(n=>opt(n,n+'×',n===state.speed)).join('')+'</select></div>';
     }
     $('#ws-controls').innerHTML=html;
@@ -211,6 +336,9 @@
     for(const b of all('.ws-modes button'))b.setAttribute('aria-pressed',String(state.mode===b.dataset.value));
     for(const k of ['xray','wire','labels','trails','ghost','fasteners','measure'])$('[data-act='+k+']').setAttribute('aria-pressed',String(state[k]));
     $('.ws-viewmark').textContent=state.bay?'Engine bay · body removed':state.mode==='flow'?'Illustrative flow':state.mode==='motion'?'Single cylinder · concept':state.isolated?'Isolated · '+model.items.get(state.isolated).name:cfg.engine+' · '+cfg.structure;
+    const badge=$('.ws-audit-reset'),v=state.verification;
+    badge.hidden=state.mode!=='parts'||!state.only&&(!v||!v.overlay&&v.grade==='all');
+    badge.textContent=state.only?'Subset · clear ×':v?v.field+' · '+v.grade+' ×':'';
     dialog.classList.toggle('ws-motion',state.mode==='motion');
   }
   function itemsGroup(){
@@ -231,16 +359,21 @@
     if(!model.items.has(id))return;
     state.selected=id;
     if(!engine.canShow(id))state.bay=state.underside=false;
-    if(model.items.get(id).fastener)state.fasteners=true;
+    if(model.items.get(id).fastener||model.items.get(id).hardware)state.fasteners=true;
     for(const p of model.path(id)){expanded.add(p);state.hidden.delete(p);}
     if(state.isolated&&!model.within(id,state.isolated))state.isolated=null;
   }
   function select(id,zoom=false){
     if(!model.items.has(id))return;
+    if(state.mode==='differential'){
+      state.mode='parts';state.phase=0;state.play=false;
+    }
     if(state.mode!=='parts'){
       $('#ws-camera').value='quarter';
       state.mode='parts';state.play=false;state.isolated=null;state.xray=false;
     }
+    if(state.only&&!state.only.has(id))state.only=null;
+    if(state.verification&&state.verification.grade!=='all'&&state.verification.lookup(id)!==state.verification.grade)clearAudit();
     expose(id);tab='card';
     const p=model.items.get(id);
     const tiny=p.fastener;
@@ -258,7 +391,7 @@
     if(matchMedia('(max-width:920px)').matches&&zoom)$('.ws-center').scrollIntoView({block:'start'});
   }
   function mode(next,value){
-    engine.measure(null);tab='card';answer='';state.mode=next;state.play=false;state.phase=0;
+    clearAudit();state.only=null;state.multi.clear();engine.measure(null);tab='card';answer='';state.mode=next;state.play=false;state.phase=0;
     state.hidden.clear();state.isolated=null;state.underside=state.bay=false;$('#ws-camera').value='quarter';$('#ws-settings').hidden=true;state.wire=false;state.xray=false;state.cut='off';state.opacity=1;
     $('#ws-plane').value='off';$('#ws-alpha').value='100';state.scope='vehicle';state.level=5;
     if(next==='diagnose'){
@@ -270,11 +403,13 @@
     }else if(next==='flow'){
       state.flow=cfg.flows.find(f=>f.id===value)||cfg.flows.find(f=>f.nodes.includes(state.selected))||cfg.flows[0];
       state.fault='normal';expose(state.flow.nodes[1]);
+    }else if(next==='differential'){
+      expose('carrier');state.isolated='carrier';state.bias=.5;state.play=!matchMedia('(prefers-reduced-motion: reduce)').matches;
     }else if(next==='motion'){expose('rotating');state.play=!matchMedia('(prefers-reduced-motion: reduce)').matches;}
     if(next==='parts')expose('power');
     engine.spread(next==='parts'?.68:next==='diagnose'?.46:0,true,false);
     if(next==='parts')$('#ws-camera').value='exploded';
-    engine.step(0);engine.angle(next==='motion'?'cycle':next==='parts'?'exploded':'quarter');
+    engine.step(0);engine.angle(next==='differential'?'rearQuarter':next==='motion'?'cycle':next==='parts'?'exploded':'quarter');
     refresh();
   }
   function reset(){
@@ -288,13 +423,24 @@
     if(!dialog.open){open(false);if(!engine)return;}
     if(!engine)return;
     const m=q.get('mode');
-    if(m==='electric'||m==='diagnose'||m==='flow'||m==='motion'){
+    if(m==='differential'&&cfg.make==='mazda'||m==='electric'||m==='diagnose'||m==='flow'||m==='motion'){
       mode(m,q.get(m==='electric'?'circuit':m==='flow'?'flow':'case'));
       if(m==='electric'&&state.circuit.nodes.includes(id)||m==='flow'&&state.flow.nodes.includes(id)){expose(id);engine.refresh();refresh();}
     }else{
       mode('parts');
       if(model.items.has(id))select(id,id!=='power');
       else inform('Unknown part for this vehicle. Showing the powertrain.');
+      if(q.has('spread')&&Number.isFinite(+q.get('spread')))engine.spread(+q.get('spread')/100,true,false);
+      if(model.items.has(q.get('isolate'))){
+        state.xray=false;state.scope=q.get('isolate');engine.isolate(state.scope);
+        const angle=cfg.make==='mazda'&&model.within(state.scope,'rearAxle')?(['carrier','rearAxle'].includes(state.scope)?'rearQuarter':'rearAxle'):'quarter';
+        $('#ws-camera').value=angle;engine.angle(angle);
+      }else if(q.has('spread'))engine.fit(id==='vehicle'?null:id);
+      if(q.get('tab')==='verify'){
+        tab='verify';
+        if(matchMedia('(max-width:920px)').matches)requestAnimationFrame(()=>$('.ws-details').scrollIntoView({block:'start'}));
+      }
+      refresh();
     }
   }
   function open(initial=true){
@@ -305,11 +451,18 @@
       if(!engine){
         if(!window.WebGLRenderingContext||!$('.ws-stage canvas').getContext('webgl2',{antialias:true,alpha:true,powerPreference:'high-performance'})&&!$('.ws-stage canvas').getContext('webgl',{antialias:true,alpha:true,powerPreference:'high-performance'}))throw new Error('WebGL unavailable');
         model=AssemblyModel.build(THREE,VehicleBodies,profile,cfg,saved.quality);
-        engine=WorkshopView.mount($('.ws-stage'),model,cfg,id=>{
+        graph=E.graph(model,cfg);
+        register=WorkshopVerification.create(model,cfg,profile);
+        engine=WorkshopView.mount($('.ws-stage'),model,cfg,(id,multi)=>{
+          if(state.mode==='differential'){state.mode='parts';state.play=false;state.phase=0;engine.refresh();}
+          if(state.mode==='parts'){
+            remember();
+            if(multi){toggleMember(id);return;}
+          }
           const route=state.mode==='electric'?state.circuit:state.mode==='flow'?state.flow:null;
           if(route?.nodes.includes(id)){expose(id);engine.refresh();refresh();}else select(id);
         });
-        state=engine.state;engine.quality(saved.quality);
+        state=engine.state;state.multi=new Set();engine.quality(saved.quality);
         $('.ws-stage').addEventListener('spread',e=>{
           if(!$('#ws-spread'))return;$('[data-act=spread]').textContent=e.detail>.95?'Reassemble':'Expand';$('#ws-spread').value=Math.round(e.detail*100);$('.ws-spread output').textContent=Math.round(e.detail*100)+'%';
         });
@@ -350,13 +503,40 @@
     }
     if(!engine)return;
     const id=state.selected,p=model.items.get(id);
+    if(['pick','example','hide','focus','isolate','sub','spread','restore','preset','wire','labels','xray','fasteners','ghost','trails','invert','connections','hardware','inside','compare','load-view','clear-view','member','unpin','service'].includes(act))remember();
     switch(act){
+      case 'service':{
+        if(!steps[value])return;
+        serviceStep=+value;tab='service';clearAudit();state.only=null;state.hidden.clear();
+        const part=steps[value][2];expose(part);state.scope='vehicle';state.isolated='shaft';state.xray=false;
+        engine.spread(0,true,false);engine.fit(part);refresh();return;
+      }
+      case 'member':toggleMember(value);return;
+      case 'compare':showSet([...new Set(model.parts.map(m=>m.userData.owner))].filter(k=>[...state.multi].some(v=>model.within(k,v))));return;
+      case 'unpin':state.multi.clear();state.only=null;engine.refresh();engine.fit();break;
+      case 'hardware':showSet([...model.items.values()].filter(n=>(n.fastener||n.hardware)&&(model.within(n.id,id)||n.mates?.includes(id))).map(n=>n.id));return;
+      case 'connections':showSet([id,...(graph.edges.get(id)||[]).map(e=>e.id)]);return;
+      case 'inside':clearAudit();state.only=null;state.hidden.clear();state.scope=id;state.level=5;state.isolated=id;
+        engine.spread(.8,true);break;
+      case 'undo':case 'redo':{
+        const [stack,other]=act==='undo'?[past,future]:[future,past];
+        if(!stack.length)return inform('No more inspection history');
+        other.push(snapshot());recover(stack.pop());return;
+      }
+      case 'save-view':saved.view=snapshot();if(persist())inform('Inspection view saved for this vehicle');return;
+      case 'load-view':recover(saved.view);return;
+      case 'units':state.imperial=!state.imperial;engine.refresh();inform(state.imperial?'Measure in inches':'Measure in millimetres');return;
+      case 'invert':{
+        const inverse=[...new Set(model.parts.map(m=>m.userData.owner))].filter(k=>!engine.canShow(k));
+        if(inverse.length)showSet(inverse);else inform('All parts are already visible. Hide a part first.');return;
+      }
+      case 'clear-view':clearAudit();state.only=null;engine.refresh();engine.fit();break;
       case 'jump':$('.ws-'+value).scrollIntoView({block:'start'});return;
       case 'filter':filter=value;$('#ws-find').value='';tree();return;
       case 'expand':if(expanded.has(value))expanded.delete(value);else expanded.add(value);tree();return;
       case 'pick':select(value,true);return;
       case 'example':reset();filter='all';$('#ws-find').value='';select(cfg.demo,true);return;
-      case 'tab':tab=value;info();$('#ws-info').scrollTop=0;return;
+      case 'tab':if(value==='verify'&&state.mode!=='parts')mode('parts');tab=value;info();sync();$('#ws-info').scrollTop=0;return;
       case 'hide':{
         const k=value||id;
         if(k==='vehicle'){inform('Use Reset to show all assemblies.');return;}
@@ -365,8 +545,9 @@
       }
       case 'focus':expose(id);engine.refresh();engine.fit(id);break;
       case 'fit':engine.fit();return;
-      case 'isolate':expose(id);engine.isolate(state.isolated===id?null:id);break;
+      case 'isolate':state.only=null;clearAudit();expose(id);engine.isolate(state.isolated===id?null:id);break;
       case 'sub':{
+        state.only=null;clearAudit();
         const g=itemsGroup();state.scope=g.id;state.level=5;expose(id);state.isolated=g.id;
         engine.spread(0,true,false);engine.spread(1);break;
       }
@@ -378,7 +559,7 @@
       case 'note':saved.notes[id]=$('#ws-notes').value;if(persist())inform('Notes saved on this browser');return;
       case 'settings':$('#ws-settings').hidden=!$('#ws-settings').hidden;return;
       case 'full':dialog.classList.toggle('ws-wide');b.textContent=dialog.classList.contains('ws-wide')?'Show panels':'Enlarge';return;
-      case 'preset':$('#ws-camera').value=value;engine.preset(value);break;
+      case 'preset':if(state.mode!=='parts')mode('parts');state.only=null;clearAudit();$('#ws-camera').value=value;engine.preset(value);break;
       case 'mode':mode(value);return;
       case 'case':mode('diagnose',value);return;
       case 'answer':answer=value;info();return;
@@ -389,7 +570,7 @@
       case 'fuse':expose('distribution');engine.refresh();engine.fit('distribution');inform('Distribution block highlighted. Confirm '+value+' on the physical cover.');break;
       case 'play':state.play=!state.play;engine.wake();controls();return;
       case 'rewind':state.play=false;engine.step(-state.phase);controls();return;
-      case 'step':state.play=false;engine.step(state.mode==='motion'?90:72);controls();return;
+      case 'step':state.play=false;engine.step(state.mode==='differential'?15:state.mode==='motion'?90:72);controls();return;
       case 'measure':
         startMeasure=state.measure?'':id;
         engine.measure(startMeasure);if(startMeasure)inform('Choose a second part. Model scale only.');break;
@@ -397,8 +578,12 @@
     }
     refresh(false);
   });
+  dialog.addEventListener('pointerdown',e=>{if(e.target.matches('input[type=range]'))remember();});
   dialog.addEventListener('input',event=>{
     const el=event.target,v=Number(el.value);
+    if(el.id==='ws-observed'){
+      (saved.results[currentCase.id]??={}).text=el.value;persist();return;
+    }
     if(el.id==='ws-find'){tree();return;}
     if(el.id==='ws-notes'){saved.notes[state.selected]=el.value;persist();return;}
     if(el.id==='ws-spread'){
@@ -415,14 +600,20 @@
     const el=event.target,v=el.value;
     if(el.id==='ws-car'){go(link('power','parts',v));return;}
     if(!engine)return;
+    if(['ws-camera','ws-scope','ws-level','ws-plane'].includes(el.id))remember();
     switch(el.id){
-      case 'ws-spread':case 'ws-local':engine.fit();return;
+      case 'ws-outcome':(saved.results[currentCase.id]??={}).outcome=v;persist();info();return;
+      case 'ws-test':case 'ws-red':case 'ws-black':
+        probes[el.id.slice(3)]=el.id==='ws-test'?v:+v;
+        info();$('#'+el.id).focus({preventScroll:true});return;
+      case 'ws-spread':case 'ws-local':engine.fit();sync();return;
       case 'ws-flow':mode('flow',v);return;
       case 'ws-protection':if(v){const [c,k]=v.split('|');mode('electric',c);expose('distribution');engine.refresh();refresh();inform(k+' · '+state.circuit.name+' · confirm cover and equipment');}return;
+      case 'ws-bias':state.bias=+v;state.phase=0;engine.step(0);info();return;
       case 'ws-speed':state.speed=+v;return;
       case 'ws-quality':saved.quality=v;persist();engine.quality(v);return;
-      case 'ws-camera':if(v==='exploded'){mode('parts');return;}if(state.mode!=='parts')mode('parts');$('#ws-camera').value=v;engine.preset(v);break;
-      case 'ws-scope':state.scope=v;state.isolated=null;expose(v);engine.refresh();engine.fit();break;
+      case 'ws-camera':state.only=null;clearAudit();if(v==='exploded'){mode('parts');return;}if(state.mode!=='parts')mode('parts');$('#ws-camera').value=v;engine.preset(v);break;
+      case 'ws-scope':state.only=null;state.scope=v;state.isolated=v==='vehicle'?null:v;expose(v);engine.refresh();engine.fit();break;
       case 'ws-level':state.level=+v;engine.refresh();engine.fit();break;
       case 'ws-plane':state.cut=v;engine.refresh();break;
       case 'ws-case':mode('diagnose',v);return;

@@ -4,7 +4,7 @@
   function mount(host,model,config,pick){
     const canvas=host.querySelector('canvas'),note=host.querySelector('.ws-callout'),leader=host.querySelector('line');
     const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
-    renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.79;
+    renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.88;
     renderer.localClippingEnabled=true;
     const scene=new T.Scene(),camera=new T.PerspectiveCamera(27,1,.005,120),control=new T.OrbitControls(camera,canvas);
     const V=(...a)=>new T.Vector3(...a);
@@ -17,7 +17,7 @@
     }
     const env=document.createElement('canvas');env.width=512;env.height=256;
     const ctx=env.getContext('2d'),grad=ctx.createLinearGradient(0,0,0,256);
-    ['#bdc2c6','#424955','#181b21','#8d9499','#263034'].forEach((s,i)=>grad.addColorStop(i/4,s));
+    ['#ecf2fc','#5c6b78','#161d26','#929a9e','#25282c'].forEach((s,i)=>grad.addColorStop(i/4,s));
     ctx.fillStyle=grad;ctx.fillRect(0,0,512,256);ctx.fillStyle='#fff';
     for(const r of [[36,10,186,58],[291,20,173,77],[19,97,193,11],[292,142,139,5]])ctx.fillRect(...r);
     const map=new T.CanvasTexture(env);map.mapping=T.EquirectangularReflectionMapping;map.encoding=T.sRGBEncoding;scene.environment=map;
@@ -30,6 +30,9 @@
     let width=0,height=0,frame=0,dirty=true,visible=true,last=0,lastScaleChange=0,slow=0,scale=1,ratio=1;
     const state={selected:'power',scope:'vehicle',isolated:null,hidden:new Set(),fasteners:true,level:5,amounts:{},fraction:.68,
       xray:false,wire:false,opacity:1,cut:'off',depth:0,ghost:false,trails:true,labels:true,measure:false,quality:'auto',mode:'parts',circuit:null,fault:'normal',speed:1,play:false,phase:0};
+    const original=new Map(parts.map(m=>[m.material,{
+      color:m.material.color?.clone(),metalness:m.material.metalness,roughness:m.material.roughness
+    }]));
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     let hover='',anchor=null,tween=null,focusTween=null,paths=[],dots=[],baseScale=0;
     const disposables=new Set(),direction=()=>camera.position.clone().sub(control.target).normalize();
@@ -49,11 +52,15 @@
       if(visible)fit(null,focusTween?focusTween.goal.clone().sub(focusTween.target):direction(),false);
     }
     function allowed(id){
+      if(state.mode==='parts'){
+        if(state.only&&!state.only.has(id))return false;
+        if(state.verification&&state.verification.grade!=='all'&&state.verification.lookup(id)!==state.verification.grade)return false;
+      }
       if(state.bay&&!state.isolated){
         const p=path(id);
         if(!['engine','starter','transmission','radiator','hoses','frontAxle','electrical','cv-left','cv-right'].some(k=>p.includes(k)))return false;
       }
-      return !(state.underside&&!state.isolated&&['body','cabin'].includes(path(id)[1]))&&(!state.isolated||within(id,state.isolated))&&(!items.get(id).fastener||state.fasteners)&&!path(id).some(k=>state.hidden.has(k));
+      return !(state.underside&&!state.isolated&&['body','cabin'].includes(path(id)[1]))&&(!state.isolated||within(id,state.isolated))&&(!(items.get(id).fastener||items.get(id).hardware)||state.fasteners)&&!path(id).some(k=>state.hidden.has(k));
     }
     function bounds(id,all=false){
       const a=new T.Box3();
@@ -148,19 +155,32 @@
       if(state.measure&&anchor){
         const p=center(anchor),q=center(state.selected);
         stroke([p,q],'#c6f460',1,true);
-        host.querySelector('.ws-distance').textContent='Model centres ≈ '+Math.round(100*p.distanceTo(q)/root.VehicleBodies.STAGE)+' cm · illustrative';
+        host.querySelector('.ws-distance').textContent='Model centres ≈ '+(state.imperial?(p.distanceTo(q)/root.VehicleBodies.STAGE/.0254).toFixed(1)+' in':Math.round(1000*p.distanceTo(q)/root.VehicleBodies.STAGE)+' mm')+' · illustrative';
       }else host.querySelector('.ws-distance').textContent='';
     }
     function style(){
       const chosen=state.selected,circuit=state.mode==='electric'?state.circuit:state.mode==='flow'?state.flow:null;
       const measure=state.cut==='off'?0:'xyz'.indexOf(state.cut);
       clip.normal.set(0,0,0).setComponent(measure,1);clip.constant=-state.depth;
+      const active=state.mode==='parts'?state.verification:null;
+      renderer.toneMappingExposure=active?.overlay?.34:.83;
+      const mates=state.mode==='parts'&&state.isolated!==chosen?items.get(chosen).mates||[]:[];
       const near=chosen!=='vehicle'&&items.get(chosen).depth>1;
       for(const m of parts){
         const id=m.userData.owner,mat=m.material,orig=m.userData.finish;
         m.visible=allowed(id);
         const inPath=circuit?.nodes.includes(id)||state.mode==='electric'&&id==='negative';
-        const selected=chosen===id||near&&within(id,chosen);
+        const selected=state.isolated!==chosen&&(chosen===id||near&&within(id,chosen))||state.multi?.has(id);
+        const mating=mates.includes(id);
+        const finish=original.get(mat);
+        const tint=active?.overlay&&active.colors[active.lookup(id)];
+        if(finish.color){
+          if(tint)mat.color.set(tint);else mat.color.copy(finish.color);
+          if(finish.metalness!=null){
+            mat.metalness=tint?.08:finish.metalness;
+            mat.roughness=tint?.56:finish.roughness;
+          }
+        }
         const dim=state.xray&&['body','cabin'].includes(path(id)[1])&&!selected;
         const amount=circuit&&!inPath?.072:dim?.14:state.opacity;
         mat.transparent=orig.transparent||amount<.996;mat.opacity=orig.opacity*amount;mat.depthWrite=orig.depth&&amount>.5;
@@ -169,15 +189,31 @@
           mat.clippingPlanes=state.cut==='off'?null:[clip];mat.needsUpdate=true;
         }
         if(mat.emissive){
-          mat.emissive.set(inPath?'#ff9227':id===hover?'#acd8e1':'#ff8519');
-          mat.emissiveIntensity=id===hover?.36:selected?(items.get(chosen).children.length?.085:.43):inPath?.22:0;
+          mat.emissive.set(tint||(mating?'#28cbd8':inPath?'#ff9227':id===hover?'#acd8e1':'#ff8519'));
+          mat.emissiveIntensity=tint?(id===hover?.6:.08):id===hover?.36:mating?.38:selected?(items.get(chosen).children.length?.085:.43):inPath?.22:0;
         }
       }
       art.visible=state.mode!=='motion';lab.visible=!art.visible;
       layer.visible=art.visible&&!state.isolated;
       invalidate();
     }
+    // Open differential in the carrier frame. Ratios below describe the
+    // displayed tooth samples (14:10), never the final drive of the truck.
+    function differential(){
+      if(config.make!=='mazda')return;
+      const a=state.mode==='differential'?state.phase*Math.PI/180:0;
+      const slip=a*(state.bias||0);
+      items.get('carrier').group.rotation.x=a;
+      for(const s of [-1,1]){
+        const suffix=s<0?'left':'right';
+        items.get('side-gear-'+suffix).group.rotation.x=s*slip;
+        items.get('spider-'+(s<0?'lower':'upper')).group.rotation.y=-s*slip*14/10;
+        items.get('carrier-bearing-'+suffix).group.rotation.x=-a;
+      }
+      art.updateMatrixWorld(true);
+    }
     function update(){
+      differential();
       model.spread(state.fraction,state.level,state.scope,state.amounts);
       style();rebuild();
     }
@@ -215,7 +251,7 @@
     canvas.onpointerdown=e=>{down=[e.clientX,e.clientY];};
     canvas.onpointerup=e=>{
       if(down&&state.mode!=='motion'&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<5){
-        const id=hit(e);if(id)pick(id);
+        const id=hit(e);if(id)pick(id,e.shiftKey||e.ctrlKey);
       }
       down=null;
     };
@@ -302,6 +338,7 @@
     function advance(deg){
       state.phase=(state.phase+deg+720)%720;
       if(state.mode==='motion')cycle();
+      if(state.mode==='differential')differential();
       for(let j=0;j<paths.length;j++)dots[j].position.copy(paths[j].getPoint(state.phase/720));
       invalidate();
     }
@@ -351,7 +388,14 @@
       clear(scene);disposables.forEach(o=>o.dispose());map.dispose();renderer.dispose();
     }
     camera.position.set(-5,3,-4);cycle();show();
-    return {state,canShow:allowed,show,pause,dispose,stats,refresh(){update();schedule();},preset(key){preset(key);schedule();},
+    function pose(){
+      return {eye:camera.position.toArray(),target:control.target.toArray()};
+    }
+    function restorePose(p){
+      if(![p?.eye,p?.target].every(v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)))return;
+      focusTween=null;camera.position.fromArray(p.eye);control.target.fromArray(p.target);control.update();invalidate();
+    }
+    return {pose,restorePose,state,canShow:allowed,show,pause,dispose,stats,refresh(){update();schedule();},preset(key){preset(key);schedule();},
       fit(id,instant=false){fit(id,direction(),!instant);schedule();},angle(key){fit(null,V(...vectors[key]));schedule();},
       isolate(id){isolate(id);schedule();},spread(...args){animateSpread(...args);schedule();},
       step(d){advance(d);schedule();},measure(id){anchor=id;state.measure=!!id;rebuild();wake();},

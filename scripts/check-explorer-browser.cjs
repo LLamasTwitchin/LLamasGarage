@@ -1,11 +1,5 @@
-const fs=require('fs'), http=require('http'), path=require('path'),assert=require('node:assert/strict'), {chromium}=require('playwright');
-const root=path.resolve(__dirname,'..'), server=http.createServer((req,res)=>{
- const part=new URL(req.url,'http://localhost').pathname;
- const file=path.resolve(root,part.replace(/^\/LLamasGarage\//,'')+(part.endsWith('/')?'index.html':''));
- if(!file.startsWith(root+path.sep)||file.split(path.sep).includes('.git')||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);res.end();return}
- res.setHeader('Content-Type',({'.js':'text/javascript','.html':'text/html; charset=utf-8','.css':'text/css','.webp':'image/webp','.png':'image/png','.webmanifest':'application/manifest+json','.pdf':'application/pdf'})[path.extname(file)]||'text/plain');
- fs.createReadStream(file).pipe(res);
-});
+const fs=require('fs'), path=require('path'),assert=require('node:assert/strict'), {chromium}=require('playwright');
+const {server}=require('./workshop-test-server.cjs');
 server.listen(0,'127.0.0.1',async()=>{
  const base='http://127.0.0.1:'+server.address().port+'/LLamasGarage/';
  const b=await chromium.launch({executablePath:process.env.PWEXE,args:['--enable-unsafe-swiftshader']});

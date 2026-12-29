@@ -20,6 +20,7 @@
       limit:'Owner reports California split exhaust. The catalog has four 4.0 sensor positions. Inspect the emissions label, connector and build date. No transfer case assumed.',
       danger:'Owner reports oil on hot exhaust and a glowing manifold. Keep parked, engine off. Arrange recovery for leak and overheating diagnosis before running tests.',
       specs:[
+        ["guidePin", "Front caliper slide pin bolt", "72 N·m", "frontBrake", "2004 WJ dual-piston front caliper, installation step 3. Verify the installed design, slide-pin preparation and boot seating. Never apply this to the adapter bolts or rear brakes."],
         ['rail','Coil rail mounting screws','29 N·m','bolt','WJ 4.0 one-piece rail only. Seat all four bases lightly first, then tighten progressively. Check your exact edition before work.'],
         ['railNo','Screw and washer · catalog listing','6102146AA','catalog','ER0 listing, item 5. Confirm sales code and supersessions. Fitment is unconfirmed.'],
         ['coilNo','Coil assembly · catalog listing','56041476AA','catalog','ER0 listing, item 2. Confirm by vehicle and connector.']
@@ -31,6 +32,8 @@
       limit:'Match bracket callouts to the 2WD procedure. Check MPI and production date before using SC291 information. Switch campaign applicability is separate.',
       danger:'Owner reports 23V652 and 23V877. Park outside away from structures until 23V652 is resolved. Verify current recall status. Never force the selector or bypass interlocks. Arrange recovery if blocked.',
       specs:[
+        ["guidePin", "Front guide rod bolt B", "21.6–31.4 N·m", "frontBrake", "Front pad replacement step 1, lower guide bolt B in the illustration only. Confirm the callout on the vehicle. Excludes mounting bolts C and hose eyebolt."],
+        ["guidePart", "Guide rod bolt · catalog listing", "5816333000", "brakeCatalog", "Front pair of calipers, four listed in total. Check production date and supersession."],
         ['mount','Transaxle mount through-bolt A','78.5–107.9 N·m','mount','Step 21 only. Separate from the engine bracket in step 20. Powertrain support and the full removal procedure are mandatory.'],
         ['sub','Front subframe mounting bolts','137.3–156.9 N·m','mount','Step 19 only. Confirm the callout. Support the subframe with approved equipment.'],
         ['drain','Oil pan drain bolt','34.3–44.1 N·m','oil','New gasket required. Use the engine oil pan reference only.'],
@@ -44,6 +47,8 @@
       limit:'Verify engine RPO, transmission tag and cable end. The fan chart is LEA-specific. Owner cross-brand relay notes do not establish interchange.',
       danger:'If range indication and actual gear disagree, do not start or drive. Secure against movement and arrange professional recovery. Fans can start unexpectedly.',
       specs:[
+        ["guidePin", "Front caliper guide pin bolts", "27 N·m", "frontBrake", "FWD 2.4, hardware installation step 7. Hand tools only. Hold pin stationary with an open-end wrench clear of the caliper. Lower and upper pins differ."],
+        ["guidePart", "Front caliper bolt · catalog listing", "89027183", "brakeCatalog", "Listed M8 × 1.0, 14 mm socket. Front caliper only, four total. Verify actual hardware and brake option."],
         ['coil','Ignition coil retaining bolt','10 N·m','ign','2.4 FWD. The alternate unit is 89 lb-in. Check the exact intake cover and harness.'],
         ['drain','Engine oil drain plug','25 N·m','oil','Engine pan only. Fit the specified seal and inspect threads.'],
         ['filter','Oil filter housing cap','22 N·m','oil','New seal and filter. The procedure calls for EN-44887.']
@@ -55,6 +60,7 @@
       limit:'Model-year reference configuration only. Verify engine label, transaxle and equipment before use. Match the physical TIPM cover. Screenshot numbers are separate.',
       danger:'Secure in Park. No starter jumping, relay bypasses or airbag probing. Stop for heat, smoke or a repeatedly blown fuse. Do not drive with unsafe shifting.',
       specs:[
+        ["guidePin", "Front caliper guide pin bolts", "35 N·m", "frontBrake", "Single-piston 3.6 L front caliper installation step 3, upper and lower. Hold the pin stationary by its hex and protect the boots. Confirm brake package."],
         ['throttle','Throttle body mounting bolts','7 N·m','bolt','3.6 only. Four fasteners in a crossing pattern. Inspect the intake seal and follow the complete installation section.'],
         ['negative','Negative battery cable nut','5 N·m','bolt','Negative battery cable nut only in this 3.6 procedure.'],
         ['drain','Engine oil drain plug','27 N·m','oil','3.6 only. Follow the oil filter cap and draining order. Inspect threads and seal.']
@@ -71,7 +77,8 @@
       ['Cluster power and ground','cluster','Do other instruments drop out during the event?','Ask for a loaded supply and return comparison at the cluster using the correct diagram.','Review each sender circuit separately before blaming the cluster.','control','Retest all affected gauges together.'],
       ['Hard start or lost prime','pump','Does it crank normally but start better after repeated key cycles?','Fuel retention is a hypothesis. Request model-specific pressure retention and pump command checks.','Separate a no-crank event from missing spark or fuel. Record the exact starting behavior.','fuel test','Confirm a cold restart after the original soak period.'],
       ['PCM power diode and starting','pcm','Was the original concern no crank?','Review starter permission and battery condition first. Transmission selection remains unconfirmed.','Review model-year PCM self-test information, power diode identification and relay command. No assumed OBD-II pinout.','control test','Recheck the stored condition using 1994-compatible equipment.'],
-      ['Passenger turn signal','lamp','Is only one lamp affected?','Compare the socket, bulb and documented pigtail with the opposite lamp.','Look for a shared switch, supply or flasher problem.','control','Confirm normal turn and hazard operation.']
+      ['Passenger turn signal','lamp','Is only one lamp affected?','Compare the socket, bulb and documented pigtail with the opposite lamp.','Look for a shared switch, supply or flasher problem.','control','Confirm normal turn and hazard operation.'],
+      ['Driveline ping or creak · 03-001/99','joint','Does the installed shaft have the Cab Plus coupling and center support described in the bulletin?','Have a driveline specialist match the original noise conditions and inspect coupling orientation and prior work against the full bulletin. A matching layout alone does not establish the cause.','Do not transfer the retaining bolt or nut values. Identify the shaft and applicable service information first.','joint rearGear','Have the technician verify orientation and recheck for noise or vibration under the documented conditions.']
     ],
     jeep:[
       ['P0505 · immediate key-on','iac','Did the code return before the engine turned?','Owner reports immediate return after valve replacements and continuity checks. Prioritize connector fit, loaded circuits and PCM supply checks. Continuity alone does not clear wiring.','A running-only return warrants airflow and idle passage review after the fire risk is cleared.','module power','Technician verifies key-on and safe idle behavior after leak repair.'],
@@ -132,7 +139,7 @@
       ['fuelFlow','Fuel delivery','tank pump injectors','Delivery from tank to metering point. No pressure, pump stages or return plumbing are specified.'],
       ['air','Intake air','throttle intake head','Air passes the throttle into a representative intake port.'],
       ['gas','Exhaust flow','head manifold cat-1 silencer','One representative exhaust path. Split banks and sensor order require the emissions diagram.'],
-      ['drive','Torque path',config.cross?'crank converter transmission diff cv-left front-left-wheel':'crank transmission shaft rearAxle rear-left-wheel','One driven wheel shown. No gear ratios, transfer option or rotation speed inferred.']
+      ['drive','Torque path',config.cross?'crank converter transmission diff cv-left front-left-wheel':make==='mazda'?'crank transmission coupling-tube joint rear-tube drive-pinion ring-gear carrier axle-left rear-left-wheel':'crank transmission shaft rearAxle rear-left-wheel','One driven wheel shown. No gear ratios, transfer option or rotation speed inferred.']
     ].map(([id,name,ids,description])=>({id,name,nodes:ids.split(' '),description}));
     return {id,make,...config,flows,grades,sources,cases,circuits,accessed:'2026-12-28',fuses,
       specifications:Object.fromEntries(config.specs.map(([id,label,value,ref,note])=>[id,{id,label,value,ref,note}]))};

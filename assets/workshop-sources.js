@@ -2,6 +2,61 @@
 (function(root){
   const records={
   "mazda": {
+    "rearGear": {
+      "title": "MazdaPartsNow · 1994 B4000 rear axle",
+      "section": "Rear axle diagram · 2, 5–14, 18, 20–24",
+      "scope": "1994 4.0 L V6 · catalog alternatives across axle families. No installed ratio or limited-slip claim.",
+      "grade": "C",
+      "date": "Unknown",
+      "accessed": "2026-12-28",
+      "url": "https://www.mazdapartsnow.com/parts-list/1994-mazda-b4000/driveline-axles/rear-axle",
+      "research": "Match the axle identification tag and current equipment to a build-specific parts record.",
+      "parts": [
+        {
+          "number": "1FAA-26-012",
+          "description": "Cover · 7.5 in family",
+          "component": "diff-cover"
+        },
+        {
+          "number": "ZZL0-26-012",
+          "description": "Plastic cover · 8.8 in family",
+          "component": "diff-cover"
+        },
+        {
+          "number": "ZZM1-26-012",
+          "description": "Steel cover · 8.8 in family",
+          "component": "diff-cover"
+        }
+      ],
+      "conflict": "Reference 11 includes an 8.5 in listing alongside 7.5 and 8.8 in families. Do not infer a gear size from this catalog."
+    },
+    "rearBrake": {
+      "title": "MazdaPartsNow · 1994 B4000 rear brakes",
+      "section": "Rear suspension / Brake components · 1, 4, 5 and wheel cylinder listings",
+      "scope": "1994 4.0 L V6 · identify drum and backing plate before using any listing.",
+      "grade": "C",
+      "date": "Unknown",
+      "accessed": "2026-12-28",
+      "url": "https://www.mazdapartsnow.com/parts-list/1994-mazda-b4000/brakes/rear-brakes",
+      "research": "Resolve 9 vs 10 inch brake application against the vehicle. Confirm bearing and seal fit separately.",
+      "parts": [
+        {
+          "number": "ZZM1-26-251A",
+          "description": "Drum · 10 in brakes only",
+          "component": "rear-left-drum"
+        },
+        {
+          "number": "1F70-26-151",
+          "description": "Axle bearing · compare rear axle ref 5",
+          "component": "rearAxle"
+        },
+        {
+          "number": "ZZL2-26-157",
+          "description": "Bearing seal · compare rear axle ref 6",
+          "component": "rearAxle"
+        }
+      ]
+    },
     "layout": {
       "title": "KBB · Cab Plus body dimensions",
       "section": "Specifications • length and wheelbase",
@@ -76,6 +131,27 @@
     }
   },
   "jeep": {
+    "frontBrake": {
+      "title": "2004 WJ service manual · front brakes",
+      "section": "Group 5, Brakes • specifications p. 5-8 and front caliper installation step 3, fig. 40",
+      "scope": "2004 WJ front dual-piston floating caliper, 4.0 included. Check actual hardware for substitutions. Rear and bracket fasteners excluded.",
+      "grade": "B",
+      "url": "https://wjbible.com/brochures/2004%20Jeep%20Grand%20Cherokee%20WJ%20Service%20Manual%20.pdf#page=176",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-28"
+    },
+    "rotor": {
+      "title": "DuraGo BR5118 · AutoPartsPrime listing",
+      "parts": [{"number":"BR5118","description":"DuraGo replacement rotor example · installed fit unknown","component":"front-left-rotor"}],
+      "section": "Vented front rotor • product specifications",
+      "scope": "2004 jeep grand cherokee. Aftermarket sample only. Model dimensions do not establish OE fit or wear limits.",
+      "grade": "C",
+      "url": "https://www.autopartsprime.com/p/2004-jeep-grand-cherokee-brake-disc",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-28"
+    },
     "layout": {
       "title": "Jeep WJ brochure · technical specifications",
       "section": "Printed page 22 • chassis and engine",
@@ -150,6 +226,37 @@
     }
   },
   "kia": {
+    "frontBrake": {
+      "title": "Service archive · Sorento front disc brake",
+      "section": "Replacement • front brake pads steps 1–2, illustration 1657933533 (lower guide B). Inspection • disc and pad thickness",
+      "scope": "2011 Sorento 2WD 2.4 L, front guide rod bolt B only. Confirm production revision and matching illustration.",
+      "grade": "B",
+      "url": "https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/Brakes%20and%20Traction%20Control/Disc%20Brake%20System/Service%20and%20Repair/Front%20Disc%20Brake/Repair%20Procedures/",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-28"
+    },
+    "brakeCatalog": {
+      "title": "KiaPartsNow · Sorento front wheel brake",
+      "section": "Guide rod bolt, piston, seals and calipers",
+      "scope": "2011 Sorento 2.4 L included. Caliper listings change June 2011. Check production date, installed equipment and supersessions.",
+      "grade": "C",
+      "url": "https://www.kiapartsnow.com/parts-list/2011-kia-sorento/chassis/brake_front_wheel.html",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-28"
+    },
+    "rotor": {
+      "title": "DuraGo BR900892 · AutoPartsPrime listing",
+      "parts": [{"number":"BR900892","description":"DuraGo replacement rotor example · installed fit unknown","component":"front-left-rotor"}],
+      "section": "Vented front rotor • product specifications",
+      "scope": "2011 kia sorento. Aftermarket sample only. Model dimensions do not establish OE fit or wear limits.",
+      "grade": "C",
+      "url": "https://www.autopartsprime.com/sc/2011-kia-sorento-brake-pads-discs-calipers",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-28"
+    },
     "layout": {
       "title": "Kia Media · 2011 Sorento",
       "section": "Powertrain and suspension",
@@ -216,6 +323,47 @@
     }
   },
   "chevy": {
+    "frontBrake": {
+      "title": "Service archive · Equinox front brake caliper hardware",
+      "section": "Removal steps 1–6 and installation steps 1–7",
+      "scope": "2012 Equinox FWD 2.4 L. Front guide pin bolts only. Lower pin has a bushing and cannot interchange with upper.",
+      "grade": "B",
+      "url": "https://charm.li/Chevrolet/2012/Equinox%20FWD%20L4-2.4L/Repair%20and%20Diagnosis/Brakes%20and%20Traction%20Control/Disc%20Brake%20System/Brake%20Caliper/Service%20and%20Repair/Front%20Brake%20Caliper%20Hardware%20Replacement/",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-28"
+    },
+    "brakeCatalog": {
+      "title": "GMPartsGiant · Equinox front caliper",
+      "section": "Guide pin kit, seals, bracket and bolt 89027183",
+      "scope": "2012 Equinox 2.4 L included. Verify brake option, part revision and fitment before use.",
+      "grade": "C",
+      "url": "https://www.gmpartsgiant.com/parts-list/2012-chevrolet-equinox/brakes/brake_caliper_front.html",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-28"
+    },
+    "brakePiston": {
+      "title": "A-Premium · Equinox caliper pair",
+      "section": "APBC1218 • front, one piston",
+      "scope": "2010–17 Equinox single piston replacement example. No installed part or diameter confirmed.",
+      "grade": "C",
+      "url": "https://a-premium.com/product/2-Pcs-Front-Brake-Caliper-with-Bracket-for-2010-2017-Chevrolet-Equinox-lq4Q619upD",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-28"
+    },
+    "rotor": {
+      "title": "DuraGo BR900748 · AutoPartsPrime listing",
+      "parts": [{"number":"BR900748","description":"DuraGo replacement rotor example · installed fit unknown","component":"front-left-rotor"}],
+      "section": "Vented front rotor • product specifications",
+      "scope": "2012 chevrolet equinox. Aftermarket sample only. Model dimensions do not establish OE fit or wear limits.",
+      "grade": "C",
+      "url": "https://www.autopartsprime.com/p/2012-chevrolet-equinox-brake-disc",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-28"
+    },
     "layout": {
       "title": "Car and Driver · Equinox LS FWD",
       "section": "Chassis, engine and dimensions",
@@ -266,6 +414,37 @@
     }
   },
   "dodge": {
+    "frontBrake": {
+      "title": "Service archive · Grand Caravan front caliper",
+      "section": "Front caliper installation • steps 1–4",
+      "scope": "2012 Grand Caravan 3.6 L front single-piston design only. Verify equipment. Heavy-duty brakes excluded.",
+      "grade": "B",
+      "url": "https://charm.li/Dodge%20and%20Ram/2012/Grand%20Caravan%20V6-3.6L/Repair%20and%20Diagnosis/Brakes%20and%20Traction%20Control/Disc%20Brake%20System/Brake%20Caliper/Service%20and%20Repair/Removal%20and%20Replacement/Disc%20Brake%20Caliper%20-%20Installation/Front/",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-28"
+    },
+    "brakePiston": {
+      "title": "Dodge Canada · 2012 Grand Caravan specifications",
+      "section": "Brakes • front, p. 5",
+      "scope": "Canadian 302 mm rotor and single 66 mm piston option only. Confirm market and brake package. Excludes 330 mm equipment.",
+      "grade": "B",
+      "url": "https://www.fcapresskit.ca/2012/data/contents/Press-Releases/Dodge/Grand-Caravan/CN_2012_DG_GrCaravan_SP.pdf#page=5",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-28"
+    },
+    "rotor": {
+      "title": "DuraGo BR900524 · AutoPartsPrime listing",
+      "parts": [{"number":"BR900524","description":"DuraGo replacement rotor example · installed fit unknown","component":"front-left-rotor"}],
+      "section": "Vented front rotor • product specifications",
+      "scope": "2012 dodge grand caravan. Aftermarket sample only. 302 mm option only. Model dimensions do not establish OE fit or wear limits.",
+      "grade": "C",
+      "url": "https://www.autopartsprime.com/p/2012-dodge-grand-caravan-brake-disc",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-28"
+    },
     "layout": {
       "title": "Dodge · 2012 Grand Caravan specifications",
       "section": "Body, suspension, engine and transaxle",
