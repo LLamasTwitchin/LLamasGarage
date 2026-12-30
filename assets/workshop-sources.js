@@ -2,6 +2,30 @@
 (function(root){
   const records={
   "mazda": {
+    "pressureHold": {
+      "vehicle": "mazda-b4000-1994",
+      "title": "Service archive · B4000 fuel pressure retention",
+      "section": "Fuel Pressure Hold Inspection · steps 5–6",
+      "scope": "1994 B4000 2WD 4.0 OHV. Compare a professional hold-test record only. Fuel and ignition hazards require the full procedure.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-29",
+      "status": "Archive reviewed · installed equipment unconfirmed",
+      "url": "https://charm.li/Mazda/1994/B4000%202WD%20V6-4.0L%20OHV/Repair%20and%20Diagnosis/Powertrain%20Management/Fuel%20Delivery%20and%20Air%20Induction/Fuel%20Pump/Fuel%20Pressure/Testing%20and%20Inspection/Fuel%20Pressure%20Hold%20Inspection/"
+    },
+    "pressureLine": {
+      "vehicle": "mazda-b4000-1994",
+      "title": "Service archive · B4000 fuel line pressure",
+      "section": "Fuel Line Pressure Inspection · step 4",
+      "scope": "1994 B4000 2WD 4.0 OHV. The chart specifies a controlled test, not running pressure or a sender value.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-29",
+      "status": "Archive reviewed · installed equipment unconfirmed",
+      "url": "https://charm.li/Mazda/1994/B4000%202WD%20V6-4.0L%20OHV/Repair%20and%20Diagnosis/Maintenance/Tune-up%20and%20Engine%20Performance%20Checks/Fuel%20Pressure/Testing%20and%20Inspection/Fuel%20Line%20Pressure%20Inspection/"
+    },
     "fuelChart": {
       "title": "Service archive · B4000 fuel gauge",
       "section": "Fig. 12 · sheets 1–3, steps 1–9",
@@ -25,6 +49,7 @@
       "research": "Identify the fitted cluster and any wiring repairs before mapping terminals."
     },
     "tempChart": {
+      "vehicle": "mazda-b4000-1994",
       "title": "Service archive · B4000 temperature gauge",
       "section": "Temperature/oil gauge sheets 1–2 · flowcharts 1 and 2",
       "scope": "1994 B4000 2WD 4.0 OHV. Instrument gauge circuit only. Excludes the engine control ECT input.",
@@ -44,15 +69,47 @@
           "verified": false
         }
       ],
-      "conflict": "The archive introduction says Fig. 30 but the sheets say Fig. 20. Use the temperature/oil gauge chart heading and confirm the manual edition."
+      "conflict": "The introduction points to Fig. 30. The temperature and oil pressure gauge sheets are labeled Fig. 20.",
+      "review": {
+        "refs": ["gaugeArchive","instrumentManual"],
+        "needed": "Match the chart heading, edition and page in the original 1994 B4000 instrument manual. Do not choose a test by figure number alone."
+      }
+    },
+    "gaugeArchive": {
+      "vehicle": "mazda-b4000-1994",
+      "role": "comparison",
+      "compares": "tempChart",
+      "title": "Workshop Manuals · temperature gauge",
+      "section": "1994 B4000 2WD 4.0 OHV · page 2 of 5",
+      "scope": "The same page cites Fig. 30 above a Fig. 20 caption. This may be a copy of the same material. It cannot settle the numbering.",
+      "grade": "C",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-30",
+      "url": "https://workshop-manuals.com/mazda/b4000_2wd/v6-4.0l_ohv/engine_cooling_and_exhaust/cooling_system/temperature_gauge/component_information/technical_service_bulletins/page_2405/"
+    },
+    "instrumentManual": {
+      "vehicle": "mazda-b4000-1994",
+      "role": "comparison",
+      "compares": "tempChart",
+      "title": "Faxon · manual listing",
+      "section": "1994 Mazda B4000 · Body Electrical Troubleshooting Manual",
+      "scope": "Listing 999995094F94 includes instruments. The actual chart and edition remain unconfirmed.",
+      "grade": "C",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-30",
+      "url": "https://www.faxonautoliterature.com/1994-Mazda-Truck-Body-Electrical-Troubleshooting-Manual-Original-B2300-B3000-B4000"
     },
     "rearGear": {
+      "vehicle": "mazda-b4000-1994",
       "title": "MazdaPartsNow · 1994 B4000 rear axle",
       "section": "Rear axle diagram · 2, 5–14, 18, 20–24",
       "scope": "1994 4.0 L V6 · catalog alternatives across axle families. No installed ratio or limited-slip claim.",
       "grade": "C",
       "date": "Unknown",
-      "accessed": "2026-12-29",
+      "revision": "Unknown",
+      "accessed": "2026-12-30",
       "url": "https://www.mazdapartsnow.com/parts-list/1994-mazda-b4000/driveline-axles/rear-axle",
       "research": "Match the axle identification tag and current equipment to a build-specific parts record.",
       "parts": [
@@ -97,7 +154,29 @@
         {"diagram":24,"number":"ZZL0-27-120A","component":"pinion-flange","description":"Companion flange · 8.8 in","verified":false},
         {"diagram":24,"number":"ZZM0-27-020A","component":"pinion-flange","description":"Companion flange · 7.5 in","verified":false}
       ],
-      "conflict": "Reference 11 is a pinion-gear thrust washer. ZZM0-27-256 is noted 7.5 in ring gear and ZZM1-27-256 is noted 8.5 in ring gear. Other rows on the same diagram list 7.5 and 8.8 in parts and do not list an 8.5 in ring and pinion. Re-read 2026-12-29. Do not infer an installed gear size from either note."
+      "conflict": "Callout 11 groups thrust washer listings with a gear in a second catalog. The 8.5 in note differs from the 8.8 in gear set entries. Fitment is unresolved.",
+      "review": {
+        "refs": ["axleCatalog"],
+        "listings": [
+          {"number":"ZZM0-27-256","description":"Thrust washer · 7.5 in note","refs":["rearGear","axleCatalog"]},
+          {"number":"ZZM1-27-256","description":"Thrust washer · 8.5 in note","refs":["rearGear","axleCatalog"]},
+          {"number":"ZZM1-27-255","description":"Gear · 8.5 in note","refs":["axleCatalog"]}
+        ],
+        "needed": "Match the axle tag and differential type to a build-specific Mazda parts record. Keep the 8.5 and 8.8 in entries separate."
+      }
+    },
+    "axleCatalog": {
+      "vehicle": "mazda-b4000-1994",
+      "role": "comparison",
+      "compares": "rearGear",
+      "title": "Mazda Wholesale Direct · rear axle",
+      "section": "1994 B4000 · rear axle · callout 11",
+      "scope": "The catalog groups a gear and two washers under Pinion Gear. The notes distinguish them. The second washer appears as ZZM127256.",
+      "grade": "C",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-30",
+      "url": "https://www.mazdawholesaledirect.com/v/1994/mazda/b4000/universals-and-rear-axle--rear-axle"
     },
     "rearBrake": {
       "title": "MazdaPartsNow · 1994 B4000 rear brakes",
@@ -411,6 +490,9 @@
     },
     "heater": {
       "title": "Jeep bulletin 18-032-03",
+      "vehicle": "jeep-grand-cherokee-2004",
+      "revision": "18-032-03",
+      "accessed": "2026-12-29",
       "section": "Symptom and application",
       "scope": "Domestic ERH built before 2 June 2003 only",
       "grade": "B",
@@ -419,6 +501,31 @@
     }
   },
   "kia": {
+    "parkDraw": {
+      "vehicle": "kia-sorento-2011",
+      "title": "Service archive · Sorento battery",
+      "section": "Battery specifications · Parasitic Draw, limit and timing",
+      "scope": "2011 Sorento 2WD 2.4 L. Applies only to the archived parked-current test. Confirm the vehicle is asleep and the full procedure matches.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-29",
+      "status": "Archive reviewed · installed equipment unconfirmed",
+      "url": "https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/Starting%20and%20Charging/Battery/Specifications/"
+    },
+    "dtcIndex": {
+      "vehicle": "kia-sorento-2011",
+      "role": "code-index",
+      "title": "HyunData · Sorento XM diagnostic code index",
+      "section": "2011 G 2.4 DOHC · P0106, C1260, C1282, C1283 and C1513",
+      "scope": "The 2011 Sorento 2.4 L index lists code names only. It supplies no test procedure, limits, pins or calibration steps. Match the service chart to the market, engine, fuel system and control module.",
+      "grade": "C",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-30",
+      "status": "Code index only · diagnostic charts still required",
+      "url": "https://hyundata.net/kia/XM12/2011/80/DTC"
+    },
     "shiftDiagram": {
       "title": "Service archive · Sorento shift and key lock",
       "section": "SD452-1 and SD452-2 · solenoid branch and connector views",
@@ -595,7 +702,7 @@
     "stop": {
       "title": "Kia PS252 · stop switch",
       "section": "Page 1 • post-campaign special case",
-      "scope": "Only after SC098 with applicable switch",
+      "scope": "2011 XM after SC098 only. PS252 identifies 93810 3K300QQK as an older BL-only part. Exclude it from 2011 replacement candidates.",
       "grade": "A",
       "date": "2013-05",
       "url": "https://static.nhtsa.gov/odi/tsbs/2013/MC-10090438-5448.pdf#page=1"
@@ -637,6 +744,18 @@
     }
   },
   "chevy": {
+    "assistChart": {
+      "vehicle": "chevy-equinox-2012",
+      "title": "Service archive · Equinox brake assist",
+      "section": "Brake Booster Pump Motor Malfunction · Circuit/System Verification 1–2 and Testing",
+      "scope": "2012 Equinox FWD 2.4 L. Confirm electric vacuum pump equipment. The test covers the pump and relay circuit. It cannot establish relay interchange.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-29",
+      "status": "Archive reviewed · installed equipment unconfirmed",
+      "url": "https://charm.li/Chevrolet/2012/Equinox%20FWD%20L4-2.4L/Repair%20and%20Diagnosis/Brakes%20and%20Traction%20Control/Power%20Brake%20Assist/Testing%20and%20Inspection/Symptom%20Related%20Diagnostic%20Procedures/"
+    },
     "fanOperation": {
       "title": "Service archive · Equinox two-speed fan",
       "section": "2.4 L cooling fan · overview and low/high operation",
@@ -791,6 +910,18 @@
     }
   },
   "dodge": {
+    "chargingChart": {
+      "vehicle": "dodge-grand-caravan-2012",
+      "title": "Service archive · Grand Caravan charging",
+      "section": "Checking the Charging System Operation · sections 1–4",
+      "scope": "2012 Grand Caravan 3.6 L. For a qualified technician with the prescribed scan tool. Commanded output limits are specific to the test.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-29",
+      "status": "Archive reviewed · installed equipment unconfirmed",
+      "url": "https://charm.li/Dodge%20and%20Ram/2012/Grand%20Caravan%20V6-3.6L/Repair%20and%20Diagnosis/Powertrain%20Management/Computers%20and%20Control%20Systems/Testing%20and%20Inspection/Component%20Tests%20and%20General%20Diagnostics/Checking%20The%20Charging%20System%20Operation/"
+    },
     "blowerEnable": {
       "title": "Service archive · Grand Caravan rear blower",
       "section": "Rear blower motor · Operation",

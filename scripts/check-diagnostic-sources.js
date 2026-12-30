@@ -57,13 +57,20 @@ for(const id of Object.keys(setups)){
       assert.equal(r.vehicle,id);
       assert.equal(r.answer,answer);
       counts[r.status]++;
+      if(c.next[answer]){
+        const next=cfg.cases.find(row=>row.id===c.next[answer]);
+        assert(next&&next!==c&&next.evidence.unknown.status==='unresolved');
+      }
       if(!r.sections.length)continue;
       const key=r.sections[0].ref;
       assert(c.refs.includes(key));
+      for(const change of [{question:'edited'}, {[answer]:'different advice'}, {refs:[]}]){
+        assert.equal(diagnosticEvidence(id,{...c,...change},answer,cfg.sources).status,'incomplete');
+      }
       assert.equal(diagnosticEvidence('unrelated',c,answer,cfg.sources).sections.length,0);
       assert.equal(diagnosticEvidence(id,{...c,part:'wrong'},answer,cfg.sources).sections.length,0);
       assert.equal(diagnosticEvidence(id,{...c,title:'different'},answer,cfg.sources).sections.length,0);
-      for(const change of [{vehicle:'other'},{url:''},{section:''},{scope:''},{grade:'E'}]){
+      for(const change of [{vehicle:'other'},{role:'code-index'},{role:'comparison'},{url:''},{section:''},{scope:''},{grade:'E'},{scope:'other equipment'},{title:'different source'}]){
         const changed={...cfg.sources,[key]:{...cfg.sources[key],...change}};
         const bad=diagnosticEvidence(id,c,answer,changed);
         assert.equal(bad.status,'incomplete');assert.deepEqual(bad.sections,[]);
@@ -73,7 +80,107 @@ for(const id of Object.keys(setups)){
     }
   }
 }
-assert.deepEqual(counts,{conditional:21,missing:49,conflict:2});
+assert.deepEqual(counts,{conditional:30,missing:40,conflict:2});
 assert.equal(catalog('kia-sorento-2011').cases[2].evidence.yes.status,'missing');
 assert.equal(catalog('mazda-b4000-1994').cases[8].evidence.no.status,'conflict');
 console.log('Answer evidence checks passed across 36 cases');
+
+const cases52={
+  "mazda-b4000-1994": {
+    "4": [
+      "Hard start or lost prime",
+      "pump",
+      [
+        "pressureHold",
+        "pressureLine"
+      ]
+    ]
+  },
+  "jeep-grand-cherokee-2004": {
+    "1": [
+      "P0505 · immediate key-on",
+      "iac",
+      [
+        "idleChart"
+      ]
+    ],
+    "2": [
+      "P0161 · heater 2/2",
+      "o2-4",
+      [
+        "heater",
+        "heaterChart"
+      ],
+      [
+        "heaterChart"
+      ]
+    ]
+  },
+  "kia-sorento-2011": {
+    "1": [
+      "Reverse physically blocked · C1513 / P0504",
+      "shiftLock",
+      [
+        "brakeChart",
+        "signals"
+      ]
+    ],
+    "2": [
+      "Battery drain or jump required",
+      "battery",
+      [
+        "parkDraw"
+      ]
+    ]
+  },
+  "chevy-equinox-2012": {
+    "3": [
+      "Brake booster relay history",
+      "booster",
+      [
+        "assistChart"
+      ]
+    ]
+  },
+  "dodge-grand-caravan-2012": {
+    "2": [
+      "Charging warning",
+      "alternator",
+      [
+        "chargingChart"
+      ],
+      [
+        "chargingChart"
+      ]
+    ]
+  }
+};
+for(const [vehicle,rows] of Object.entries(cases52)){
+  const cfg=catalog(vehicle);
+  for(const [i,[title,part,yes,no=[]]] of Object.entries(rows)){
+    const row=cfg.cases[Number(i)-1];
+    assert.equal(row.title,title);
+    assert.equal(row.part,part);
+    for(const [answer,refs] of Object.entries({yes,no})){
+      assert.deepEqual(row.evidence[answer].sections.map(s=>s.ref),refs);
+      for(const key of refs){
+        const source=cfg.sources[key];
+        assert(source.url.includes('/'+vehicle.split('-').at(-1)+'/')||key==='heater');
+      }
+    }
+  }
+}
+const sorento=catalog('kia-sorento-2011');
+const mapCase=sorento.cases[2];
+assert.deepEqual(mapCase.refs,['dtcIndex']);
+assert.equal(sorento.sources.dtcIndex.role,'code-index');
+for(const c of sorento.cases.filter(c=>c.refs.includes('dtcIndex'))){
+  for(const answer of ['yes','no']){
+    assert.equal(c.evidence[answer].status,'missing');
+    assert.deepEqual(c.evidence[answer].sections,[]);
+  }
+}
+const archived=catalog('mazda-b4000-1994');
+const disputed=archived.cases[8];
+const noWarning={...archived.sources,tempChart:{...archived.sources.tempChart,conflict:null}};
+assert.equal(diagnosticEvidence(archived.id,disputed,'yes',noWarning).status,'conflict');

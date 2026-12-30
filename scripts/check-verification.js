@@ -35,11 +35,47 @@ for(const [id,p] of Object.entries(profiles)){
   assert.equal(v.search('','Missing assembly').length,m.missing);
   assert(v.search('wiring harness','Missing assembly').length);
   assert.equal(v.search('','Conflict').length,m.conflicts);
+  const reviews=v.exportData().conflictIndex;
+  assert.equal(reviews.length,cfg.make==='mazda'?2:0);
+  for(const review of reviews){
+    assert.equal(review.vehicle,id);
+    assert.equal(review.verified,false);
+    assert.equal(review.issue,cfg.sources[review.ref].conflict);
+    assert(review.needed&&review.refs[0]===review.ref);
+    for(const ref of review.refs.slice(1)){
+      const source=cfg.sources[ref];
+      assert.equal(source.compares,review.ref);
+      assert.equal(source.vehicle,id);
+      assert.equal(source.role,'comparison');
+      assert(source.date&&source.revision&&source.accessed&&source.url.startsWith('https://'));
+      assert(!source.parts&&!source.claims);
+    }
+  }
   assert(v.search('geometry','Research').length);
   assert.equal(v.search('1FAA-26-012','Catalog').length,cfg.make==='mazda'?1:0);
   if(cfg.make==='mazda'){
     assert(v.search('8.5','Conflict').length);
     assert.match(v.search('8.5','Conflict')[0].note,/thrust washer/);
+    const disputed=reviews.find(c=>c.ref==='rearGear').listings;
+    assert.deepEqual(disputed.map(d=>d.number),['ZZM0-27-256','ZZM1-27-256','ZZM1-27-255']);
+    assert.deepEqual(disputed[2].refs,['axleCatalog']);
+    for(const row of disputed){
+      assert.equal(row.verified,false);
+      assert.equal(v.search(row.number,'Catalog').length,0);
+      assert.equal(v.search(row.number.replace(/-/g,''),'Conflict')[0].ref,'rearGear');
+    }
+    assert.equal(v.search('999995094F94','Conflict')[0].ref,'tempChart');
+    assert.equal(v.search('Fig. 30 20','Conflict').length,1);
+    for(const change of [{vehicle:'other'},{compares:'tempChart'},{role:'code-index'},{url:'http://example.invalid'},{section:''}]){
+      const sources={...cfg.sources,axleCatalog:{...cfg.sources.axleCatalog,...change}};
+      const test=V.create(model,{...cfg,sources},p);
+      const row=test.exportData().conflictIndex.find(c=>c.ref==='rearGear');
+      assert.deepEqual(row.refs,['rearGear']);
+      assert.equal(row.listings.length,0);
+      assert.match(test.comparison('rearGear'),/View remaining record/);
+      assert(!test.comparison('rearGear').includes('Mazda Wholesale Direct'));
+      assert.equal(test.metrics.conflicts,m.conflicts);
+    }
     const catalog=v.exportData().candidates;
     const axle=catalog.filter(c=>c.ref==='rearGear');
     assert.equal(new Set(axle.map(r=>r.number)).size,22);
@@ -157,10 +193,17 @@ for(const [id,p] of Object.entries(profiles)){
     assert.equal(V.create(model,cfg,p).rotorChecks.filter(r=>!r.withinTolerance).length,1);
     rotor.renderedRotor.diameter-=1;
   }
+  const tally={conditional:0,missing:0,conflict:0,incomplete:0};
+  for(const row of index.branchIndex)tally[row.status]++;
+  assert.deepEqual(index.counts.answerCoverage,tally);
+  assert.equal(index.branchIndex.length,2*cfg.cases.length);
   assert.equal(index.hardware.length,v.search('','Hardware').length);
   for(const h of index.hardware){
     assert.equal(h.key,id+'/'+h.id);
     assert(model.items.has(h.parent));
+    assert.deepEqual(h.path,model.path(h.id).slice(0,-1));
+    assert(h.links.length>0);
+    assert(h.circuits.every(key=>cfg.circuits.some(c=>c.id===key&&h.links.some(k=>c.nodes.includes(k)))));
     assert(h.links.every(k=>model.items.has(k)));
     assert.equal(h.reuse,null);
   }
@@ -199,7 +242,7 @@ for(const [id,p] of Object.entries(profiles)){
       {requires:'unknown'},{conflict:true},{component:'foreign'},{allVariants:false},{verified:'true'}]){
       assert.equal(check(bad).metrics[key],0,key+JSON.stringify(bad));
     }
-    for(const bad of [{conflict:'test'},{vehicle:'wrong'},{requires:'other'},{url:''},{section:''},{grade:'C'}])
+    for(const bad of [{role:'comparison'},{role:'code-index'},{conflict:'test'},{vehicle:'wrong'},{requires:'other'},{url:''},{section:''},{grade:'C'}])
       assert.equal(check({},bad).metrics[key],0,key);
   }
   assert.equal(check({cavity:'9'}).metrics.verifiedTerminals,0);
@@ -223,6 +266,13 @@ function boltFixture(patch={},options=[],record={}){
   return V.create(production,cfg,mazdaProfile);
 }
 const equipment=[{vehicle:mazdaId,option:'test-driveline',confirmed:true,reference:'fixture only'}];
+for(const bad of [{conflict:'disputed'},{vehicle:'other'},{section:''},{url:'http://example.invalid'}]){
+  const app=boltFixture({},equipment,bad).operation('joint-bolt-1','joint');
+  assert.equal(app.verified,false);
+  assert.equal(app.available,false);
+  assert.equal(app.value,null);
+}
+assert.equal(boltFixture({value:'wrong value'},equipment).metrics.verifiedTorques,0);
 const scoped=boltFixture({},equipment);
 assert(scoped.operation('joint-bolt-1','joint').verified);
 assert(!scoped.operation('joint-bolt-2','joint').verified);

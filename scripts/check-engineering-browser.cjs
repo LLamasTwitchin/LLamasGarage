@@ -21,7 +21,7 @@ server.listen(0,'127.0.0.1',async()=>{
   const settle=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
   const capture=async(name,stage=false)=>{
     await settle();
-    if(!dir)return;
+    if(!dir||process.env.CAPTURE_PRESETS_ONLY&&!/-view-(frontAxle|rearAxle|gearbox)$/.test(name))return;
     const opts={path:path.join(dir,name+'.jpg'),quality:92};
     if(stage)await p.locator('.ws-stage').screenshot(opts);else await p.screenshot(opts);
   };
@@ -65,6 +65,17 @@ server.listen(0,'127.0.0.1',async()=>{
     for(const angle of ['quarter','rearQuarter','driver','passenger','front','rear','top','bottom','engine','interior','dashboard','frontAxle','rearAxle','gearbox','power']){
       await p.selectOption('#ws-camera',angle);
       assert(await p.evaluate(()=>model.parts.some(o=>o.visible)&&engine.pose().eye.every(Number.isFinite)));
+      if(angle==='frontAxle'||angle==='rearAxle'){
+        const end=angle==='frontAxle'?'front':'rear';
+        const visible=await p.evaluate(()=>[...new Set(model.parts.filter(o=>o.visible).map(o=>o.userData.owner))]);
+        for(const side of ['left','right']){
+          const tag=end+'-'+side;
+          if(make==='mazda'&&end==='rear')assert(visible.includes(tag+'-drum'));
+          else assert(visible.some(k=>k.startsWith(tag+'-')&&/brake|rotor|caliper/.test(k)),tag+' missing brake');
+          assert(!visible.some(k=>k.startsWith((end==='front'?'rear':'front')+'-'+side+'-')));
+        }
+        assert.equal(visible.includes('cv-left'),end==='front'&&['dodge','kia','chevy'].includes(make));
+      }
       await capture(make+'-view-'+angle,true);
     }
     const part=id===mazda?'rearAxle':'front-left-brake';

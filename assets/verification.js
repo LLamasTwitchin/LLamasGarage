@@ -119,10 +119,10 @@
     if(!index||rows?.length!==index.length)throw Error('Incomplete workshop directory');
     const items=new Map(),parts=[],world=new Map(),dimensions={};
     rows.forEach(([refs,specs,identityGrade,owned,hardware,rotorDimensions,role,z,top,parent,mates,access,renderedRotor],i)=>{
-      const [id,name]=index[i];
+      const [id,name,,assembly]=index[i];
       if(id==='body'&&Number.isFinite(top))dimensions.renderedHeight=top;
       if(Number.isFinite(z))world.set(id,{z});
-      items.set(id,{id,key:cfg.id+'/'+id,name,refs,specs,role,parent,mates,access,identityGrade,rotorDimensions,renderedRotor,hardware:hardware===1,fastener:hardware===2});
+      items.set(id,{id,key:cfg.id+'/'+id,name,refs,specs,role,parent:parent||assembly,mates,access,identityGrade,rotorDimensions,renderedRotor,hardware:hardware===1,fastener:hardware===2});
       if(owned)parts.push({userData:{owner:id}});
     });
     return {items,register:create({items,parts,world,dimensions},cfg,profile)};
@@ -132,7 +132,16 @@
     const owners=new Set(model.parts.map(o=>o.userData.owner));
     const records=new Map(), sources=cfg.sources;
     const inProfile=s=>s&&(!Object.hasOwn(s,'vehicle')||s.vehicle===profile.id);
-    const sourceGrade=key=>inProfile(sources[key])?sources[key].grade:undefined;
+    const background=s=>s?.role==='comparison'||s?.role==='code-index';
+    const sourceGrade=key=>inProfile(sources[key])&&!background(sources[key])?sources[key].grade:undefined;
+    // One scope check for card, pins, export, search and text-only mode.
+    function canDisplay(part,spec){
+      const s=sources[spec?.ref];
+      const known=cfg.specs.find(a=>a[0]===spec?.id);
+      return !!(known&&part.specs.includes(spec.id)&&part.refs.includes(spec.ref)&&
+        known[2]===spec.value&&known[3]===spec.ref&&inProfile(s)&&!background(s)&&documented(s.grade)&&!s.conflict&&
+        [s.scope,s.section,s.title,spec.value].every(v=>typeof v==='string'&&v.trim())&&/^https:\/\/[^/\s]+/.test(s.url));
+    }
     const referenced=Object.entries(sources).filter(([key])=>!['lift','cycle'].includes(key));
     const entries=[],numbers=new Set(),verifiedNumbers=new Set(),torques=new Set(),fasteners=new Set();
     const listed={fastener:fasteners,torque:torques,circuit:new Set(cfg.circuits.map(c=>c.id)),terminal:new Set(),dimension:new Set()};
@@ -190,7 +199,7 @@
     }
     for(const p of model.items.values()){
       if(p.key!==cfg.id+'/'+p.id)throw Error('Foreign component in evidence register');
-      const specs=p.specs.map(k=>cfg.specifications[k]).filter(s=>s&&documented(sourceGrade(s.ref)));
+      const specs=p.specs.map(k=>cfg.specifications[k]).filter(s=>canDisplay(p,s));
       const ref=p.refs.find(k=>matches[cfg.make]?.[k]?.test(p.id));
       let identity=sourceGrade(ref)||'UNKNOWN';
       if(cfg.make==='chevy'&&p.id==='transmission')identity='D'; // owner log, transmission tag open
@@ -224,9 +233,47 @@
     add('Research','Configuration',cfg.limit);
     add('Research','Geometry and location','Obtain dimensional drawings and measured mounting coordinates for this configuration.');
     add('Research','Circuits and connector terminals','Match a wiring diagram, connector faces and terminal assignments to the installed equipment.');
-    const candidates=[];
+    // Review-only listings describe a discrepancy. They have no modeled
+    // attachment or installed part number and never enter the candidate list.
+    const candidates=[],conflictIndex=[];
+    const validReference=s=>s?.vehicle===cfg.id&&documented(s.grade)&&s.title&&s.section&&s.scope&&
+      s.accessed&&/^https:\/\/[^/\s]+/.test(s.url);
+    function review(ref,s){
+      if(!s.review||!validReference(s))return;
+      const refs=[ref,...s.review.refs.filter(key=>{
+        const other=sources[key];
+        return validReference(other)&&other.role==='comparison'&&other.compares===ref;
+      })];
+      const listings=(s.review.listings||[]).filter(item=>item.refs.length&&item.refs.every(k=>refs.includes(k)))
+        .map(({number,description,refs})=>({number,description,refs,verified:false}));
+      conflictIndex.push({vehicle:cfg.id,ref,refs,listings,issue:s.conflict,needed:s.review.needed,verified:false});
+    }
+    function comparison(ref,expand=false){
+      const row=conflictIndex.find(c=>c.ref===ref);
+      if(!row)return '';
+      const items=row.listings.map(item=>'<li><span><b>'+esc(item.number)+'</b> '+esc(item.description)+
+        '</span><small>'+item.refs.map(k=>'['+(row.refs.indexOf(k)+1)+']').join(' ')+'</small></li>').join('');
+      const links=row.refs.map((key,i)=>{
+        const s=sources[key];
+        return '<div class="wv-citation"><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">['+(i+1)+'] '+
+          esc(s.title)+' ↗</a><small>'+esc(s.section)+'</small><div>'+esc(s.scope)+'</div>'+
+          '<small>'+esc(s.grade+' · Reviewed '+s.accessed)+'</small></div>';
+      }).join('');
+      const title=row.refs.length===1?'View remaining record':'Compare '+row.refs.length+' records';
+      return '<div class="wv-review" data-review="'+esc(ref)+'"><div>'+esc(row.issue)+'</div>'+
+        '<details'+(expand?' open':'')+'><summary>'+title+'</summary>'+
+        (items?'<ul aria-label="Disputed listings only">'+items+'</ul>':'')+links+
+        '<div class="wv-needed"><b>Evidence needed</b> '+esc(row.needed)+'</div></details></div>';
+    }
     for(const [key,s] of referenced){
-      if(s.conflict)add('Conflict',s.title,s.conflict,undefined,key);
+      if(!inProfile(s)||background(s)){
+        for(const item of s.parts||[])if(item.verified===true)reject(key,item,'Part source is out of scope');
+        continue;
+      }
+      if(s.conflict){
+        review(key,s);
+        add('Conflict',s.title,s.conflict,undefined,key);
+      }
       if(s.research)add('Research',s.title,s.research,undefined,key);
       for(const item of s.parts||[]){
         if(!item.number){
@@ -243,22 +290,24 @@
     }
     for(const s of Object.values(cfg.specifications)){
       const part=Array.from(model.items.values()).find(p=>p.specs.includes(s.id));
-      if(!part||!documented(sourceGrade(s.ref)))continue;
+      if(!part||!canDisplay(part,s))continue;
       const isTorque=/N·m\b/.test(s.value);
       if(isTorque)torques.add(s.id);
       const partNumber=['coilNo','railNo','guidePart'].includes(s.id);
       if(partNumber)numbers.add(s.value);
-      add(partNumber?'Catalog':isTorque?'Torque':'Specification',s.label,s.value+' · '+s.note,part.id,s.ref);
+      add(partNumber?'Catalog':isTorque?'Torque':'Specification',s.label,s.value+' · '+s.note+' · '+sources[s.ref].scope+' · Check application',part.id,s.ref);
     }
-    const branchIndex=[];
+    const branchIndex=[],coverage={conditional:0,missing:0,conflict:0,incomplete:0};
+    const checkAnswer=root.WorkshopData.diagnosticEvidence;
     for(const c of cfg.cases){
       const details=[];
       for(const answer of ['yes','no']){
-        const row=c.evidence?.[answer];
+        const row=checkAnswer(cfg.id,c,answer,sources);
         const valid=row&&row.vehicle===cfg.id&&row.caseId===c.id&&row.part===c.part&&row.answer===answer;
         const status=valid?row.status:'missing',sections=valid?row.sections:[];
+        coverage[status]++;
         details.push(answer+' '+status);
-        branchIndex.push({vehicle:cfg.id,caseId:c.id,part:c.part,answer,status,sections,verified:false});
+        branchIndex.push({vehicle:cfg.id,caseId:c.id,part:c.part,answer,status,sections,nextCase:c.next?.[answer]||null,verified:false});
       }
       // A case-level source does not establish both answers.
       add('Diagnostic',c.title,c.question+' · '+details.join(' · '),onDrawing(c.part),undefined,c.id);
@@ -281,7 +330,8 @@
       const circuit=cfg.circuits.find(c=>c.id===(kind==='terminal'?claim.circuit:key)&&c.source===ref&&c.nodes.includes(component));
       const matched=listed[kind].has(listedKey)&&(
         kind==='torque'||kind==='fastener'
-          ?part.specs.includes(key)&&cfg.specifications[key]?.ref===ref&&part.refs.includes(ref)&&(kind!=='fastener'||part.fastener)
+          ?canDisplay(part,cfg.specifications[key])&&cfg.specifications[key]?.ref===ref&&
+            (kind!=='torque'||claim.value===undefined||claim.value===cfg.specifications[key].value)&&(kind!=='fastener'||part.fastener)
         :kind==='circuit'?!!circuit
         :kind==='terminal'?!!circuit&&typeof claim.connector==='string'&&!!claim.connector.trim()&&
           typeof claim.cavity==='string'&&!!claim.cavity.trim()&&key===claim.connector+':'+claim.cavity
@@ -302,7 +352,7 @@
     // statements on the diagram and node to which they actually apply.
     const circuitIndex=cfg.circuits.map(c=>{
       const source=sources[c.source];
-      const rows=(source?.claims||[]).filter(k=>k.vehicle===cfg.id&&inProfile(source)&&
+      const rows=(source?.claims||[]).filter(k=>k.vehicle===cfg.id&&inProfile(source)&&!background(source)&&
         c.nodes.includes(k.component)&&((k.kind==='circuit'&&k.key===c.id)||
         (k.kind==='terminal'&&k.circuit===c.id&&k.connector&&k.cavity&&k.key===k.connector+':'+k.cavity)));
       return {id:c.id,source:c.source||null,section:source?.section||null,
@@ -322,11 +372,12 @@
         if(component.refs.includes(ref)||specs.length||candidates.some(c=>c.ref===ref&&c.component===component.id))components.push(component.id);
         for(const key of specs){
           const spec=cfg.specifications[key];
-          const check=confirmed.has(JSON.stringify([ref,'torque',component.id,key]));
+          const available=canDisplay(component,spec);
+          const check=available&&confirmed.has(JSON.stringify([ref,'torque',component.id,key]));
           const status=check?'Verified for this component':s.conflict?'Unresolved source conflict':
-            !inProfile(s)?'Vehicle mismatch':s.grade!=='A'?'Reference only · direct evidence required':
+            !inProfile(s)?'Vehicle mismatch':!available?'Reference incomplete or inconsistent':s.grade!=='A'?'Reference only · direct evidence required':
             'Reference only · application unconfirmed';
-          const row={component:component.id,key,ref,label:spec.label,value:spec.value,scope:s.scope,
+          const row={component:component.id,key,ref,label:spec.label,value:available?spec.value:null,available,scope:s.scope,
             section:s.section,grade:s.grade,status,verified:check};
           applications.push(row);
           add('Application',component.name+' · '+spec.label,status+' · '+s.scope+' · '+spec.note,component.id,ref);
@@ -336,6 +387,7 @@
       const cases=cfg.cases.filter(c=>c.refs.includes(ref)).map(c=>c.id);
       const apps=applications.filter(a=>a.ref===ref);
       sourceIndex.push({ref,components,operations:apps.map(a=>({component:a.component,key:a.key})),circuits:links,cases,
+        role:s.role||null,compares:s.compares||null,
         section:s.section,scope:s.scope,grade:s.grade,edition:s.date,reviewed:s.accessed||cfg.accessed,url:s.url});
       add('Source',s.title,s.section+' · '+s.scope+' · '+components.length+' related components · '+apps.length+
         ' applications · '+links.length+' circuits · '+cases.length+' diagnostic cases · Reviewed '+(s.accessed||cfg.accessed),undefined,ref);
@@ -346,10 +398,16 @@
       if(!part.fastener&&!part.hardware)continue;
       const ops=applications.filter(a=>a.component===part.id);
       const links=(part.mates||[]).filter(k=>model.items.has(k));
-      const bulletin=cfg.make==='mazda'&&ops.find(a=>a.ref==='joint'&&
+      const bulletin=cfg.make==='mazda'&&ops.find(a=>a.available&&a.ref==='joint'&&
         ((a.key==='joint'&&/^joint-bolt-[1-4]$/.test(part.id))||(a.key==='yoke'&&part.id==='yoke-nut')));
       const step=bulletin?(bulletin.key==='joint'?10:8):null;
-      const item={id:part.id,key:cfg.id+'/'+part.id,name:part.name,parent:part.parent||null,links,
+      const path=[];
+      for(let key=part.parent;key;key=model.items.get(key).parent){
+        if(!model.items.has(key)||path.includes(key)||key===part.id)throw Error('Invalid hardware path '+part.id);
+        path.unshift(key);
+      }
+      const circuits=cfg.circuits.filter(c=>links.some(k=>c.nodes.includes(k)&&!['battery','ground','distribution'].includes(k))).map(c=>c.id);
+      const item={path,circuits,id:part.id,key:cfg.id+'/'+part.id,name:part.name,parent:part.parent||null,links,
         role:part.role,access:part.access||null,applications:ops.map(a=>a.key),
         location:grade(part.id,'location'),geometry:grade(part.id,'geometry'),
         thread:null,length:null,socket:null,reuse:null,sequence:null,
@@ -359,7 +417,8 @@
       const parent=model.items.get(item.parent)?.name||'Parent unknown';
       const summary=step?'Mazda 03-001/99 · step '+step+' · '+item.scope:
         ops.length?'Listed service data · check application':'No listed tightening operation';
-      add('Hardware',part.name,parent+' · '+summary,part.id,bulletin?.ref||ops[0]?.ref);
+      const gap=ops.some(a=>a.available&&torques.has(a.key))?'':' · Torque unknown';
+      add('Hardware',part.name,parent+' · '+summary+gap+' · '+links.map(k=>model.items.get(k).name).join(', '),part.id,bulletin?.ref||ops[0]?.ref);
     }
     const components=Array.from(owners).sort();
     for(const id of components){
@@ -379,7 +438,7 @@
       verifiedFasteners:verified.fastener.size,verifiedTorques:verified.torque.size,verifiedPartNumbers:verifiedNumbers.size,
       verifiedCircuits:verified.circuit.size,verifiedTerminals:verified.terminal.size,verifiedDimensions:verified.dimension.size,
       terminals:listed.terminal.size,dimensions:listed.dimension.size,
-      diagnostics:cfg.cases.length,sources:countUnique(referenced.map(([,s])=>(s.url||'').split('#')[0])),
+      diagnostics:cfg.cases.length,answerCoverage:coverage,sources:countUnique(referenced.map(([,s])=>(s.url||'').split('#')[0])),
       research:countKind('Research'),conflicts:countKind('Conflict'),blocked:rejected.length
     };
     let state,query='',category='all';
@@ -398,13 +457,16 @@
       return entries.filter(e=>{
         if(kind!=='all'&&e.kind!==kind)return false;
         if(e.kind==='Component'&&state.grade!=='all'&&grade(e.id,state.field)!==state.grade)return false;
-        const text=[e.kind,e.name,e.note,e.id,e.ref,sources[e.ref]?.title,sources[e.ref]?.section,sources[e.ref]?.scope,e.note.includes('Unknown')?'missing':''].join(' ').toLowerCase();
+        const review=e.kind==='Conflict'&&conflictIndex.find(c=>c.ref===e.ref);
+        const extra=review?[review.needed,...review.refs.flatMap(k=>[sources[k].title,sources[k].scope,sources[k].section]),
+          ...review.listings.flatMap(item=>[item.number,item.number.replace(/-/g,''),item.description])]:[];
+        const text=[e.kind,e.name,e.note,e.id,e.ref,sources[e.ref]?.title,sources[e.ref]?.section,sources[e.ref]?.scope,e.note.includes('Unknown')?'missing':'',...extra].join(' ').toLowerCase();
         return terms.every(t=>text.includes(t));
       });
     }
     // Only public technical records are included. Never include saved observations or notes.
     function exportData(){
-      return {vehicle:cfg.id,application:cfg.config,limitations:cfg.limit,counts:metrics,measurements,rejected,applications,sourceIndex,candidates,hardware,rotorChecks,circuitIndex,
+      return {vehicle:cfg.id,application:cfg.config,limitations:cfg.limit,counts:metrics,measurements,rejected,applications,sourceIndex,conflictIndex,candidates,hardware,rotorChecks,circuitIndex,
         evidenceFields:fields,confidence:labels,components:components.map(id=>{
           const p=model.items.get(id);
           return {id,name:p.name,grades:records.get(id),references:p.refs,specifications:p.specs};
@@ -421,12 +483,24 @@
       ];
       const links=[...(m.blocked?[['Blocked','Blocked claims',m.blocked]]:[]),['Missing assembly','Missing assemblies',m.missing],['Research','Open research',m.research],
         ['Conflict','Conflicts',m.conflicts],['Diagnostic','Diagnostic cases',m.diagnostics],['Source','Source sections',sourceIndex.length],['Application','Part applications',applications.length],['Hardware','Hardware instances',hardware.length]];
+      const categories={conditional:'Check fitment',missing:'Chart needed',conflict:'Conflict',incomplete:'Incomplete'};
+      const groups=Object.entries(coverage).filter(([key,n])=>key!=='incomplete'||n);
+      const byCase=new Map(cfg.cases.map(c=>[c.id,c]));
+      const answerRows=branchIndex.map(row=>{
+        const c=byCase.get(row.caseId);
+        return '<button type="button" class="wv-route" data-support="'+row.status+'" data-diagnostic="'+esc(c.id)+'" data-kind="Diagnostic"><span>'+esc(c.title)+'</span><b>'+row.answer+' · '+categories[row.status]+'</b></button>';
+      }).join('');
       container.innerHTML=`
         <section class="wv" aria-label="Vehicle verification dashboard">
           <div class="wv-eyebrow">${esc(cfg.name)}</div>
           <h2>Verification</h2>
           <dl class="wv-total">${tiles.map(([n,title])=>'<div><dt>'+title+'</dt><dd>'+n+'</dd></div>').join('')}</dl>
           <div class="wv-caption">Documented identities can have estimated geometry. Counts cover this model only.</div>
+          <section class="wv-coverage" aria-label="Diagnostic answers">
+            <h3>Diagnostic answers <span>${branchIndex.length} total</span></h3>
+            <div class="wv-counts">${groups.map(([key,n])=>'<button type="button" data-support="'+key+'" data-coverage="'+key+'" aria-expanded="false" aria-controls="wv-routes" '+(n?'':'disabled')+'><b>'+n+'</b>'+categories[key]+'</button>').join('')}</div>
+            <div id="wv-routes" hidden><p>Choose a case to review both answers. No diagnosis is confirmed.</p>${answerRows}</div>
+          </section>
           <details class="wv-equipment"><summary>Installed equipment</summary>
             <p>Record what you found on this vehicle and how you checked it. Leave uncertain details blank. Omit VINs and personal information.</p>
             <p>Anyone using this browser profile can see these notes. They stay out of shared links, evidence exports and public grades.</p>
@@ -493,7 +567,8 @@
           const title=e.id?'<button type="button" data-wv-pick="'+esc(e.id)+'" data-route="'+esc(e.route)+'" data-kind="'+esc(e.kind)+'">'+esc(e.name)+' <span aria-hidden="true">›</span></button>':'<strong>'+esc(e.name)+'</strong>';
           const s=e.ref&&sources[e.ref];
           const link=s&&/^https:\/\//.test(s.url)?'<a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.grade+' · '+s.section)+' ↗</a>':'';
-          return '<article><small>'+esc(e.kind)+'</small>'+title+'<div>'+esc(e.note)+'</div>'+link+'</article>';
+          const review=e.kind==='Conflict'&&comparison(e.ref,!!query.trim());
+          return '<article><small>'+esc(e.kind)+'</small>'+title+(review||'<div>'+esc(e.note)+'</div>'+link)+'</article>';
         }).join('')+(hits.length>limit?'<button type="button" class="wv-more">More records</button>':'');
       }
       function refresh(){
@@ -523,7 +598,15 @@
         const b=event.target.closest('button');
         if(!b)return;
         const {wvPick,wvGrade,wvKind}=b.dataset;
-        if(wvPick){
+        if(b.dataset.coverage){
+          const open=b.getAttribute('aria-expanded')!=='true';
+          for(const chip of panel.querySelectorAll('[data-coverage]'))chip.setAttribute('aria-expanded',String(open&&chip===b));
+          for(const row of panel.querySelectorAll('.wv-route'))row.hidden=row.dataset.support!==b.dataset.coverage;
+          $('#wv-routes').hidden=!open;
+        }else if(b.dataset.diagnostic){
+          const c=byCase.get(b.dataset.diagnostic);
+          if(c)pick(c.part,'Diagnostic',c.id);
+        }else if(wvPick){
           if(grade(wvPick,state.field)!==state.grade&&state.grade!=='all'){
             state.grade='all';apply(state.field,state.grade,state.overlay);
           }
@@ -545,7 +628,7 @@
       };
       refresh();
     }
-    return {render,grade,metrics,records,settings,reset,search,exportData,operation,candidates,hardware,rotorChecks,circuitIndex};
+    return {render,grade,metrics,records,settings,reset,search,exportData,operation,candidates,hardware,rotorChecks,circuitIndex,comparison};
   }
   root.WorkshopVerification={create,fromDirectory,colors,fields,labels};
   if(typeof module!=='undefined')module.exports=root.WorkshopVerification;

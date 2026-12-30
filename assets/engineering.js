@@ -45,14 +45,7 @@
     for(const p of items.values()){
       const id=p.id;
       if(p.fastener||p.hardware){
-        const pair=p.mates?.length?p.mates:
-          id.startsWith('rail-bolt-')?['ignitionPack','head']:
-          id.startsWith('throttle-bolt-')?['throttle','intake']:
-          id.startsWith('coil-bolt-')?[p.parent,'head']:
-          id==='sub-bolt'?['frontAxle','body']:
-          id==='mount-bolt'?['mount','transmission']:
-          id==='clamp-nut'?['negative','battery']:[p.parent];
-        p.mates=[...new Set(pair)].filter(k=>k!==id);
+        if(!p.mates?.length)throw Error('Missing model attachment '+id);
         for(const k of p.mates){
           connect(id,k,'attachment',id);
           if(!mounts.has(k))mounts.set(k,[]);

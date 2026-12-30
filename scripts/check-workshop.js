@@ -60,10 +60,11 @@ for(const [id,profile] of Object.entries(profiles)){
   for(let i=0;i<=5;i++)model.spread(.76,i,'vehicle');
   model.spread(0,5,'vehicle');
   for(const n of nodes)assert(position(n).distanceTo(model.world.get(n.id))<1e-6);
-  index[id]=nodes.map(n=>[n.id,n.name,n.specs.map(key=>cfg.specifications[key].value).concat(n.role.match(/\b[0-9]{7,8}[A-Z]{2}\b/g)||[]).join(' ')]);
+  index[id]=nodes.map(n=>[n.id,n.name,n.specs.map(key=>cfg.specifications[key].value).concat(n.role.match(/\b[0-9]{7,8}[A-Z]{2}\b/g)||[]).join(' '),n.parent]);
   // Low-memory evidence directory for devices without WebGL. Derive ownership
   // and references from the same graph used by the 3D renderer.
   const owners=new Set(model.parts.map(m=>m.userData.owner));
+  for(const n of nodes)if(n.fastener||n.hardware)assert(n.mates?.length&&n.mates.every(k=>model.items.has(k)),n.id+' must have connections before the 3D graph is opened');
   directory[id]=nodes.map(n=>[n.refs,n.specs,n.identityGrade||'',Number(owners.has(n.id)),n.fastener?2:n.hardware?1:0,n.rotorDimensions||null,n.role,
     ...(n.renderedRotor?[null,null,null,null,null,n.renderedRotor]:n.fastener||n.hardware?[null,null,n.parent,n.mates||[],n.access||null]:n.id==='body'?[null,shell.renderedHeight]:/^(front|rear)(Axle|-(left|right)-wheel)$/.test(n.id)?[model.world.get(n.id).z]:[])]);
   indexEvidence[id]=require('../assets/verification.js').create(model,cfg,profile).exportData();

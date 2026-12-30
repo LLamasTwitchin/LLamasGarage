@@ -154,21 +154,44 @@
       '<p>'+esc(status)+'</p>'+row.statements.map(s=>'<p>'+esc(s)+'</p>').join('')+
       row.terminals.map(t=>'<div class="ws-source ws-terminal"><b>'+esc(t.connector+' · '+t.cavity)+'</b><small>'+
         (t.verified?'Verified terminal':'Reference only · check connector view')+'</small><p>'+esc(t.description)+'</p></div>').join('')+
-      (row.conflict?'<p class="ws-warn">'+esc(row.conflict)+'</p>':'')+'<small>'+esc(row.section)+'</small>');
+      (book.comparison(row.source)||(row.conflict?'<p class="ws-warn">'+esc(row.conflict)+'</p>':''))+'<small>'+esc(row.section)+'</small>');
+  }
+  // The same record and component links are used by both renderers.
+  function specCard(p,key,book){
+    const spec=cfg.specifications[key],app=book.operation(p.id,key);
+    if(!app?.available)return '<div class="ws-warn">'+esc(spec?.label||key)+' · Value withheld. '+esc(app?.status||'Missing component reference')+'</div>';
+    const ref=cfg.sources[app.ref];
+    return '<div class="ws-spec"><small>'+esc(app.label)+'</small><strong>'+esc(app.value)+'</strong><p>'+esc(spec.note)+'</p><small class="ws-app-status">'+esc(app.status)+'</small><p>'+esc(app.scope)+'</p><a href="'+esc(ref.url)+'" target="_blank" rel="noopener noreferrer">'+esc(app.grade+' · '+app.section)+' ↗</a></div>';
   }
   function hardwareRecord(p,book,items){
     const item=book.hardware.find(row=>row.id===p.id);
     if(!item)return '';
-    const fields=[
-      ['Parent assembly',items.get(item.parent)?.name],
-      ['Model connections',item.links.map(k=>items.get(k)?.name).join(', ')],
-      ['Access',item.access],['Tool',item.tool],['Thread',item.thread],
-      ['Length',item.length],['Socket',item.socket],['Reuse or replace',item.reuse],['Tightening order',item.sequence]
-    ];
+    const jump=id=>'<button type="button" data-hw-pick="'+esc(id)+'">'+esc(items.get(id).name)+' <span aria-hidden="true">›</span></button>';
+    const known=[['Access',item.access],['Tool',item.tool],['Thread',item.thread],['Length',item.length],
+      ['Socket',item.socket],['Reuse or replace',item.reuse],['Tightening order',item.sequence]];
+    const gaps=known.filter(([,v])=>!v).map(([label])=>label.toLowerCase());
     const ref=item.sourceStep?'<a href="'+esc(cfg.sources.joint.url)+'" target="_blank" rel="noopener noreferrer">Mazda bulletin 03-001/99 · step '+item.sourceStep+' ↗</a><p>'+esc(item.scope)+' · equipment unconfirmed</p>':'';
-    return '<details class="ws-hardware-record"><summary>Hardware record · '+esc(item.id)+'</summary>'+ref+
-      '<dl>'+fields.map(([name,value])=>'<dt>'+name+'</dt><dd>'+esc(value||'Unknown')+'</dd>').join('')+
-      '</dl><small>Estimated connections and locations. Model numbers do not indicate removal or tightening order.</small></details>';
+    const map=item.sourceStep===10?'<div class="ws-seat-map" role="group" aria-label="Coupling bolt positions viewed from the rear">'+
+      [1,3,2,4].map(n=>{
+        const key='joint-bolt-'+n;
+        return '<button type="button" data-hw-pick="'+key+'" aria-label="Inspect coupling bolt '+n+'" aria-pressed="'+(p.id===key)+'">'+n+'</button>';
+      }).join('')+'<span>Rear view<br>Model only</span></div>':'';
+    const path=item.path.map(jump).join('');
+    const mates=item.links.filter(id=>!item.path.includes(id)).map(jump).join('');
+    const branches=item.circuits.map(id=>cfg.circuits.find(c=>c.id===id)).filter(Boolean);
+    const routes=branches.map(c=>'<button type="button" data-hw-path="'+esc(c.id)+'">'+esc(c.name)+' ›</button>').join('');
+    return '<details class="ws-hardware-record"><summary>Hardware record · '+esc(item.id)+'</summary>'+map+
+      '<div class="ws-attach"><b>Model function</b><p>'+esc(item.role)+'</p></div>'+ref+
+      '<dl><dt>Assembly path</dt><dd class="ws-hw-list">'+path+'</dd>'+
+      (mates?'<dt>Model connections</dt><dd class="ws-hw-list">'+mates+'</dd>':'')+
+      (routes?'<dt>Related circuits · conceptual</dt><dd class="ws-hw-list">'+routes+'</dd>':'')+
+      known.filter(([,v])=>v).map(([name,value])=>'<dt>'+name+'</dt><dd>'+esc(value)+'</dd>').join('')+
+      (gaps.length?'<dt>Unknown</dt><dd>'+esc(gaps.join(' · '))+'</dd>':'')+
+      '</dl><small>Estimated locations and thread detail. Numbers identify model positions only. Use the complete service procedure for any work.</small></details>';
+  }
+  function nextCase(c,choice){
+    const target=cfg.cases.find(row=>row.id===c.next?.[choice]);
+    return target?'<button type="button" class="ws-next" data-follow="'+esc(target.id)+'">Related check · '+esc(target.title)+' ›</button>':'';
   }
   function inspection(p){
     const links=graph.edges.get(p.id)||[];
@@ -187,7 +210,7 @@
     html+='</div>';
     if(state.multi.size)html+=header('Pinned parts',Array.from(state.multi,k=>{
       const n=model.items.get(k);
-      return button('pick',n.name,k,'ws-related')+'<small>'+esc(n.specs.map(v=>cfg.specifications[v].label+' · '+cfg.specifications[v].value).join(' / ')||'Specification unknown')+'</small>';
+      return button('pick',n.name,k,'ws-related')+(n.specs.length?n.specs.map(key=>specCard(n,key,register)).join(''):'<small>Specification unknown</small>');
     }).join(''));
     if(p.quantity)html+='<p>Referenced quantity · '+esc(p.quantity)+'</p>';
     if(p.rotationAxis)html+='<p>Model rotation axis · '+esc(p.rotationAxis)+'</p>';
@@ -197,6 +220,8 @@
       if(p.mates?.length)html+='<small>Connected parts appear in teal when visible with the evidence overlay off.</small>';
       if(steps.length&&(p.id==='yoke-nut'||p.id.startsWith('joint-bolt-')))html+=button('service','Bulletin sequence',p.id==='yoke-nut'?'2':'5');
     }
+    const adjacent=model.context.get(p.id);
+    if(adjacent?.length)html+=header('Related wheel and drive parts',adjacent.map(k=>button('pick',model.items.get(k).name,k,'ws-related')).join(''));
     const unique=[...new Set(links.map(e=>e.id))];
     if(unique.length)html+=header('Connected components',unique.map(id=>button('pick',model.items.get(id).name,id,'ws-related')).join(''));
     return html;
@@ -286,8 +311,16 @@
     out.innerHTML=html||'<p class="ws-empty">'+(query?'No matches. Try P0505 or bolt.':filter==='tasks'?'Use Checklist in Inspect to add a repair item.':'Use Save in Inspect to keep a part here.')+'</p>';
     for(const b of all('[data-act=filter]'))b.setAttribute('aria-pressed',String(b.dataset.value===filter));
   }
+  function casePrompt(c,book=register){
+    const index=c.refs.map(key=>cfg.sources[key]).find(s=>s?.role==='code-index'&&s.vehicle===cfg.id);
+    const limit=index?'<div class="ws-warn ws-code-limit"><b>Code lookup only</b> '+esc(index.scope)+'</div>':'';
+    // Only a chart tied to an answer can put a conflict above the question.
+    const disputed=new Set(['yes','no'].flatMap(answer=>c.evidence[answer].sections
+      .filter(s=>s.conflict).map(s=>s.ref)));
+    return limit+[...disputed].map(k=>book.comparison(k)).join('')+'<p>'+esc(c.question)+'</p>';
+  }
   function branchEvidence(c,choice){
-    const record=c.evidence?.[choice];
+    const record=WorkshopData.diagnosticEvidence(cfg.id,c,choice,cfg.sources);
     const status=record?.status||'missing';
     const text={
       unresolved:'Answer unknown. Both branches remain open.',
@@ -302,12 +335,24 @@
     const label={conditional:'Check fitment',missing:'Chart needed',conflict:'Source conflict',incomplete:'Check source',unresolved:'Unresolved'};
     return '<div class="ws-branch-evidence" data-support="'+esc(status)+'"><b>'+esc(label[status]||label.missing)+'</b><small>'+esc(text[status]||text.missing)+'</small>'+sections+'</div>';
   }
-  function branchComparison(c){
-    return ['yes','no'].map(k=>'<p><b>'+ (k==='yes'?'Yes':'No') +'</b> · '+esc(c[k])+'</p>'+branchEvidence(c,k)).join('');
+  function branchComparison(c,follow=false){
+    return ['yes','no'].map(k=>'<p><b>'+ (k==='yes'?'Yes':'No') +'</b> · '+esc(c[k])+'</p>'+branchEvidence(c,k)+(follow?nextCase(c,k):'')).join('');
+  }
+  function catalogCard(id,book){
+    const alternatives=book.candidates.filter(c=>c.component===id);
+    if(!alternatives.length)return '';
+    const refs=[...new Set(alternatives.map(c=>c.ref))];
+    return header('Catalog candidates','<p>Installed part number unconfirmed. Match the vehicle and equipment before selecting a replacement.</p>'+
+      alternatives.map(c=>'<div class="ws-source"><b>'+esc(c.number)+'</b><div>'+esc(c.label)+'</div></div>').join('')+
+      refs.map(k=>{
+        const s=cfg.sources[k];
+        return '<div class="ws-source"><a target="_blank" rel="noopener noreferrer" href="'+esc(s.url)+'">'+esc(s.title)+' ↗</a><small>'+esc(s.grade+' · '+s.section)+'</small></div>'+
+          (book.comparison(k)||(s.conflict?'<details><summary>Catalog conflict</summary><p>'+esc(s.conflict)+'</p></details>':''));
+      }).join(''));
   }
   function sources(keys){
     return Array.from(new Set(keys)).map(key=>{
-      const r=cfg.sources[key];if(!r)return '';
+      const r=cfg.sources[key];if(!r||r.vehicle&&r.vehicle!==cfg.id||!/^https:\/\//.test(r.url))return '';
       return '<div class="ws-source"><a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.title)+' ↗</a><div>'+esc(r.section)+'</div><small>'+esc(r.grade+' · '+cfg.grades[r.grade]+' · '+r.scope)+'</small><small>Edition '+esc(r.date)+(key==='shift'?' · inherited link, access unconfirmed':' · reviewed '+esc(r.accessed||cfg.accessed))+'</small></div>';
     }).join('');
   }
@@ -351,9 +396,9 @@
       const c=currentCase;
       html+='<p>'+esc(cfg.config)+'</p>';
       html+='<div class="ws-warn">'+esc(cfg.danger)+'</div>';
-      html+=header('Evidence check', '<h3>'+esc(c.title)+'</h3><p>'+esc(c.question)+'</p>');
+      html+=header('Evidence check', '<h3>'+esc(c.title)+'</h3>'+casePrompt(c));
       html+='<div class="ws-inline">'+button('answer','Yes','yes')+button('answer','No','no')+button('answer','Unknown','unknown')+'</div>';
-      if(answer)html+=header('Next check · '+answer,'<p>'+esc(answer==='unknown'?'Keep both possibilities open. Save the circumstances and retrieve the applicable service chart before testing.':c[answer])+'</p>'+branchEvidence(c,answer));
+      if(answer)html+=header('Next check · '+answer,'<p>'+esc(answer==='unknown'?'Keep both possibilities open. Save the circumstances and retrieve the applicable service chart before testing.':c[answer])+'</p>'+branchEvidence(c,answer)+nextCase(c,answer));
       html+=header('Next decision',answer&&answer!=='unknown'?'<p>Does independent evidence support this branch?</p><div class="ws-inline">'+button('confirm','Yes','yes')+button('confirm','No','no')+button('confirm','Unknown','unknown')+'</div><p id="ws-decision" role="status"></p>':'<p>Answer the evidence check first. An unknown result leaves both branches open.</p>');
       html+='<details class="ws-compare"'+(answer?'':' open')+'><summary>Compare both branches</summary>'+branchComparison(c)+'</details>';
       html+=header('Evidence and tools','<p>Record symptoms and freeze-frame data where available. Use a compatible scanner, the exact service chart and a qualified technician for loaded tests. No fault is confirmed by a code alone.</p>');
@@ -386,20 +431,9 @@
       if(aliases[id])html+='<small>Also indexed under '+esc(aliases[id])+'</small>';
       html+='<p>'+esc(p.role)+'</p><div class="ws-inline">'+button('focus','Focus')+button('isolate',state.isolated===id?'Show all':'Isolate')+button('sub','Explode group')+button('hide',state.hidden.has(id)?'Show':'Hide',id)+'</div>';
       html+=inspection(p);
-      const alternatives=register.candidates.filter(c=>c.component===id);
-      if(alternatives.length){
-        const refs=[...new Set(alternatives.map(c=>c.ref))];
-        html+=header('Catalog candidates','<p>Installed part number unconfirmed. Match the vehicle and equipment before selecting a replacement.</p>'+
-          alternatives.map(c=>'<div class="ws-source"><b>'+esc(c.number)+'</b><div>'+esc(c.label)+'</div></div>').join('')+
-          refs.map(k=>{
-            const s=cfg.sources[k];
-            return '<div class="ws-source"><a target="_blank" rel="noopener noreferrer" href="'+esc(s.url)+'">'+esc(s.title)+' ↗</a><small>'+esc(s.grade+' · '+s.section)+'</small></div>'+
-              (s.conflict?'<details><summary>Catalog conflict</summary><p>'+esc(s.conflict)+'</p></details>':'');
-          }).join(''));
-      }
+      html+=catalogCard(id,register);
       if(p.specs.length)for(const k of p.specs){
-        const spec=cfg.specifications[k],ref=cfg.sources[spec.ref],app=register.operation(p.id,k);
-        html+='<div class="ws-spec"><small>'+esc(spec.label)+'</small><strong>'+esc(spec.value)+'</strong><p>'+esc(spec.note)+'</p><small class="ws-app-status">'+esc(app?.status||'Application unconfirmed')+'</small><p>'+esc(ref.scope)+'</p><a href="'+esc(ref.url)+'" target="_blank" rel="noopener noreferrer">'+esc(ref.grade+' · '+ref.section)+' ↗</a></div>';
+        html+=specCard(p,k,register);
       }else if(p.fastener)html+='<p>Torque · unknown</p>';
       if(p.access)html+=header('Access dependencies','<p>'+esc(p.access)+'</p><small>Prerequisite summary only. Use the full procedure and calibrated tools. Explosion order does not specify removal order.</small>');
       if(p.fastener||p.access)html+='<div class="ws-warn">'+esc(cfg.danger)+'</div>';
@@ -415,6 +449,19 @@
       html+='<p>'+esc(cfg.limit)+'</p>';
     }
     out.innerHTML=html;
+    for(const b of out.querySelectorAll('[data-hw-pick],[data-hw-path],[data-follow]')){
+      b.onclick=()=>{
+        const {hwPick,hwPath,follow}=b.dataset;
+        if(follow)return mode('diagnose',follow);
+        if(hwPath)return mode('electric',hwPath);
+        remember();select(hwPick,true);
+        const card=out.querySelector('.ws-hardware-record');
+        if(card&&hwPick.startsWith('joint-bolt-')){
+          card.open=true;card.scrollIntoView({block:'nearest'});
+          card.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+        }
+      };
+    }
     for(const b of all('[data-act=tab]'))b.setAttribute('aria-pressed',String(tab===b.dataset.value));
   }
 
@@ -497,7 +544,7 @@
     if(!engine.canShow(id))state.bay=state.underside=false;
     if(model.items.get(id).fastener||model.items.get(id).hardware)state.fasteners=true;
     for(const p of model.path(id)){expanded.add(p);state.hidden.delete(p);}
-    if(state.isolated&&!model.within(id,state.isolated))state.isolated=null;
+    if(state.isolated&&!model.inView(id,state.isolated))state.isolated=null;
   }
   function select(id,zoom=false){
     if(!model.items.has(id))return;
@@ -581,7 +628,8 @@
       if(q.has('spread')&&Number.isFinite(+q.get('spread')))engine.spread(+q.get('spread')/100,true,false);
       if(model.items.has(q.get('isolate'))){
         state.xray=false;state.scope=q.get('isolate');engine.isolate(state.scope);
-        const angle=cfg.make==='mazda'&&model.within(state.scope,'rearAxle')?(['carrier','rearAxle'].includes(state.scope)?'rearQuarter':'rearAxle'):'quarter';
+        const angle=model.context.has(state.scope)?state.scope:
+          cfg.make==='mazda'&&model.within(state.scope,'rearAxle')?(state.scope==='carrier'?'rearQuarter':'rearAxle'):'quarter';
         $('#ws-camera').value=angle;engine.angle(angle);
       }else if(q.has('spread'))engine.fit(id==='vehicle'?null:id);
       if(q.get('tab')==='verify'){
@@ -606,16 +654,24 @@
       const path=['Terminal','Circuit claim','Circuit'].includes(kind)&&cfg.circuits.find(v=>v.id===route);
       const card=$('#ws-text-part');
       let html='<h3>'+esc(p.name)+'</h3><p>'+esc(p.role)+'</p>';
-      if(c)html+=header(c.title,'<p>'+esc(c.question)+'</p>'+branchComparison(c)+'<p>'+esc(c.verify)+'</p>'+header('Case background',sources(c.refs)));
+      if(c)html+=header(c.title,casePrompt(c,directory.register)+branchComparison(c,true)+'<p>'+esc(c.verify)+'</p>'+header('Case background',sources(c.refs)));
       if(path)html+=header(path.name,'<p>Conceptual path · '+path.nodes.map(k=>esc(directory.items.get(k).name)).join(' → ')+'</p>'+sources([path.source]));
-      for(const key of p.specs){
-        const spec=cfg.specifications[key];
-        html+=header(spec.label,'<b>'+esc(spec.value)+'</b><p>'+esc(spec.note)+'</p>');
-      }
+      for(const key of p.specs)html+=specCard(p,key,directory.register);
       if(path)html+=chartDetails(directory.register,path);
+      if(!path&&!c)html+=catalogCard(id,directory.register);
       card.innerHTML=html+hardwareRecord(p,directory.register,directory.items)+sources([...p.refs,...p.specs.map(k=>cfg.specifications[k].ref)]);
       if(kind){card.focus();card.scrollIntoView({block:'nearest'});}
     }
+    $('#ws-text-part').onclick=event=>{
+      const jump=event.target.closest('[data-hw-pick],[data-hw-path],[data-follow]');
+      if(!jump)return;
+      const {hwPick,hwPath,follow}=jump.dataset;
+      const c=cfg.cases.find(v=>v.id===follow);
+      const path=cfg.circuits.find(v=>v.id===hwPath);
+      if(c)show(c.part,'Diagnostic',c.id);
+      else if(path)show(path.nodes.at(-2),'Circuit',path.id);
+      else if(hwPick)show(hwPick,'Component');
+    };
     const q=route();
     const activeCase=q.get('mode')==='diagnose'&&cfg.cases.find(c=>c.id===q.get('case')&&c.part===q.get('part'));
     if(activeCase)show(activeCase.part,'Diagnostic',activeCase.id);
@@ -747,7 +803,7 @@
       case 'mode':mode(value);return;
       case 'case':mode('diagnose',value);return;
       case 'answer':answer=value;info();return;
-      case 'confirm':if(value==='yes'&&currentCase.evidence?.[answer]?.status!=='conditional'){$('#ws-decision').textContent='Save the observation. This answer lacks an uncontested chart. Obtain the matching procedure before drawing a conclusion.';return;}$('#ws-decision').textContent=value==='yes'?'Document the evidence and confirm the repair against the applicable service chart. After repair, '+currentCase.verify:value==='no'?'Revisit the other branch. '+currentCase[answer==='yes'?'no':'yes']:'Pause here. Save the observation and request the correct service chart. Do not replace parts on this evidence alone.';return;
+      case 'confirm':if(value==='yes'&&WorkshopData.diagnosticEvidence(cfg.id,currentCase,answer,cfg.sources).status!=='conditional'){$('#ws-decision').textContent='Save the observation. This answer lacks an uncontested chart. Obtain the matching procedure before drawing a conclusion.';return;}$('#ws-decision').textContent=value==='yes'?'Document the evidence and confirm the repair against the applicable service chart. After repair, '+currentCase.verify:value==='no'?'Revisit the other branch. '+currentCase[answer==='yes'?'no':'yes']:'Pause here. Save the observation and request the correct service chart. Do not replace parts on this evidence alone.';return;
       case 'flow':mode('flow',value);return;
       case 'circuit':mode('electric',value);return;
       case 'path':expose(value);engine.refresh();engine.fit(value);break;

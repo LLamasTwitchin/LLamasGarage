@@ -84,7 +84,15 @@
     }
     function bolt(parent,id,name,at,vec,axis,role,refs,spec,access,rad=.02){
       add(parent,id,name,at,vec,role,refs,spec,access);
-      items.get(id).fastener=true;
+      // Define the attachments before building the offline directory.
+      // These identify modeled connections, never a verified removal order.
+      const mates=id.startsWith('rail-bolt-')?[parent,'head']:
+        id.startsWith('throttle-bolt-')?[parent,'intake']:
+        id.startsWith('coil-bolt-')?[parent,'head']:
+        id==='sub-bolt'?[parent,'body']:
+        id==='mount-bolt'?[parent,'transmission']:
+        id==='clamp-nut'?[parent,'battery']:[parent];
+      Object.assign(items.get(id),{fastener:true,mates});
       const q='xyz'.indexOf(axis),sign=Math.sign(vec[q])||1;
       function offset(v){const p=[0,0,0];p[q]=v*sign*rad;return p;}
       if(id.endsWith('-nut')){
@@ -102,7 +110,18 @@
       cyl(id,steel,offset(.03),rad*1.19,rad*.26,axis);
       cyl(id,gold,offset(.57),rad,rad*.91,axis,6);
       // Head drive type is unverified. Do not imply a socket size or recess.
-      if(quality!=='low')for(let j=0;j<6;j++)torus(id,iron,offset(.3-shank+j*.235),rad*.555,rad*.052,axis);
+      // Single continuous illustrative helix. Density controls tessellation,
+      // never a thread pitch, handedness or dimension in a service record.
+      if(quality!=='low'){
+        const path=new T.Curve(),turns=6;
+        path.getPoint=(t,target=new T.Vector3())=>{
+          const a=t*turns*2*PI,p=offset(.18-shank+1.41*t);
+          p[(q+1)%3]=rad*.551*cos(a);
+          p[(q+2)%3]=sign*rad*.551*sin(a);
+          return target.set(...p);
+        };
+        artist(id).add(new T.TubeGeometry(path,turns*(quality==='ultra'?24:14),rad*.05,5,false),iron);
+      }
     }
     add(null,'vehicle',cfg.name,zero,zero,cfg.config,'layout');
     const system=(id,name,vec,role,refs='')=>add('vehicle',id,name,zero,vec,role,refs);
@@ -598,6 +617,17 @@
     for(const item of items.values())ancestry.set(item.id,[...(ancestry.get(item.parent)||[]),item.id]);
     const path=id=>ancestry.get(id)||[];
     const within=(id,base)=>path(id).includes(base);
+    // Suspension views include the wheel-end brakes and corresponding
+    // drive components without reparenting them or changing service scopes.
+    const context=new Map();
+    for(const end of ['front','rear']){
+      const axle=end+'Axle';
+      const targets=[end+'-left-brake',end+'-right-brake'];
+      if(end==='front'&&cross)targets.push('cv-left','cv-right','diff');
+      if(end==='rear'&&!cross)targets.push('diff');
+      context.set(axle,targets.filter(k=>items.has(k)&&!within(k,axle)));
+    }
+    const inView=(id,scope)=>within(id,scope)||!!context.get(scope)?.some(root=>within(id,root));
     function spread(fraction,level,scope,amounts={}){
       for(const n of items.values()){
         // Optional extraction windows sequence dependent parts while preserving
@@ -609,7 +639,7 @@
       }
       art.updateMatrixWorld(true);
     }
-    return {art,items,parts,world,path,within,spread,dimensions:shell,materials};
+    return {art,items,parts,world,path,within,context,inView,spread,dimensions:shell,materials};
   }
   root.AssemblyModel={build,measureRotor};
   if(typeof module!=='undefined')module.exports=root.AssemblyModel;

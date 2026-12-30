@@ -31,6 +31,7 @@
     if(!profile.id||cfg.id!==profile.id||claim.vehicle!==profile.id||
       (source.vehicle!==undefined&&source.vehicle!==profile.id))return 'Vehicle mismatch or missing vehicle ID';
     if(source.conflict||claim.conflict)return 'Unresolved conflict';
+    if(source.role==='comparison'||source.role==='code-index')return 'Background reference only';
     const present=x=>typeof x==='string'&&x.trim()&&!/^unknown$/i.test(x.trim());
     if(!present(source.section)||!present(source.url)||!/^https:\/\/[^/\s]+/.test(source.url))return 'Missing reference or section';
     const options=String(cfg.config||'').split('·').map(s=>s.trim());

@@ -26,7 +26,7 @@
     grid.material.transparent=true;grid.material.opacity=.19;grid.position.y=-1.52;layer.add(grid);
     const clip=new T.Plane(V(1,0,0),0),ray=new T.Raycaster();
     const vectors={exploded:[-.97,.195,-.49],joint:[.39,.19,1],quarter:[-.83,.48,-.63],rearQuarter:[.82,.46,.63],cycle:[.08,.09,1],front:[0,.06,-1],rear:[0,.06,1],driver:[-1,.07,0],passenger:[1,.07,0],top:[0,1,-.001],bottom:[0,-1,-.001],
-      engine:[-.27,1,-.46],interior:[-.81,.42,.67],dashboard:[0,.26,1],gearbox:[-.98,.09,-.45],frontAxle:[-.67,.16,-.71],rearAxle:[-.63,.13,.72],power:[.22,.94,-.31]};
+      engine:[-.27,1,-.46],interior:[-.81,.42,.67],dashboard:[0,.26,1],gearbox:config.cross?[-.43,.38,-1]:[-.98,.15,-.45],frontAxle:[-.81,.35,-.68],rearAxle:[-.78,.34,.74],power:[.22,.94,-.31]};
     let width=0,height=0,frame=0,dirty=true,visible=true,last=0,lastScaleChange=0,slow=0,scale=1,ratio=1;
     const state={selected:'power',scope:'vehicle',isolated:null,hidden:new Set(),fasteners:true,level:5,amounts:{},fraction:.68,
       xray:false,wire:false,opacity:1,cut:'off',depth:0,ghost:false,trails:true,labels:true,measure:false,quality:'auto',mode:'parts',circuit:null,fault:'normal',speed:1,play:false,phase:0};
@@ -60,7 +60,7 @@
         const p=path(id);
         if(!['engine','starter','transmission','radiator','hoses','frontAxle','electrical','cv-left','cv-right'].some(k=>p.includes(k)))return false;
       }
-      return !(state.underside&&!state.isolated&&['body','cabin'].includes(path(id)[1]))&&(!state.isolated||within(id,state.isolated))&&(!(items.get(id).fastener||items.get(id).hardware)||state.fasteners)&&!path(id).some(k=>state.hidden.has(k));
+      return !(state.underside&&!state.isolated&&['body','cabin'].includes(path(id)[1]))&&(!state.isolated||model.inView(id,state.isolated))&&(!(items.get(id).fastener||items.get(id).hardware)||state.fasteners)&&!path(id).some(k=>state.hidden.has(k));
     }
     function bounds(id,all=false){
       const a=new T.Box3();

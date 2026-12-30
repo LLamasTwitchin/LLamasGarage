@@ -76,7 +76,7 @@
       ['Fuel gauge jumps or reads full','sender','Did the fuel and temperature indications change together?','Shared cluster feed, ground or connector moves up the list. Compare both channels from the correct cluster diagram.','A fuel-only event favors a local sender, return or indication problem. Request a sender sweep with the correct specifications.','fuel control','Compare gauge response with a known fuel level and observe both channels.'],
       ['Temperature gauge stays cold','tempSender','Is independent temperature evidence inconsistent with the gauge?','Have a technician separate the gauge sender circuit from the PCM coolant input.','Actual coolant temperature remains uncertain. Resolve cooling-system safety first.','temp control','Compare independently verified temperature and gauge movement.'],
       ['Cluster power and ground','cluster','Do other instruments drop out during the event?','Ask for a loaded supply and return comparison at the cluster using the correct diagram.','Review each sender circuit separately before blaming the cluster.','control','Retest all affected gauges together.'],
-      ['Hard start or lost prime','pump','Does it crank normally but start better after repeated key cycles?','Fuel retention is a hypothesis. Request model-specific pressure retention and pump command checks.','Separate a no-crank event from missing spark or fuel. Record the exact starting behavior.','fuel test','Confirm a cold restart after the original soak period.'],
+      ['Hard start or lost prime','pump','Does it crank normally but start better after repeated key cycles?','Ask a shop to compare the recorded line and hold tests. The archive lists 240–310 kPa at the initial test point and a one-minute reading within 34 kPa of that baseline. A low result alone cannot distinguish the pump, regulator or leaking injectors. Fuel pressure work requires professional precautions.','Separate a no-crank event from missing spark or fuel. Record the exact starting behavior.','pressureHold pressureLine fuel test','Confirm a cold restart after the original soak period.'],
       ['PCM power diode and starting','pcm','Was the original concern no crank?','Review starter permission and battery condition first. Transmission selection remains unconfirmed.','Review model-year PCM self-test information, power diode identification and relay command. No assumed OBD-II pinout.','control test','Recheck the stored condition using 1994-compatible equipment.'],
       ['Passenger turn signal','lamp','Is only one lamp affected?','Compare the socket, bulb and documented pigtail with the opposite lamp.','Look for a shared switch, supply or flasher problem.','control','Confirm normal turn and hazard operation.'],
       ['Driveline ping or creak · 03-001/99','joint','Does the installed shaft have the Cab Plus coupling and center support described in the bulletin?','Have a driveline specialist match the original noise conditions and inspect coupling orientation and prior work against the full bulletin. A matching layout alone does not establish the cause.','Do not transfer the retaining bolt or nut values. Identify the shaft and applicable service information first.','joint rearGear','Have the technician verify orientation and recheck for noise or vibration under the documented conditions.'],
@@ -84,8 +84,8 @@
       ["Temperature pointer and warning lamps", "cluster", "Is the temperature pointer completely motionless according to existing observations?", "Ask the technician to use temperature flowchart 3. Do not substitute the oil gauge test or the PCM coolant sensor value.", "For a moving pointer, chart 1 checks the other gauges and warnings. Chart 2 separates the fuse 7 feed from cluster power, damage and ground faults.", "tempChart fuelChart", "Establish actual cooling safety independently, then compare the gauge and other indicators."]
     ],
     jeep:[
-      ['P0505 · immediate key-on','iac','Did the code return before the engine turned?','Owner reports immediate return after valve replacements and continuity checks. Prioritize connector fit, loaded circuits and PCM supply checks. Continuity alone does not clear wiring.','A running-only return warrants airflow and idle passage review after the fire risk is cleared.','module power','Technician verifies key-on and safe idle behavior after leak repair.'],
-      ['P0161 · heater 2/2','o2-4','Does the domestic ERH build date precede 2 June 2003?','Check bulletin 18-032-03 and calibration eligibility alongside the correct heater circuit chart.','Do not apply the early-build bulletin. Confirm sensor identity, heater feed and control under the correct diagram.','heater oxygen','Verify the appropriate heater monitor after safe repair.'],
+      ['P0505 · immediate key-on','iac','Did the code return before the engine turned?','The owner reports an immediate return after valve replacements and continuity checks. Match the power-up monitor and IAC driver checks to the installed PCM. Continuity alone cannot exclude cross-shorts. Keep the engine off pending fire clearance.','A running-only return warrants airflow and idle passage review after the fire risk is cleared.','idleChart module power','Technician verifies key-on and safe idle behavior after leak repair.'],
+      ['P0161 · heater 2/2','o2-4','Is this a domestic 4.0 L ERH built before 2 June 2003? Choose Unknown if the build date or engine code is missing.','Bulletin 18-032-03 includes P0161 after cold starts. Ask a technician to check the PCM calibration and 2/2 heater chart. Eligibility alone cannot identify the fault. No restart pending fire clearance.','Do not apply the early-build bulletin. Confirm sensor identity, heater feed and control under the correct diagram.','heater heaterChart oxygen','Verify the appropriate heater monitor after safe repair.'],
       ['Oil leak and glowing manifold','manifold','Was oil or smoke observed near the exhaust?','No restart. Arrange towing for leak location and exhaust temperature investigation.','Past overheating still requires professional clearance before operation.','module','Require documented leak and exhaust heat clearance first.'],
       ['Window drops or will not lift','window','Is motor sound present while the glass fails to follow?','Support glass professionally. Inspect regulator and attachment before replacing switches.','Review motor feed and return, door harness and command.','power','Verify glass retention and both control positions.'],
       ['PCM supply and returns','pcm','Do several unrelated controls fail together?','Have a technician verify shared power and ground under load for the exact PCM.','Review the individual control branch and terminal fit.','power module','Retest the same key-on state before considering a controller.'],
@@ -93,10 +93,10 @@
       ["P0161 · separate heater feed from control", "o2-4", "Does the confirmed 4WD 4.0 L chart and emissions layout identify the same downstream 2/2 heater?", "Ask the shop to trace heater power, control and element separately. P0161 refers to the P0135 test method while retaining the 2/2 circuit. Check early-build bulletin eligibility separately.", "Resolve drivetrain, emissions label and connector first. Do not assume the 1/1 sensor is the target. Keep the vehicle parked and engine off.", "heaterChart heater oxygen", "Require fire-risk clearance before the technician records a completed heater monitor and checks for recurrence."]
     ],
     kia:[
-      ['Reverse physically blocked · C1513 / P0504','shiftLock','Does the brake input in compatible scan data disagree with pedal action?','Request inspection of switch signals, stop-lamp feed and previous tracker splices. Working lamps alone do not verify every signal.','If signals agree, compare interlock command with selector motion and cable travel. Do not force Reverse.','shift signals stop','Technician confirms controlled selection, brake lamps and Park retention.'],
-      ['Battery drain or jump required','battery','Did a tested, fully charged battery lose charge while parked?','Request a sleep-current test with the correct settling procedure. Include prior tracker wiring in the review.','Start with battery condition, connections and charging performance before assuming parasitic draw.','hecu engineRecall','Verify stable restarts after the original parking interval.'],
-      ['P0106 · pressure plausibility','map','Does key-on MAP disagree with independent local pressure after unit correction?','Review reference supply and sensor signal against the applicable chart before replacing parts.','Review intake integrity and capture the original freeze frame for comparison.','mount','Confirm plausible data and monitor results under the original conditions.'],
-      ['C1260 / C1282 / C1283','abs','Do compatible ABS scan results persist after supply checks?','Obtain exact module definitions and review steering or motion data with the proper chart. Do not guess calibration steps.','Record low-voltage history and have the brake system cleared for use.','hecu','Qualified brake service confirms warning and module status.'],
+      ['Reverse physically blocked · C1513 / P0504','shiftLock','Does the brake input in compatible scan data disagree with pedal action?','Have the shop compare the HECU brake input (C1513) with the PCM switch correlation (P0504). Working lamps alone cannot clear both paths. Preserve the tracker splice history separately.','If signals agree, compare interlock command with selector motion and cable travel. Do not force Reverse.','shift brakeChart signals stop','Technician confirms controlled selection, brake lamps and Park retention.'],
+      ['Battery drain or jump required','battery','Did a tested, fully charged battery lose charge while parked?','Have a technician review the parked-current record. The matching chart calls for less than 50 mA after 10–20 minutes under its test conditions. Confirm module sleep and prior tracker wiring before attributing the draw to a circuit.','Start with battery condition, connections and charging performance before assuming parasitic draw.','parkDraw hecu engineRecall','Verify stable restarts after the original parking interval.'],
+      ['P0106 · MAP / barometric pressure range or performance','map','Does key-on MAP disagree with independent local pressure after unit correction?','Record both readings and units. Use the matching P0106 chart before any circuit tests or parts decisions.','Keep the original freeze frame and readings. Review the conditions that set the code against the matching P0106 chart.','dtcIndex','Confirm plausible data and monitor results under the original conditions.'],
+      ['C1260 / C1282 / C1283','abs','Do compatible ABS scan results persist after supply checks?','The XM index lists C1260 for the steering angle signal. C1282 concerns the yaw and lateral acceleration sensor electrical circuit, while C1283 concerns its signal. Confirm module and market before testing. Do not infer calibration or replacement.','Record low-voltage history and have the brake system cleared for use.','dtcIndex hecu','Qualified brake service confirms warning and module status.'],
       ['Starts then stalls or pump silent','pump','Is a pump command recorded during the event?','Compare relay output and pump operation using the exact diagram. No jumpers.','Review key authorization, crank signal and module supply history.','engineRecall','Verify the original start condition after recall and safety review.'],
       ["Brake switch mismatch after SC098", "brakeSwitch", "Was an extra switch pigtail documented after previous brake switch work?", "PS252 describes a polarity problem when an older adapter is retained. Request a dealer check of the switch revision and harness. Compare the HECU brake input with the separate PCM correlation check.", "Compare C1513 brake input history and P0504 dual signal correlation separately. A switch code does not establish recall eligibility. Confirm open HECU fire recall status independently.", "stop brakeChart signals hecu", "Require valid brake lamp operation, compatible module data and documented campaign status before release."],
       ["Shift lock · 4WD label on a FWD vehicle", "shiftLock", "Does the installed automatic selector match the SD452-1 shift-lock circuit?", "The 4WD-labeled supply also serves this shift solenoid. Ask a qualified technician to separate supply, PCM control and mechanical selector checks with matching connector views.", "Confirm the engine, key system and fitted harness before applying any terminal reference. Never bypass the lock or force Reverse.", "shiftDiagram brakeChart hecu", "Confirm safe Park retention, brake-dependent release and selector movement without force."]
@@ -104,14 +104,14 @@
     chevy:[
       ['Stuck in reverse · cable end','cable','Is there a known mismatch between lever, range data and transmission position?','Secure the vehicle. Technician inspects cable retention, bushing and adjustment before internal transmission diagnosis.','Review mechanical selector resistance and range data with the 6T45 application procedure.','gear','Verify every range and Park retention under controlled conditions.'],
       ['ABS codes after jump','abs','Do the faults return with stable battery supply?','Have brake service follow the returning module codes and live wheel speed data.','Keep the original voltage history and verify charging before attributing a sensor fault.','layout','Require a brake safety check before driving.'],
-      ['Brake booster relay history','booster','Is brake pedal effort abnormal?','No road test. Arrange professional assessment of assist, feed and the installed relay identity.','Check the repair invoice against the application. Cross-brand relay fit remains unverified.','layout','Require documented assist performance.'],
+      ['Brake booster relay history','booster','Is brake pedal effort abnormal?','No road test. Have a technician verify the vacuum source and check for a leak before comparing scan-tool commands with relay and pump response. Confirm equipment and relay identity separately.','Check the repair invoice against the application. Cross-brand relay fit remains unverified.','assistChart','Require documented assist performance.'],
       ['Cooling fan relay · P0480 / P0481','fan','Is this the LEA engine with a returning control code?','Use the LEA control chart to distinguish command, feed, relay and motor.','Identify the RPO and obtain the matching circuit first.','fan','Verify commanded fan response and normal temperature.'],
       ["Low speed missing · shroud resistor", "fan", "On a confirmed 2.4 L single-fan system, did a technician record high speed working but low speed missing?", "Review the low-speed relay feed and shroud resistor path. High speed supplies the motor directly and cannot validate that resistor.", "If both speeds are missing, verify commands, common supply, return and motor before narrowing the fault. Keep clear of the fan.", "fanOperation fan", "A shop should verify both commanded speeds and stable cooling under the applicable procedure."],
       ["P0691 through P0694 · relay feedback", "fanRelay", "Does the LEA scan report identify P0691 or P0692?", "Both identify relay 1 control. P0691 reports low voltage and P0692 reports high voltage. Compare command and feedback with a technician.", "P0693 and P0694 are the corresponding low and high voltage codes for relay 2. Without one of these codes, follow the chart for the recorded fault.", "fanChart fanOperation", "Compare commanded and actual states through both transitions and confirm the same code does not return."]
     ],
     dodge:[
       ['No crank · J17','starter','Is the starter silent with battery condition confirmed?','Separate start authorization from TIPM control and the protected solenoid circuit. No bypass.','Review loaded supply, return and starter operation with the applicable chart.','start tipm fuse','Verify repeatable starting in approved ranges.'],
-      ['Charging warning','alternator','Do several modules report supply faults?','Have battery condition, charging output and cable losses evaluated together.','Check the exact control and indicator path before replacing the alternator.','tipm','Verify stable supply under the original load.'],
+      ['Charging warning','alternator','Do several modules report supply faults?','Ask the shop to review generator sense or field codes first, then compare controlled charging output, the positive cable and generator ground losses. Keep clear of moving parts.','Have the shop check for generator sense and field faults before using the commanded-output test. A warning lamp alone cannot identify a failed alternator.','chargingChart tipm','Verify stable supply under the original load.'],
       ['Limp mode · range input','transmission','Is a transmission-specific code present?','Record transmission data, power and range input before clearing codes.','Request a full module scan and supply assessment. Do not diagnose from a generic warning.','tipm layout','Technician confirms safe shifts and no returning fault.'],
       ['Cooling fan or rear blower · J12','fan','Did both symptoms appear together?','Verify equipment and lid assignments before considering a shared supply.','Separate blower controls from fan command and motor operation.','fuse tipm','Confirm both loads with the correct command.'],
       ['TIPM and intermittent feeds','distribution','Are multiple loads affected together?','Request loaded power and ground checks and connector inspection.','Review the individual protected branch and its load.','fuse tipm','Verify the affected circuits without increasing fuse rating.'],
@@ -133,6 +133,7 @@
   // point to a section. Number, title, part, vehicle and source must agree.
   const branchSources={
     "mazda-b4000-1994": {
+      "case-4": {"title":"Hard start or lost prime","part":"pump","yes":["pressureHold","pressureLine"],"no":[]},
       "case-7": {
         "title": "Driveline ping or creak · 03-001/99",
         "part": "joint",
@@ -153,6 +154,8 @@
       }
     },
     "jeep-grand-cherokee-2004": {
+      "case-1": {"title":"P0505 · immediate key-on","part":"iac","yes":["idleChart"],"no":[]},
+      "case-2": {"title":"P0161 · heater 2/2","part":"o2-4","yes":["heater","heaterChart"],"no":["heaterChart"]},
       "case-5": {
         "title": "PCM supply and returns",
         "part": "pcm",
@@ -173,6 +176,8 @@
       }
     },
     "kia-sorento-2011": {
+      "case-1": {"title":"Reverse physically blocked · C1513 / P0504","part":"shiftLock","yes":["brakeChart","signals"],"no":[]},
+      "case-2": {"title":"Battery drain or jump required","part":"battery","yes":["parkDraw"],"no":[]},
       "case-6": {
         "title": "Brake switch mismatch after SC098",
         "part": "brakeSwitch",
@@ -187,6 +192,7 @@
       }
     },
     "chevy-equinox-2012": {
+      "case-3": {"title":"Brake booster relay history","part":"booster","yes":["assistChart"],"no":[]},
       "case-4": {
         "title": "Cooling fan relay · P0480 / P0481",
         "part": "fan",
@@ -207,6 +213,7 @@
       }
     },
     "dodge-grand-caravan-2012": {
+      "case-2": {"title":"Charging warning","part":"alternator","yes":["chargingChart"],"no":["chargingChart"]},
       "case-1": {
         "title": "No crank · J17",
         "part": "starter",
@@ -227,6 +234,28 @@
       }
     }
   };
+  // Hold the reviewed text and source scope apart from the editable profile.
+  const reviewed=new Map();
+  for(const [vehicle,rules] of Object.entries(branchSources)){
+    const make=vehicle.split('-')[0];
+    for(const [id,rule] of Object.entries(rules)){
+      const row=branches[make][Number(id.slice(5))-1];
+      for(const ref of [...rule.yes,...rule.no]){
+        const original=root.WorkshopSources?.[make]?.[ref];
+        if(original)reviewed.set(vehicle+'/'+ref,{...original});
+      }
+      [,,rule.question,rule.yesText,rule.noText]=row;
+    }
+  }
+  // A follow-up opens a separate, unanswered question. Never infer an
+  // observation from a route, or carry a previous answer to the next case.
+  const followUps={
+    'mazda-b4000-1994':{1:[3,8],2:[9,0],3:[9,8]},
+    'jeep-grand-cherokee-2004':{1:[6,0],2:[7,7]},
+    'kia-sorento-2011':{1:[6,7]},
+    'chevy-equinox-2012':{4:[6,0]},
+    'dodge-grand-caravan-2012':{4:[6,6]}
+  };
   function diagnosticEvidence(vehicle,record,answer,sources){
     const result={vehicle,caseId:record.id,part:record.part,answer,status:'missing',sections:[],verified:false};
     if(answer!=='yes'&&answer!=='no')return {...result,status:'unresolved'};
@@ -234,13 +263,16 @@
     if(!rule||rule.part!==record.part||rule.title!==record.title)return result;
     const refs=rule[answer];
     if(!refs.length)return result;
+    if(record.question!==rule.question||record[answer]!==rule[answer+'Text'])return {...result,status:'incomplete'};
     for(const ref of refs){
       const s=sources[ref];
-      const original=root.WorkshopSources?.[vehicle.split('-')[0]]?.[ref];
-      if(!record.refs.includes(ref)||!s||!original||s.url!==original.url||s.section!==original.section||(s.vehicle!==undefined&&s.vehicle!==vehicle)||
+      const original=reviewed.get(vehicle+'/'+ref);
+      if(!record.refs?.includes(ref)||!s||!original||['code-index','comparison'].includes(original.role)||
+        ['role','title','url','section','scope','grade','vehicle','revision','date'].some(k=>s[k]!==original[k])||
+        (s.vehicle!==undefined&&s.vehicle!==vehicle)||
         !['A','B','C'].includes(s.grade)||![s.title,s.section,s.scope].every(v=>typeof v==='string'&&v.trim())||
         !/^https:\/\/[^/\s]+/.test(s.url))return {...result,status:'incomplete',sections:[]};
-      result.sections.push({ref,title:s.title,section:s.section,scope:s.scope,url:s.url,grade:s.grade,conflict:s.conflict||null});
+      result.sections.push({ref,title:s.title,section:s.section,scope:s.scope,url:s.url,grade:s.grade,conflict:s.conflict||original.conflict||null});
     }
     result.status=result.sections.some(s=>s.conflict)?'conflict':'conditional';
     return result;
@@ -250,7 +282,11 @@
     if(!config||!src[make])throw Error('No matching workshop profile');
     const sources={...src[make],...src.general};
     const cases=branches[make].map(([title,part,question,yes,no,refs,verify],i)=>({id:'case-'+(i+1),title,part,question,yes,no,refs:refs.split(' '),verify}));
-    for(const c of cases)c.evidence=Object.fromEntries(['yes','no','unknown'].map(answer=>[answer,diagnosticEvidence(id,c,answer,sources)]));
+    cases.forEach((c,i)=>{
+      c.evidence=Object.fromEntries(['yes','no','unknown'].map(answer=>[answer,diagnosticEvidence(id,c,answer,sources)]));
+      const pair=followUps[id]?.[i+1]||[];
+      c.next={yes:cases[pair[0]-1]?.id||null,no:cases[pair[1]-1]?.id||null};
+    });
     const fuses=inventory?.data?.fuses||[];
     const fuseKeys=make==='kia'?{interlock:['4WD'],brake:['22'],fuel:['8','R2'],charge:['33'],start:['R8','R13','R14'],engine:['1','9','12'],gear:['6'],ignition:['17','20']}:
       make==='dodge'?{start:['J17'],hvac:['J12','M11','M34'],fan:['J12','J19'],abs:['J6','J7','M37'],gear:['J18','M28'],brake:['M37','M1'],cluster:['M13','M15'],locks:['M38'],windows:['M26'],fuel:['M37','M25'],engine:['M33','M28']}:{};

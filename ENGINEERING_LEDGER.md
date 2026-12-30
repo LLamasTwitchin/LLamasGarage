@@ -1,5 +1,66 @@
 # LLamasGarage engineering ledger
 
+## v53 review · 2026-12-30
+
+[Before](docs/v53/conflicts-before.png) · [Axle comparison](docs/v53/conflicts-after.png) · [Gauge comparison](docs/v53/gauge-review.png)
+
+In the Mazda profile, open **Verify → Conflicts**. Search with a hyphenated part number, its compact form or the manual identifier. The conflict panel links each entry to its sources and states what would settle it. The evidence export includes the same two reviews in `conflictIndex`. The text directory and interactive model share the catalog cards. Existing counts stay at 22 distinct rear axle candidates and zero verified part numbers. Disputed listings have no assigned mesh or installation status.
+
+### B4000 temperature and oil pressure gauge chart
+
+[Workshop Manuals, 1994 B4000 2WD 4.0 OHV, page 2 of 5](https://workshop-manuals.com/mazda/b4000_2wd/v6-4.0l_ohv/engine_cooling_and_exhaust/cooling_system/temperature_gauge/component_information/technical_service_bulletins/page_2405/) reproduces the mismatch in the [temperature gauge archive](https://charm.li/Mazda/1994/B4000%202WD%20V6-4.0L%20OHV/Repair%20and%20Diagnosis/Instrument%20Panel%2C%20Gauges%20and%20Warning%20Indicators/Temperature%20Gauge/Testing%20and%20Inspection/). Its introduction refers to Fig. 30 while the first sheet is labeled Fig. 20. A repeated copy cannot establish which numbering the applicable manual used. The [Faxon listing](https://www.faxonautoliterature.com/1994-Mazda-Truck-Body-Electrical-Troubleshooting-Manual-Original-B2300-B3000-B4000) gives 999995094F94 as a locator for a 1994 body electrical manual covering instruments. Only the listing was reviewed. Both diagnostic answers remain disputed pending a matching page, edition and heading.
+
+### Rear axle callout 11
+
+[MazdaPartsNow](https://www.mazdapartsnow.com/parts-list/1994-mazda-b4000/driveline-axles/rear-axle) and [Mazda Wholesale Direct](https://www.mazdawholesaledirect.com/v/1994/mazda/b4000/universals-and-rear-axle--rear-axle) both describe ZZM0-27-256 and ZZM1-27-256 as thrust washers in their notes. The second catalog also groups gear ZZM1-27-255 under 11. The 8.5 in notes remain distinct from the 8.8 in gear sets elsewhere in the catalogs. A shared callout cannot prove interchangeability or installed equipment. Confirm the axle tag and differential type against a build-specific parts record.
+
+The comparison records are secondary references. They cannot qualify service values or diagnostic answers. No pages or catalog artwork were copied. The offline cache is `llamasgarage-v53`.
+
+In a local Node 26.15.1 check, 500 Mazda conflict searches after 50 warm-ups took 0.017 ms at the median and 0.035 ms at the 95th percentile. Five queries covered two part numbers, the 8.5 note, the manual listing and the figure mismatch. These timings cover the in-memory filter only. A fresh Chromium profile upgraded from the local v51 baseline, retained a synthetic equipment note and reopened the saved link and comparisons offline without WebGL.
+
+## v52 review · 2026-12-29
+
+The previous public revision was `a3de737`. The offline cache is `llamasgarage-v52`.
+
+[Coupling before](docs/v52/mazda-before.png) · [Coupling after](docs/v52/mazda-after.png) · [Open the part](https://llamastwitchin.github.io/LLamasGarage/#vehicle=mazda-b4000-1994&section=simulator&part=joint-bolt-1&mode=parts)
+
+### What the model checks
+
+- Across five vehicles all 63 hardware records have a path to the vehicle and at least one modeled attachment. Previously the text-only directory missed attachments for 18 of them because the 3D viewer added them at runtime. Verify exports and the text view now use the same graph. Parent and mate links do not define a service sequence.
+- The Mazda coupling study opens its two straps over split seats. Each of four bolts has two aligned openings. Axis and surrounding ray checks cover both pads in three detail modes. The cross stays with the rear fork while it clears the seats. A 41-position check covers their relative motion. Spring clamp IDs now follow inboard and outboard locations on both sides. The model still requires a confirmed shaft layout, axle ID and brake package. No bolt pattern, thread pitch, reuse rule or clearance has been verified on a vehicle.
+- Suspension views include the applicable brake assemblies and drive components from related model branches. The text evidence and grade of those components remain independent. Transmission, interior and outer panels still use illustrative geometry.
+- Replacing separate thread rings with a continuous illustrative helix and revising the seats changed the combined high-detail mesh count from 1,806,222 to 1,782,718 triangles across five separately loaded models. Mesh objects remained at 1,831. These counts measure geometry cost only. They do not predict frame rate on a specific GPU.
+
+### Diagnostic answers
+
+Open **Verify** and choose an evidence count to show matching cases. Related checks open unanswered. Equipment observations remain local and cannot qualify a specification. Pins, normal inspection and the text-only view share a single scope check for service values.
+
+| Profile | Conditional | Chart needed | Source conflict |
+| --- | ---: | ---: | ---: |
+| Mazda | 4 | 12 | 2 |
+| Jeep | 7 | 7 | 0 |
+| Kia | 5 | 9 | 0 |
+| Chevrolet | 6 | 6 | 0 |
+| Dodge | 8 | 6 | 0 |
+| Total | 30 | 40 | 2 |
+
+The same 36 cases previously had 21 conditional answers, 49 missing charts and two conflicts. All 72 answers remain unconfirmed. Matching a source to an answer does not establish a fault. Keep the Mazda temperature chart conflict open and check the exact Sorento engine and module before extending P0106 beyond a code definition.
+
+On 2026-12-30 the Sorento XM 2.4 L index was checked again. The index names the codes. It does not document the key-on comparison or the follow-up tests. The available [3.5 L V6 inspection](https://charm.li/Kia/2011/Sorento%204WD%20V6-3.5L/Repair%20and%20Diagnosis/A%20L%20L%20%20Diagnostic%20Trouble%20Codes%20%28%20DTC%20%29/Testing%20and%20Inspection/P%20Code%20Charts/P0106/Component%20Inspection/) was excluded for engine mismatch. Both views now show the index limits before the question. Code indexes are ineligible as answer evidence.
+
+### References reviewed
+
+- [Service archive · B4000 fuel pressure retention](https://charm.li/Mazda/1994/B4000%202WD%20V6-4.0L%20OHV/Repair%20and%20Diagnosis/Powertrain%20Management/Fuel%20Delivery%20and%20Air%20Induction/Fuel%20Pump/Fuel%20Pressure/Testing%20and%20Inspection/Fuel%20Pressure%20Hold%20Inspection/) — Fuel Pressure Hold Inspection · steps 5–6
+- [Service archive · B4000 fuel line pressure](https://charm.li/Mazda/1994/B4000%202WD%20V6-4.0L%20OHV/Repair%20and%20Diagnosis/Maintenance/Tune-up%20and%20Engine%20Performance%20Checks/Fuel%20Pressure/Testing%20and%20Inspection/Fuel%20Line%20Pressure%20Inspection/) — Fuel Line Pressure Inspection · step 4
+- [Service archive · Sorento battery](https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/Starting%20and%20Charging/Battery/Specifications/) — Battery specifications · Parasitic Draw, limit and timing
+- [HyunData · Sorento XM diagnostic code index](https://hyundata.net/kia/XM12/2011/80/DTC) — 2011 G 2.4 DOHC · P0106, C1260, C1282, C1283 and C1513
+- [Service archive · Equinox brake assist](https://charm.li/Chevrolet/2012/Equinox%20FWD%20L4-2.4L/Repair%20and%20Diagnosis/Brakes%20and%20Traction%20Control/Power%20Brake%20Assist/Testing%20and%20Inspection/Symptom%20Related%20Diagnostic%20Procedures/) — Brake Booster Pump Motor Malfunction · Circuit/System Verification 1–2 and Testing
+- [Service archive · Grand Caravan charging](https://charm.li/Dodge%20and%20Ram/2012/Grand%20Caravan%20V6-3.6L/Repair%20and%20Diagnosis/Powertrain%20Management/Computers%20and%20Control%20Systems/Testing%20and%20Inspection/Component%20Tests%20and%20General%20Diagnostics/Checking%20The%20Charging%20System%20Operation/) — Checking the Charging System Operation · sections 1–4
+- [Jeep bulletin 18-032-03](https://charm.li/Jeep/2004/Grand%20Cherokee%204WD%20L6-4.0L%20VIN%20S/Repair%20and%20Diagnosis/Technical%20Service%20Bulletins/Customer%20Interest/Engine%20Controls%20-%20MIL%20ON%2FErroneous%20O2%20Sensor%20DTC%27s/) — domestic ERH build restrictions and heater codes
+- [Kia PS252](https://static.nhtsa.gov/odi/tsbs/2013/MC-10090438-5448.pdf#page=1) — older adapter exclusion after SC098
+
+Full locators, restrictions and outstanding configuration checks are in [the workshop sources](assets/workshop-sources.js). The service archive is a secondary host. Verify against the applicable manufacturer procedure before service.
+
 ## v43 review · 2026-12-29
 
 Local review based on v41 (0423746) and the unpublished v42 changes listed below. Cache key `llamasgarage-v43`.

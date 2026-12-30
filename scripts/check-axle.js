@@ -37,6 +37,44 @@ function inspect(quality){
     assert(n.mates.length>=2);
     assert(!n.specs.includes('joint')||n.mates.includes('center-yoke'));
   }
+  // Sight along each shank in the assembled joint. The axis and four
+  // points around its sampled envelope must clear both drilled pads.
+  spread(0,5,'vehicle');
+  const joint=items.get('joint').group;
+  const along=new T.Vector3(0,0,-1).transformDirection(joint.matrixWorld);
+  for(let i=1;i<=4;i++){
+    const key='joint-bolt-'+i,seat=i<=2?'strap-left':'strap-right';
+    const bolt=items.get(key).base;
+    assert.equal(Math.sign(bolt.x),i<=2?-1:1);
+    assert.equal(Math.sign(bolt.y),i%2?1:-1);
+    function hits(id,x,y){
+      const origin=new T.Vector3(bolt.x+x,bolt.y+y,.025).applyMatrix4(joint.matrixWorld);
+      return new T.Raycaster(origin,along,0,.047).intersectObjects(own(id),false).length;
+    }
+    for(const target of [seat,'center-yoke']){
+      for(const [x,y] of [[0,0],[.006,0],[-.006,0],[0,.006],[0,-.006]]){
+        assert.equal(hits(target,x,y),0,key+' obstructed by '+target);
+      }
+      assert(hits(target,.008,0)&&hits(target,-.008,0),key+' missing lug on '+target);
+    }
+  }
+  for(const side of ['left','right']){
+    const root='rear-'+side+'-ubolt-';
+    assert(Math.abs(world.get(root+'in').x)<Math.abs(world.get(root+'out').x),side+' spring clamp orientation');
+    for(const key of ['in','out'])for(const end of ['front','rear']){
+      const nut=world.get(root+key+'-'+end),leg=world.get(root+key);
+      close(nut.x,leg.x,'nut on clamp axis');
+      close(nut.z-leg.z,end==='front'?-.036:.036,'nut on correct leg');
+    }
+  }
+  for(let sample=0;sample<=40;sample++){
+    spread(sample/40,5,'joint');
+    close(position('joint-cross').distanceTo(position('rear-yoke')),0,'cross retained by fork');
+    const c=items.get('joint-cross').group.position;
+    if(c.y<-.0001)close(c.z,.052,'seats cleared before lowering');
+    if(sample/40>=.72)assert(c.y<-.08,'clear nut before moving it');
+  }
+  spread(0,5,'vehicle');
   // Axle and brake centers follow the current wheel-axis hardpoints.
   const fitted=new Map(all.map(n=>[n.id,bounds(n.id)]));
   for(const side of ['left','right']){

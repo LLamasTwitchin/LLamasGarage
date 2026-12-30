@@ -308,12 +308,13 @@
       for(const k of [-1,1])for(const j of [-1,1])pattern.push([k*.037,j*.036,.0054]);
       plate(cap,gear,zero,'y',[[-.048,-.049],[.048,-.049],[.048,.049],[-.048,.049]],pattern,.009);
       for(const k of [-1,1]){
-        const id=hardware(part(links,tag+'-ubolt-'+(k<0?'in':'out'),label+' axle U-bolt · '+(k<0?'−X':'+X'),X(k*.037),Y(-.43),
+        const inward=k!==s,location=inward?'inboard':'outboard';
+        const id=hardware(part(links,tag+'-ubolt-'+(inward?'in':'out'),label+' axle U-bolt · '+location,X(k*.037),Y(-.43),
           'Example clamp around the axle. Verify orientation, hardware, replacement requirements and torque for this spring package.','',[body,cap,spring],[.13,.63]));
         artist(id).bead(steel,.0048,t=>[0,-.036*sin(PI*t),.036*cos(PI*t)],20);
         for(const j of [-1,1]){
           cyl(id,steel,[0,.052,j*.036],.0048,.104,'y',10);
-          const nut=hardware(part(links,id+'-'+(j<0?'front':'rear'),label+' spring clamp nut · '+(k<0?'−X':'+X')+(j<0?' front':' rear'),[k*.037,.094,j*.036],Y(.256),'Illustrative nut and washer. No thread, torque or reuse rule assigned.','',[id,cap],[0,.82]));
+          const nut=hardware(part(links,id+'-'+(j<0?'front':'rear'),label+' spring clamp nut · '+location+(j<0?' front':' rear'),[k*.037,.094,j*.036],Y(.256),'Illustrative nut and washer. No thread, torque or reuse rule assigned.','',[id,cap],[0,.82]));
           annulus(nut,bronze,zero,'y',.0048,.01,.01,6);
           annulus(nut,steel,Y(-.0055),'y',.0048,.011,.002);
         }
@@ -389,30 +390,55 @@
     }
     const joint=part(shaft,'joint','Coupling universal joint',zero,zero,
       'Universal joint at the separable center connection. The bulletin documents four bolts. Strap shape, bolt locations, dimensions and head style are estimated.','joint',[coupling,tube]);
-    const cross=part(joint,'joint-cross','Coupling cross and bearing cups',zero,Y(-.124),
-      'Orthogonal trunnions in bearing cups transfer rotation while allowing articulation.','',['center-yoke','rear-yoke'],[.47,1]);
+    const cross=part(joint,'joint-cross','Coupling cross and bearing cups',zero,[0,-.119,.052],
+      'Orthogonal trunnions in bearing cups transfer rotation while allowing articulation.','',['center-yoke','rear-yoke'],[.38,.79]);
     cruciform(cross);
     const yoke=part(joint,'center-yoke','Center bearing yoke',zero,Z(-.113),
       'Fits the coupling output splines. The bulletin distinguishes this connection from the joint retaining bolts.','joint',[coupling,cross],[.5,1]);
-    fork(yoke,-1,true);annulus(yoke,gear,Z(-.089),'z',.016,.026,.054);
-    const rearYoke=part(joint,'rear-yoke','Rear shaft yoke',zero,Z(.119),'Illustrative fork at the front of the rear section.','',[tube,cross],[.41,1]);
+    // The split saddle exposes the bearing cup when its strap lifts.
+    // These are illustrative stations and radii in drawing coordinates.
+    lathe(yoke,cast,zero,'z',[[-.063,.016],[-.063,.044],[-.054,.044],[-.047,.038],[-.047,.016]]);
+    annulus(yoke,gear,Z(-.089),'z',.016,.026,.054);
+    function halfSeat(id,x,side,finish){
+      const path=[],n=low?10:22;
+      for(const radius of [.0198,.0142]){
+        for(let i=0;i<=n;i++){
+          const t=PI*(radius===.0198?i:n-i)/n;
+          path.push([-side*radius*sin(t),radius*cos(t)]);
+        }
+      }
+      plate(id,finish,X(x),'x',path,[],.017);
+    }
+    function lug(id,mat,x,y,z,d){
+      const a=.010,b=.0025,c=a-b;
+      plate(id,mat,[x,y,z],'z',[[-c,-a],[c,-a],[a,-c],[a,c],[c,a],[-c,a],[-a,c],[-a,-c]],[[0,0,.0065]],d);
+    }
+    const rearYoke=part(joint,'rear-yoke','Rear shaft yoke',zero,[0,-.119,.052],'Illustrative fork at the front of the rear section. The cross remains captured in the fork during this exploded study.','',[tube,cross],[.38,.79]);
+    // The full eyes retain the cross. Clear the open seats axially before
+    // lowering this pair out of the line of sight to the yoke nut.
+    for(const id of [cross,rearYoke])items.get(id).extraction=(g,t)=>{
+      g.position.z=.052*ramp(t,0,.44);
+      g.position.y=-.119*ramp(t,.44,1);
+    };
     fork(rearYoke,1,false);
     bolt(joint,'yoke-nut','Center yoke retaining nut',Z(-.047),Z(.228),'z',
       'Retains the yoke on the coupling output. This specification applies only to the bulletin arrangement.','joint','yoke',
       'Confirm applicability, mark mating orientation and separate sections as directed. Step 8 requires holding tool 49-5120-710 or equivalent. Read all preparation and compound precautions.',.021);
-    Object.assign(items.get('yoke-nut'),{mates:[yoke,coupling],identityGrade:'B',travel:[.52,1]});
+    Object.assign(items.get('yoke-nut'),{mates:[yoke,coupling],identityGrade:'B',travel:[.72,1]});
     for(const s of [-1,1]){
       const strap=hardware(part(joint,s<0?'strap-left':'strap-right',s<0?'Left retaining strap · study':'Right retaining strap · study',X(s*.035),Z(.092),
-        'Representative bearing cup retention only. The bulletin does not establish strap geometry or thread engagement.','',[cross,yoke],[.21,.63]));
-      artist(strap).bead(steel,.005,u=>[0,.027*cos(u*PI),.019*sin(u*PI)],14);
+        'Representative bearing cup retention only. The bulletin does not establish strap geometry or thread engagement.','',[cross,yoke],[.18,.50]));
+      halfSeat(strap,0,1,steel);
+      halfSeat(yoke,s*.035,-1,cast);
+      block(yoke,cast,[s*.035,0,-.0365],.018,.038,.038,.002);
       for(const j of [-1,1]){
         const n=(s>0?2:0)+(j>0?1:2),id='joint-bolt-'+n;
-        block(strap,steel,[0,j*.027,.004],.021,.017,.009,.002);
-        block(yoke,cast,[s*.035,j*.027,-.01],.02,.021,.022,.004);
+        lug(strap,steel,0,j*.027,.004,.008);
+        lug(yoke,cast,s*.035,j*.027,-.0105,.021);
         bolt(joint,id,'U-joint retaining bolt · '+n,[s*.035,j*.027,.009],Z(.173),'z',
           'One of four retaining bolts joining the Cab Plus coupling and rear shaft assembly. Exact holes and mating faces are reconstructed. Index is not a tightening order.','joint','joint',
           'Confirm two-piece shaft. Use professional support and preserve original alignment marks. See the full bulletin including orientation before step 10. Do not apply this torque to the axle flange.',.01);
-        Object.assign(items.get(id),{mates:[strap,yoke,cross],identityGrade:'B',travel:[0,.58],quantity:4});
+        Object.assign(items.get(id),{mates:[strap,yoke,cross],identityGrade:'B',travel:[0,.32],quantity:4});
       }
     }
   }
