@@ -129,11 +129,128 @@
     ['hvac','Cabin air','blower'],['windows','Windows','window'],['locks','Power locks','lock'],['brake','Stop lamps','brakeSwitch stopLamp'],
     ['abs','ABS','abs'],['network','Module communication','pcm cluster'],['grounds','Main return','block']
   ];
+  // An article on the case is context. Only these specific answers may
+  // point to a section. Number, title, part, vehicle and source must agree.
+  const branchSources={
+    "mazda-b4000-1994": {
+      "case-7": {
+        "title": "Driveline ping or creak · 03-001/99",
+        "part": "joint",
+        "yes": ["joint"],
+        "no": []
+      },
+      "case-8": {
+        "title": "Fuel pointer response · Fig. 12",
+        "part": "sender",
+        "yes": ["fuelChart"],
+        "no": ["fuelChart"]
+      },
+      "case-9": {
+        "title": "Temperature pointer and warning lamps",
+        "part": "cluster",
+        "yes": ["tempChart"],
+        "no": ["tempChart"]
+      }
+    },
+    "jeep-grand-cherokee-2004": {
+      "case-5": {
+        "title": "PCM supply and returns",
+        "part": "pcm",
+        "yes": ["power"],
+        "no": []
+      },
+      "case-6": {
+        "title": "P0505 · driver monitor prerequisites",
+        "part": "iac",
+        "yes": ["idleChart"],
+        "no": ["idleChart"]
+      },
+      "case-7": {
+        "title": "P0161 · separate heater feed from control",
+        "part": "o2-4",
+        "yes": ["heaterChart"],
+        "no": []
+      }
+    },
+    "kia-sorento-2011": {
+      "case-6": {
+        "title": "Brake switch mismatch after SC098",
+        "part": "brakeSwitch",
+        "yes": ["stop","brakeChart","signals"],
+        "no": ["brakeChart","signals"]
+      },
+      "case-7": {
+        "title": "Shift lock · 4WD label on a FWD vehicle",
+        "part": "shiftLock",
+        "yes": ["shiftDiagram"],
+        "no": []
+      }
+    },
+    "chevy-equinox-2012": {
+      "case-4": {
+        "title": "Cooling fan relay · P0480 / P0481",
+        "part": "fan",
+        "yes": ["fan"],
+        "no": []
+      },
+      "case-5": {
+        "title": "Low speed missing · shroud resistor",
+        "part": "fan",
+        "yes": ["fanOperation"],
+        "no": ["fanOperation"]
+      },
+      "case-6": {
+        "title": "P0691 through P0694 · relay feedback",
+        "part": "fanRelay",
+        "yes": ["fanChart"],
+        "no": ["fanChart"]
+      }
+    },
+    "dodge-grand-caravan-2012": {
+      "case-1": {
+        "title": "No crank · J17",
+        "part": "starter",
+        "yes": ["start"],
+        "no": ["start"]
+      },
+      "case-6": {
+        "title": "Rear blower · missing speeds",
+        "part": "blower",
+        "yes": ["blowerChart"],
+        "no": ["blowerEnable"]
+      },
+      "case-7": {
+        "title": "Rear blower · noise or vibration",
+        "part": "blower",
+        "yes": ["blowerChart"],
+        "no": ["blowerChart"]
+      }
+    }
+  };
+  function diagnosticEvidence(vehicle,record,answer,sources){
+    const result={vehicle,caseId:record.id,part:record.part,answer,status:'missing',sections:[],verified:false};
+    if(answer!=='yes'&&answer!=='no')return {...result,status:'unresolved'};
+    const rule=branchSources[vehicle]?.[record.id];
+    if(!rule||rule.part!==record.part||rule.title!==record.title)return result;
+    const refs=rule[answer];
+    if(!refs.length)return result;
+    for(const ref of refs){
+      const s=sources[ref];
+      const original=root.WorkshopSources?.[vehicle.split('-')[0]]?.[ref];
+      if(!record.refs.includes(ref)||!s||!original||s.url!==original.url||s.section!==original.section||(s.vehicle!==undefined&&s.vehicle!==vehicle)||
+        !['A','B','C'].includes(s.grade)||![s.title,s.section,s.scope].every(v=>typeof v==='string'&&v.trim())||
+        !/^https:\/\/[^/\s]+/.test(s.url))return {...result,status:'incomplete',sections:[]};
+      result.sections.push({ref,title:s.title,section:s.section,scope:s.scope,url:s.url,grade:s.grade,conflict:s.conflict||null});
+    }
+    result.status=result.sections.some(s=>s.conflict)?'conflict':'conditional';
+    return result;
+  }
   function catalog(id,inventory){
     const config=setups[id],make=id.split('-')[0],src=root.WorkshopSources;
     if(!config||!src[make])throw Error('No matching workshop profile');
     const sources={...src[make],...src.general};
     const cases=branches[make].map(([title,part,question,yes,no,refs,verify],i)=>({id:'case-'+(i+1),title,part,question,yes,no,refs:refs.split(' '),verify}));
+    for(const c of cases)c.evidence=Object.fromEntries(['yes','no','unknown'].map(answer=>[answer,diagnosticEvidence(id,c,answer,sources)]));
     const fuses=inventory?.data?.fuses||[];
     const fuseKeys=make==='kia'?{interlock:['4WD'],brake:['22'],fuel:['8','R2'],charge:['33'],start:['R8','R13','R14'],engine:['1','9','12'],gear:['6'],ignition:['17','20']}:
       make==='dodge'?{start:['J17'],hvac:['J12','M11','M34'],fan:['J12','J19'],abs:['J6','J7','M37'],gear:['J18','M28'],brake:['M37','M1'],cluster:['M13','M15'],locks:['M38'],windows:['M26'],fuel:['M37','M25'],engine:['M33','M28']}:{};
@@ -155,6 +272,6 @@
     return {id,make,...config,flows,grades,sources,cases,circuits,accessed:'2026-12-28',fuses,
       specifications:Object.fromEntries(config.specs.map(([id,label,value,ref,note])=>[id,{id,label,value,ref,note}]))};
   }
-  root.WorkshopData={setups,catalog,grades};
+  root.WorkshopData={setups,catalog,grades,diagnosticEvidence};
   if(typeof module!=='undefined')module.exports=root.WorkshopData;
 })(typeof window==='undefined'?globalThis:window);

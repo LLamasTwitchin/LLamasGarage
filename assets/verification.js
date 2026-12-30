@@ -161,7 +161,19 @@
       if(partNumber)numbers.add(s.value);
       add(partNumber?'Catalog':isTorque?'Torque':'Specification',s.label,s.value+' · '+s.note,part.id,s.ref);
     }
-    for(const c of cfg.cases)add('Diagnostic',c.title,c.question,onDrawing(c.part),c.refs[0],c.id);
+    const branchIndex=[];
+    for(const c of cfg.cases){
+      const details=[];
+      for(const answer of ['yes','no']){
+        const row=c.evidence?.[answer];
+        const valid=row&&row.vehicle===cfg.id&&row.caseId===c.id&&row.part===c.part&&row.answer===answer;
+        const status=valid?row.status:'missing',sections=valid?row.sections:[];
+        details.push(answer+' '+status);
+        branchIndex.push({vehicle:cfg.id,caseId:c.id,part:c.part,answer,status,sections,verified:false});
+      }
+      // A case-level source does not establish both answers.
+      add('Diagnostic',c.title,c.question+' · '+details.join(' · '),onDrawing(c.part),undefined,c.id);
+    }
     for(const c of cfg.circuits)add('Circuit',c.name,'Functional study · terminal routing unknown.',onDrawing(c.nodes.at(-2)),c.source,c.id);
     for(const [key,s] of referenced)add('Source',s.title,s.section+' · '+s.scope,undefined,key);
     // A source may explicitly record equipment-matched claims. A document's
@@ -233,7 +245,7 @@
         evidenceFields:fields,confidence:labels,components:components.map(id=>{
           const p=model.items.get(id);
           return {id,name:p.name,grades:records.get(id),references:p.refs,specifications:p.specs};
-        }),register:entries,sources:cfg.sources};
+        }),register:entries,branchIndex,sources:cfg.sources};
     }
     function render(container,{pick,apply,flat=false,wheelbase=false}){
       const m=metrics;

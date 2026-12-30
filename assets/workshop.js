@@ -260,6 +260,25 @@
     out.innerHTML=html||'<p class="ws-empty">'+(query?'No matches. Try P0505 or bolt.':filter==='tasks'?'Use Checklist in Inspect to add a repair item.':'Use Save in Inspect to keep a part here.')+'</p>';
     for(const b of all('[data-act=filter]'))b.setAttribute('aria-pressed',String(b.dataset.value===filter));
   }
+  function branchEvidence(c,choice){
+    const record=c.evidence?.[choice];
+    const status=record?.status||'missing';
+    const text={
+      unknown:'No answer selected. Both branches remain open.',
+      unresolved:'No answer selected. Both branches remain open.',
+      missing:'No service chart linked to this answer. Treat it as a lead only.',
+      incomplete:'Incomplete or mismatched reference. Check the applicable chart before proceeding.',
+      conflict:'Conflicting references. Resolve the discrepancy before relying on this step.',
+      conditional:'Reference only. Verify the installed equipment and the complete procedure.'
+    };
+    const sections=(record?.sections||[]).map(s=>'<div class="ws-source"><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+
+      esc(s.title)+' ↗</a><div>'+esc(s.section)+'</div><small>'+esc(s.grade+' · '+s.scope)+'</small>'+
+      (s.conflict?'<div class="ws-warn">'+esc(s.conflict)+'</div>':'')+'</div>').join('');
+    return '<div class="ws-branch-evidence" data-support="'+esc(status)+'"><small>'+esc(text[status]||text.missing)+'</small>'+sections+'</div>';
+  }
+  function branchComparison(c){
+    return ['yes','no'].map(k=>'<p><b>'+ (k==='yes'?'Yes':'No') +'</b> · '+esc(c[k])+'</p>'+branchEvidence(c,k)).join('');
+  }
   function sources(keys){
     return Array.from(new Set(keys)).map(key=>{
       const r=cfg.sources[key];if(!r)return '';
@@ -308,13 +327,13 @@
       html+='<div class="ws-warn">'+esc(cfg.danger)+'</div>';
       html+=header('Evidence check', '<h3>'+esc(c.title)+'</h3><p>'+esc(c.question)+'</p>');
       html+='<div class="ws-inline">'+button('answer','Yes','yes')+button('answer','No','no')+button('answer','Unknown','unknown')+'</div>';
-      if(answer)html+=header('Next check · '+answer,'<p>'+esc(answer==='unknown'?'Keep both possibilities open. Save the circumstances and retrieve the applicable service chart before testing.':c[answer])+'</p>');
+      if(answer)html+=header('Next check · '+answer,'<p>'+esc(answer==='unknown'?'Keep both possibilities open. Save the circumstances and retrieve the applicable service chart before testing.':c[answer])+'</p>'+branchEvidence(c,answer));
       html+=header('Next decision',answer&&answer!=='unknown'?'<p>Does independent evidence support this branch?</p><div class="ws-inline">'+button('confirm','Yes','yes')+button('confirm','No','no')+button('confirm','Unknown','unknown')+'</div><p id="ws-decision" role="status"></p>':'<p>Answer the evidence check first. An unknown result leaves both branches open.</p>');
-      html+=header('Compare both branches','<p><b>Yes</b> · '+esc(c.yes)+'</p><p><b>No</b> · '+esc(c.no)+'</p>');
+      html+='<details class="ws-compare"'+(answer?'':' open')+'><summary>Compare both branches</summary>'+branchComparison(c)+'</details>';
       html+=header('Evidence and tools','<p>Record symptoms and freeze-frame data where available. Use a compatible scanner, the exact service chart and a qualified technician for loaded tests. No fault is confirmed by a code alone.</p>');
       html+=diagnosticLog(c);
       html+=header('Post-repair check','<p>'+esc(c.verify)+'</p>');
-      html+=guideLink(profile.caseLog?'case-log':'troubleshooting','Original vehicle history and guides')+sources(c.refs);
+      html+=guideLink(profile.caseLog?'case-log':'troubleshooting','Original vehicle history and guides')+header('Case background',sources(c.refs));
     }else if(state.mode==='electric'){
       const c=state.circuit;
       html+='<div class="ws-warn">'+esc(cfg.danger)+'</div>';
@@ -551,7 +570,7 @@
       const path=kind==='Circuit'&&cfg.circuits.find(v=>v.id===route);
       const card=$('#ws-text-part');
       let html='<h3>'+esc(p.name)+'</h3><p>'+esc(p.role)+'</p>';
-      if(c)html+=header(c.title,'<p>'+esc(c.question)+'</p><p>Yes · '+esc(c.yes)+'</p><p>No · '+esc(c.no)+'</p><p>'+esc(c.verify)+'</p>'+sources(c.refs));
+      if(c)html+=header(c.title,'<p>'+esc(c.question)+'</p>'+branchComparison(c)+'<p>'+esc(c.verify)+'</p>'+header('Case background',sources(c.refs)));
       if(path)html+=header(path.name,'<p>Conceptual path · '+path.nodes.map(k=>esc(directory.items.get(k).name)).join(' → ')+'</p>'+sources([path.source]));
       for(const key of p.specs){
         const spec=cfg.specifications[key];
@@ -689,7 +708,7 @@
       case 'mode':mode(value);return;
       case 'case':mode('diagnose',value);return;
       case 'answer':answer=value;info();return;
-      case 'confirm':$('#ws-decision').textContent=value==='yes'?'Document the evidence and confirm the repair against the applicable service chart. After repair, '+currentCase.verify:value==='no'?'Revisit the other branch. '+currentCase[answer==='yes'?'no':'yes']:'Pause here. Save the observation and request the correct service chart. Do not replace parts on this evidence alone.';return;
+      case 'confirm':if(value==='yes'&&currentCase.evidence?.[answer]?.status!=='conditional'){$('#ws-decision').textContent='Save the observation. This answer lacks an uncontested chart. Obtain the matching procedure before drawing a conclusion.';return;}$('#ws-decision').textContent=value==='yes'?'Document the evidence and confirm the repair against the applicable service chart. After repair, '+currentCase.verify:value==='no'?'Revisit the other branch. '+currentCase[answer==='yes'?'no':'yes']:'Pause here. Save the observation and request the correct service chart. Do not replace parts on this evidence alone.';return;
       case 'flow':mode('flow',value);return;
       case 'circuit':mode('electric',value);return;
       case 'path':expose(value);engine.refresh();engine.fit(value);break;
