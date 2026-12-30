@@ -41,3 +41,39 @@ assert.equal(sources.jeep.oxygen.parts.length,4);
 assert(sources.jeep.oxygen.parts.every((p,i)=>p.component==='o2-'+(i+1)&&!p.verified));
 assert(sources.mazda.tempChart.conflict.includes('Fig. 30'));
 console.log('check-diagnostic-sources: ok (10 new cases, 10 scoped references, 4 conditional terminals)');
+
+// Evidence never transfers across cases, responses, or vehicle profiles.
+const {diagnosticEvidence}=require('../assets/workshop-data.js');
+const counts={conditional:0,missing:0,conflict:0};
+for(const id of Object.keys(setups)){
+  const cfg=catalog(id);
+  for(const c of cfg.cases){
+    assert.equal(c.evidence.unknown.status,'unresolved');
+    assert.equal(c.evidence.unknown.sections.length,0);
+    for(const answer of ['yes','no']){
+      const r=c.evidence[answer];
+      assert.equal(r.verified,false);
+      assert.equal(r.caseId,c.id);
+      assert.equal(r.vehicle,id);
+      assert.equal(r.answer,answer);
+      counts[r.status]++;
+      if(!r.sections.length)continue;
+      const key=r.sections[0].ref;
+      assert(c.refs.includes(key));
+      assert.equal(diagnosticEvidence('unrelated',c,answer,cfg.sources).sections.length,0);
+      assert.equal(diagnosticEvidence(id,{...c,part:'wrong'},answer,cfg.sources).sections.length,0);
+      assert.equal(diagnosticEvidence(id,{...c,title:'different'},answer,cfg.sources).sections.length,0);
+      for(const change of [{vehicle:'other'},{url:''},{section:''},{scope:''},{grade:'E'}]){
+        const changed={...cfg.sources,[key]:{...cfg.sources[key],...change}};
+        const bad=diagnosticEvidence(id,c,answer,changed);
+        assert.equal(bad.status,'incomplete');assert.deepEqual(bad.sections,[]);
+      }
+      const conflict={...cfg.sources,[key]:{...cfg.sources[key],conflict:'Test discrepancy'}};
+      assert.equal(diagnosticEvidence(id,c,answer,conflict).status,'conflict');
+    }
+  }
+}
+assert.deepEqual(counts,{conditional:21,missing:49,conflict:2});
+assert.equal(catalog('kia-sorento-2011').cases[2].evidence.yes.status,'missing');
+assert.equal(catalog('mazda-b4000-1994').cases[8].evidence.no.status,'conflict');
+console.log('Answer evidence checks passed across 36 cases');

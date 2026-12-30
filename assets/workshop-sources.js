@@ -15,6 +15,7 @@
       "claims": [
         {
           "kind": "circuit",
+          "vehicle": "mazda-b4000-1994",
           "key": "gauge",
           "component": "cluster",
           "description": "Fuel gauge Fig. 12 includes fuse 7, the cluster feed and return, and an anti-slosh circuit. The chart uses a substitute resistance to test the gauge response.",
@@ -36,6 +37,7 @@
       "claims": [
         {
           "kind": "circuit",
+          "vehicle": "mazda-b4000-1994",
           "key": "temp",
           "component": "tempSender",
           "description": "The instrument flowchart separates pointer movement, other indicators, fuse 7, cluster power and return checks.",
@@ -50,25 +52,50 @@
       "scope": "1994 4.0 L V6 · catalog alternatives across axle families. No installed ratio or limited-slip claim.",
       "grade": "C",
       "date": "Unknown",
-      "accessed": "2026-12-28",
+      "accessed": "2026-12-29",
       "url": "https://www.mazdapartsnow.com/parts-list/1994-mazda-b4000/driveline-axles/rear-axle",
       "research": "Match the axle identification tag and current equipment to a build-specific parts record.",
       "parts": [
         {
           "number": "1FAA-26-012",
+          "diagram": 2,
+          "verified": false,
           "description": "Cover · 7.5 in family",
           "component": "diff-cover"
         },
         {
           "number": "ZZL0-26-012",
+          "diagram": 2,
+          "verified": false,
           "description": "Plastic cover · 8.8 in family",
           "component": "diff-cover"
         },
         {
           "number": "ZZM1-26-012",
+          "diagram": 2,
+          "verified": false,
           "description": "Steel cover · 8.8 in family",
           "component": "diff-cover"
-        }
+        },
+        {"diagram":5,"number":"1F70-26-151","component":"axle-bearing-left","description":"Axle bearing · check axle tag","related":["axle-bearing-right"],"verified":false},
+        {"diagram":6,"number":"ZZL2-26-157","component":"axle-seal-left","description":"Axle seal · check axle tag","related":["axle-seal-right"],"verified":false},
+        {"diagram":7,"number":"ZZM0-27-230A","component":"carrier","description":"Differential case · 7.5 in · open","verified":false},
+        {"diagram":8,"number":"ZZR1-27-230","component":"carrier","description":"Differential case · 8.8 in · limited slip","verified":false},
+        {"diagram":10,"number":"ZZL0-27-305A","component":"carrier-bearing-left","description":"Carrier bearing · 7.5 in","related":["carrier-bearing-right"],"verified":false},
+        {"diagram":10,"number":"ZZL1-27-305A","component":"carrier-bearing-left","description":"Carrier bearing · 8.8 in","related":["carrier-bearing-right"],"verified":false},
+        {"diagram":12,"number":"1F00-27-251","component":"side-gear-left","description":"Side gear · 7.5 in · limited slip","related":["side-gear-right"],"verified":false},
+        {"diagram":12,"number":"1F01-27-251C","component":"side-gear-left","description":"Side gear · 7.5 in · open","related":["side-gear-right"],"verified":false},
+        {"diagram":12,"number":"1F61-27-255","component":"side-gear-left","description":"Side gear · 8.8 in · limited slip","related":["side-gear-right"],"verified":false},
+        {"diagram":12,"number":"1F62-27-255A","component":"side-gear-left","description":"Side gear · 8.8 in · open","related":["side-gear-right"],"verified":false},
+        {"diagram":18,"number":"1F70-27-110B","component":"ring-gear","description":"Ring and pinion set · 8.8 in · 3.73","related":["drive-pinion"],"verified":false},
+        {"diagram":18,"number":"1FCA-27-110","component":"ring-gear","description":"Ring and pinion set · 7.5 in · 4.10","related":["drive-pinion"],"verified":false},
+        {"diagram":18,"number":"ZZL5-27-110E","component":"ring-gear","description":"Ring and pinion set · 8.8 in · 3.55","related":["drive-pinion"],"verified":false},
+        {"diagram":18,"number":"ZZM3-27-110A","component":"ring-gear","description":"Ring and pinion set · 7.5 in · open · 3.45","related":["drive-pinion"],"verified":false},
+        {"diagram":20,"number":"ZZL0-27-210","component":"pinion-outer","description":"Outer pinion bearing","verified":false},
+        {"diagram":20,"number":"ZZM0-27-141","component":"pinion-inner","description":"Inner pinion bearing","verified":false},
+        {"diagram":22,"number":"ZZL0-27-401","component":"pinion-spacer","description":"Pinion spacer","verified":false},
+        {"diagram":24,"number":"ZZL0-27-120A","component":"pinion-flange","description":"Companion flange · 8.8 in","verified":false},
+        {"diagram":24,"number":"ZZM0-27-020A","component":"pinion-flange","description":"Companion flange · 7.5 in","verified":false}
       ],
       "conflict": "Reference 11 is a pinion-gear thrust washer. ZZM0-27-256 is noted 7.5 in ring gear and ZZM1-27-256 is noted 8.5 in ring gear. Other rows on the same diagram list 7.5 and 8.8 in parts and do not list an 8.5 in ring and pinion. Re-read 2026-12-29. Do not infer an installed gear size from either note."
     },
@@ -210,6 +237,7 @@
       "claims": [
         {
           "kind": "circuit",
+          "vehicle": "jeep-grand-cherokee-2004",
           "key": "idle",
           "component": "iac",
           "description": "P0505 monitors four IAC driver circuits at power-up with battery voltage above 11.5 V. A short while the motor is active can trigger the monitor.",
@@ -230,6 +258,7 @@
       "claims": [
         {
           "kind": "circuit",
+          "vehicle": "jeep-grand-cherokee-2004",
           "key": "heater",
           "component": "o2-4",
           "description": "The 2/2 heater chart cross-references P0135 methodology. Keep the actual 2/2 circuit identity and verify heater supply, element and control separately.",
@@ -403,6 +432,7 @@
       "claims": [
         {
           "kind": "circuit",
+          "vehicle": "kia-sorento-2011",
           "key": "interlock",
           "component": "shiftLock",
           "description": "The 4WD-labeled 10 A feed supplies the shift solenoid. The PCM circuit and Park position switch are separate branches.",
@@ -410,6 +440,10 @@
         },
         {
           "kind": "terminal",
+          "vehicle": "kia-sorento-2011",
+          "circuit": "interlock",
+          "connector": "I/P-A",
+          "cavity": "27",
           "key": "I/P-A:27",
           "component": "distribution",
           "description": "I/P-A cavity 27 · supply from the 4WD-labeled fuse to F06.",
@@ -417,6 +451,10 @@
         },
         {
           "kind": "terminal",
+          "vehicle": "kia-sorento-2011",
+          "circuit": "interlock",
+          "connector": "F06",
+          "cavity": "11",
           "key": "F06:11",
           "component": "shiftLock",
           "description": "F06 cavity 11 · shift solenoid supply, W/B on SD452-1.",
@@ -424,6 +462,10 @@
         },
         {
           "kind": "terminal",
+          "vehicle": "kia-sorento-2011",
+          "circuit": "interlock",
+          "connector": "F06",
+          "cavity": "10",
           "key": "F06:10",
           "component": "shiftLock",
           "description": "F06 cavity 10 · shift solenoid control, O/B on SD452-1.",
@@ -431,6 +473,10 @@
         },
         {
           "kind": "terminal",
+          "vehicle": "kia-sorento-2011",
+          "circuit": "interlock",
+          "connector": "CF11",
+          "cavity": "8",
           "key": "CF11:8",
           "component": "shiftLock",
           "description": "CF11 cavity 8 · intermediate connection in the F06 control path.",
@@ -452,6 +498,7 @@
       "claims": [
         {
           "kind": "circuit",
+          "vehicle": "kia-sorento-2011",
           "key": "brake",
           "component": "brakeSwitch",
           "description": "C1513 concerns brake switch information monitored by the HECU. Compare with PCM correlation evidence separately.",
@@ -603,6 +650,7 @@
       "claims": [
         {
           "kind": "circuit",
+          "vehicle": "chevy-equinox-2012",
           "key": "fan",
           "component": "fan",
           "description": "The ECM controls two relays. Low speed uses a shroud resistor. High speed feeds the same fan motor directly.",
@@ -756,6 +804,7 @@
       "claims": [
         {
           "kind": "circuit",
+          "vehicle": "dodge-grand-caravan-2012",
           "key": "hvac",
           "component": "blower",
           "description": "The TIPM supplies the rear blower with ignition on. Rear blower operation also requires the front panel rear control to be on.",

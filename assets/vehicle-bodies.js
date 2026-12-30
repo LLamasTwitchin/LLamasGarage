@@ -25,10 +25,37 @@
       frontOverhang:.961/.0254,wheelbase:3.078/.0254,trackFront:1.666/.0254,trackRear:1.647/.0254,tire:[225,65,17]};
   // Normalize only at the model boundary. Do not round metric publications to
   // the accompanying decimal-inch value or match options by substring.
+  // A published reference configuration can constrain the illustration.
+  // Verified service data additionally needs a documented variant scope.
+  function scopeIssue(profile,cfg,source,claim,service=false){
+    if(!profile.id||cfg.id!==profile.id||claim.vehicle!==profile.id||
+      (source.vehicle!==undefined&&source.vehicle!==profile.id))return 'Vehicle mismatch or missing vehicle ID';
+    if(source.conflict||claim.conflict)return 'Unresolved conflict';
+    const present=x=>typeof x==='string'&&x.trim()&&!/^unknown$/i.test(x.trim());
+    if(!present(source.section)||!present(source.url)||!/^https:\/\/[^/\s]+/.test(source.url))return 'Missing reference or section';
+    const options=String(cfg.config||'').split('·').map(s=>s.trim());
+    const requirements=[];
+    for(const record of [source,claim]){
+      if(!Object.hasOwn(record,'requires'))continue;
+      const values=Array.isArray(record.requires)?record.requires:[record.requires];
+      if(!values.length||values.some(v=>!present(v)||/\b(unknown|reported|open|unconfirmed|reference)\b/i.test(v)))return 'Unresolved equipment requirement';
+      requirements.push(...values);
+    }
+    if(!service){
+      if(requirements.some(v=>!options.includes(v)))return 'Reference configuration mismatch';
+      return '';
+    }
+    if(source.grade!=='A'||!present(source.title)||!present(source.scope))return 'Direct source and scope required';
+    if(!requirements.length&&claim.allVariants!==true)return 'Variant coverage missing';
+    // Only reviewed, public configuration evidence belongs in this list.
+    // Local inspection notes and profile descriptions cannot raise a grade.
+    if(requirements.some(v=>!cfg.confirmedEquipment?.some(item=>item.vehicle===profile.id&&item.option===v&&
+      item.confirmed===true&&present(item.reference)&&!item.conflict)))return 'Installed equipment unconfirmed';
+    return '';
+  }
   function dimensionClaims(profile,cfg,key){
     const height=key==='height';
     const candidates=[];
-    const options=String(cfg.config||'').split('·').map(s=>s.trim());
     for(const [ref,source] of Object.entries(cfg.sources)){
       for(const claim of source.claims||[]){
         if(claim.kind!=='dimension'||claim.parameter!=='bodyIn.'+key)continue;
@@ -37,7 +64,7 @@
         const eligible=claim.vehicle===profile.id&&cfg.id===profile.id&&claim.key===key&&claim.binds===true
           &&(height?claim.component==='body'&&claim.field==='geometry'&&claim.from==='Ground plane'&&claim.to==='Highest body point'
             :claim.component==='rearAxle'&&claim.field==='location'&&claim.from==='Front axle centerline'&&claim.to==='Rear axle centerline')
-          &&(!claim.requires||options.includes(claim.requires))&&!source.conflict
+          &&!scopeIssue(profile,cfg,source,claim)
           &&['A','B','C'].includes(source.grade)&&!!source.section&&!!source.url;
         candidates.push({ref,source,claim,factor,eligible});
       }
@@ -593,7 +620,7 @@
     w.finish();
     return {body,cabin,under,wheel,wheelRadius:R,axles,length:L,width:W*2,height:H};
   }
-  const api={STAGE,SX,SY,GROUND,layout,closes,build,batch,stations,axleSpanInches,boundBody,wheelbaseClaims,heightClaims};
+  const api={STAGE,SX,SY,GROUND,layout,closes,build,batch,stations,axleSpanInches,boundBody,wheelbaseClaims,heightClaims,scopeIssue};
   rootFactory.VehicleBodies=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

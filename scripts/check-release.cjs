@@ -36,6 +36,7 @@ async function review(){
     await p.click('[data-route="interlock"]');
     assert.equal(await p.inputValue('#ws-circuit'),'interlock');
     assert.match(await p.innerText('#ws-info'),/F06 cavity 11/);
+    assert.equal(await p.locator('.ws-terminal').count(),4);
     await shot('interlock');
     for(const fault of ['normal','supply','return','relay','sensor','short','ground','resistance']){
       await p.selectOption('#ws-fault',fault);
@@ -52,6 +53,18 @@ async function review(){
     await p.click('[data-act=tab][data-value=verify]');
     await p.selectOption('#wv-kind','Diagnostic');await p.click('[data-route="case-7"]');
     assert.equal(await p.inputValue('#ws-case'),'case-7');
+    const choose=async choice=>p.click('[data-act=answer][data-value="'+choice+'"]');
+    const support=()=>p.locator('#ws-info .ws-branch-evidence:visible').first().getAttribute('data-support');
+    await choose('yes');
+    assert.equal(await support(),'conditional');
+    assert.match(await p.innerText('#ws-info .ws-branch-evidence:visible'),/SD452/);
+    await choose('no');
+    assert.equal(await support(),'missing');
+    await p.click('[data-act=confirm][data-value=yes]');
+    assert.match(await p.innerText('#ws-decision'),/lacks an uncontested chart/);
+    await choose('unknown');
+    assert.equal(await support(),'unresolved');
+    assert.equal(await p.locator('[data-act=confirm]').count(),0);
     await p.fill('#ws-observed','LOCAL OBSERVATION ONLY');
     await p.click('[data-act=tab][data-value=verify]');
     const download=p.waitForEvent('download');await p.click('.wv-export');
@@ -60,6 +73,8 @@ async function review(){
     const exported=JSON.parse(txt);
     assert.equal(exported.vehicle,kia);assert.equal(exported.counts.terminals,4);
     assert.equal(exported.counts.total,exported.components.length);
+    assert.equal(exported.branchIndex.length,14);
+    assert(exported.branchIndex.every(row=>row.vehicle===kia&&!row.verified));
     assert.equal(exported.measurements.length,1);
     assert.equal(exported.measurements[0].recorded,106.3);
     assert.equal(exported.measurements[0].unit,'in');
@@ -100,9 +115,17 @@ async function review(){
     assert.match(spanText,/This span does not grade the rear axle/);
     assert.equal(await p.locator('.wv-total dd').nth(0).innerText(),await p.locator('.wv-total dd').nth(2).innerText());
     await shot('span');
+    await visit(mazda,'&part=cluster&mode=diagnose&case=case-9');
+    await p.waitForSelector('#ws-case');
+    assert.equal(await p.inputValue('#ws-case'),'case-9');
+    await choose('yes');
+    assert.equal(await support(),'conflict');
+    assert.match(await p.innerText('#ws-info .ws-branch-evidence:visible'),/Fig. 30/);
+    await shot('diagnostic-conflict');
     await p.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;
       HTMLCanvasElement.prototype.getContext=function(t,...args){return t.includes('webgl')?null:get.call(this,t,...args)};});
     await p.reload();await p.waitForSelector('.ws-fallback #wv-kind');
+    assert.equal(await p.locator('#ws-text-part [data-support=conflict]').count(),2);
     await p.selectOption('#wv-kind','Dimension');
     assert.equal(await p.locator('.wv-results article').count(),1);
     assert.match(await p.innerText('.wv-results'),/125 in recorded/);
@@ -114,6 +137,9 @@ async function review(){
     await p.waitForFunction(k=>window.activeVehicleProfile?.id===k&&document.querySelector('.ws-fallback #wv-kind'),kia);
     await p.selectOption('#wv-kind','Terminal');
     assert.equal(await p.locator('.wv-results article').count(),4);
+    await p.fill('#wv-search','CF11');
+    await p.click('.wv-results [data-route="interlock"]');
+    assert.equal(await p.locator('#ws-text-part .ws-terminal').count(),4);
     assert.deepEqual(errors,[]);console.log('check-release: PASS',url);
   }finally{await b.close();}
 }

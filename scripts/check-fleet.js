@@ -32,6 +32,8 @@ for(const [id,p] of Object.entries(profiles)){
       assert.deepEqual(rotor.rotorDimensions,{diameter:d,thickness:t,height:h,bore,pcd,lugDiameter:hole});
       const box=new T.Box3().setFromObject(rotor.group).getSize(new T.Vector3()).multiplyScalar(1/unit);
       near(box.x,h);near(box.y,d);near(box.z,d);
+      const actual=rotor.renderedRotor;
+      near(actual.diameter,d);near(actual.thickness,t);near(actual.height,h);near(actual.bore,bore);
       near(pos(rotor.id).y,pos(wheel.id).y);near(pos(rotor.id).z,pos(wheel.id).z);
       const meshes=model.parts.filter(mesh=>mesh.userData.owner===rotor.id);
       function intersections(y,z){

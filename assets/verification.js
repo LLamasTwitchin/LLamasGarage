@@ -48,14 +48,81 @@
     ['gearset','Transmission gearset'],['masterCylinder','Brake master cylinder'],
     ['heaterCore','Heater core'],['steeringShaft','Steering shaft'],['harness','Wiring harness']
   ];
+  const equipmentFields={
+    mazda:{axle:'Rear axle ID',ratio:'Axle ratio',differential:'Differential type',brakes:'Rear drum size and units',transmission:'Transmission',shaft:'Driveshaft sections',center:'Center support bearing'},
+    jeep:{engine:'Engine code',emissions:'Emissions package',calipers:'Front caliper type',transfer:'Transfer case',pcm:'PCM part number',build:'Build month'},
+    kia:{build:'Build month',engine:'Engine and injection type',drive:'Drive type',brakes:'Brake equipment',interlock:'Interlock connector',campaign:'Campaign applicability'},
+    chevy:{engine:'Engine RPO',transmission:'Transmission tag',drive:'Drive type',cable:'Range cable end',brakes:'Brake option',fan:'Cooling fan option'},
+    dodge:{engine:'Engine label',transmission:'Transaxle',brakes:'Brake package',tipm:'TIPM part number',cover:'Fuse cover revision',build:'Build month'}
+  };
+  const methods={unknown:'Choose evidence',label:'Label or tag',observed:'Visual check',measured:'Measured',record:'Build record',conflict:'Conflicting evidence'};
+  function rotorTable(register,items){
+    const checks=register.rotorChecks;
+    if(!checks.length)return '';
+    const groups=Array.from(new Set(checks.map(c=>c.id)));
+    const labels={diameter:'Diameter',height:'Height',thickness:'Thickness',bore:'Center bore'};
+    return '<details class="wv-rotors"><summary>Front rotor check · '+checks.filter(c=>c.withinTolerance).length+'/'+checks.length+' match</summary>'+
+      '<p>These are measurements of the assembled mesh in mm. The 0.05 mm comparison allowance is for rendering only. It cannot confirm installed fitment or wear limits.</p>'+
+      groups.map(id=>'<table><caption>'+esc(items.get(id).name)+'</caption><thead><tr><th>Size</th><th>Catalog</th><th>Model</th></tr></thead><tbody>'+
+        checks.filter(c=>c.id===id).map(c=>'<tr><th scope="row">'+esc(labels[c.field])+'</th><td>'+esc(c.catalog)+'</td><td>'+esc(c.rendered)+(c.withinTolerance?'':' · mismatch')+'</td></tr>').join('')+
+        '</tbody></table><button type="button" data-wv-pick="'+esc(id)+'" data-kind="Component">Inspect '+esc(items.get(id).name)+'</button>').join('')+
+      '</details>';
+  }
+  function equipmentPanel(panel,cfg){
+    const key='llamasgarage-equipment-v1/'+cfg.id;
+    const fields=equipmentFields[cfg.make]||{};
+    const area=panel.querySelector('.wv-equipment'), note=area.querySelector('[role=status]');
+    let saved={}, available=true, open=false;
+    function read(){
+      const x=JSON.parse(localStorage.getItem(key)||'{}');
+      if(!x||Array.isArray(x)||typeof x!=='object')throw Error();
+      return x;
+    }
+    try{saved=read();}catch{available=false;}
+    function summary(){
+      const rows=Object.keys(fields).map(k=>saved[k]);
+      const conflicts=rows.filter(r=>r?.method==='conflict').length;
+      const recorded=rows.filter(r=>typeof r?.value==='string'&&r.value.trim()&&Object.hasOwn(methods,r.method)&&!['conflict','unknown'].includes(r.method)).length;
+      area.querySelector('summary').textContent='Installed equipment · '+recorded+'/'+rows.length+' recorded'+(conflicts?' · '+conflicts+' disputed':'');
+    }
+    summary();
+    area.ontoggle=()=>{
+      if(open||!area.open)return;
+      open=true;
+      const rows=area.querySelector('.wv-equipment-rows');
+      rows.innerHTML=Object.entries(fields).map(([k,label])=>{
+        const r=saved[k]||{};
+        const text=typeof r.value==='string'?r.value:'';
+        return '<div data-option="'+k+'"><label>'+esc(label)+'<input type="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="Unknown" value="'+esc(text)+'"></label>'+
+          '<select aria-label="'+esc(label)+' evidence">'+Object.entries(methods).map(([id,name])=>'<option value="'+id+'"'+(r.method===id?' selected':'')+'>'+name+'</option>').join('')+'</select></div>';
+      }).join('');
+      if(!available)note.textContent='Could not read stored data. Changes here are temporary.';
+      const save=e=>{
+        const row=e.target.closest('[data-option]');
+        if(!row)return;
+        const k=row.dataset.option,value=row.querySelector('input').value.trim(),method=row.querySelector('select').value;
+        if(available)try{saved=read();}catch{available=false;}
+        if(!value&&method==='unknown')delete saved[k];
+        else saved[k]={value,method,updated:new Date().toISOString()};
+        summary();
+        try{
+          if(!available)throw Error();
+          localStorage.setItem(key,JSON.stringify(saved));
+          note.textContent='Saved in this browser only.';
+        }catch{note.textContent='Storage unavailable. Changes here are temporary.';}
+      };
+      rows.oninput=save;
+      rows.onchange=save;
+    };
+  }
   function fromDirectory(cfg,profile,index,rows){
     if(!index||rows?.length!==index.length)throw Error('Incomplete workshop directory');
     const items=new Map(),parts=[],world=new Map(),dimensions={};
-    rows.forEach(([refs,specs,identityGrade,owned,hardware,rotorDimensions,role,z],i)=>{
+    rows.forEach(([refs,specs,identityGrade,owned,hardware,rotorDimensions,role,z,top,parent,mates,access,renderedRotor],i)=>{
       const [id,name]=index[i];
-      if(id==='body'&&Number.isFinite(rows[i][8]))dimensions.renderedHeight=rows[i][8];
+      if(id==='body'&&Number.isFinite(top))dimensions.renderedHeight=top;
       if(Number.isFinite(z))world.set(id,{z});
-      items.set(id,{id,key:cfg.id+'/'+id,name,refs,specs,role,identityGrade,rotorDimensions,hardware:hardware===1,fastener:hardware===2});
+      items.set(id,{id,key:cfg.id+'/'+id,name,refs,specs,role,parent,mates,access,identityGrade,rotorDimensions,renderedRotor,hardware:hardware===1,fastener:hardware===2});
       if(owned)parts.push({userData:{owner:id}});
     });
     return {items,register:create({items,parts,world,dimensions},cfg,profile)};
@@ -64,7 +131,8 @@
     if(cfg.id!==profile.id||!model.items.has('vehicle'))throw Error('Verification requires the active vehicle');
     const owners=new Set(model.parts.map(o=>o.userData.owner));
     const records=new Map(), sources=cfg.sources;
-    const sourceGrade=key=>sources[key]?.grade;
+    const inProfile=s=>s&&(!Object.hasOwn(s,'vehicle')||s.vehicle===profile.id);
+    const sourceGrade=key=>inProfile(sources[key])?sources[key].grade:undefined;
     const referenced=Object.entries(sources).filter(([key])=>!['lift','cycle'].includes(key));
     const entries=[],numbers=new Set(),verifiedNumbers=new Set(),torques=new Set(),fasteners=new Set();
     const listed={fastener:fasteners,torque:torques,circuit:new Set(cfg.circuits.map(c=>c.id)),terminal:new Set(),dimension:new Set()};
@@ -79,22 +147,30 @@
     const aligned=['front','rear'].every(end=>['left','right'].every(side=>
       Math.abs(z(end+'Axle')-z(end+'-'+side+'-wheel'))<1e-6));
     const round=n=>Math.round(n*10000)/10000;
-    const measurements=[];
-    const options=String(cfg.config||'').split('·').map(s=>s.trim());
+    const measurements=[],rotorChecks=[];
+    const rejected=[],confirmed=new Set();
+    function reject(ref,claim,reason){
+      const id=onDrawing(claim.component);
+      const title=claim.key||claim.number||'Unnamed claim';
+      rejected.push({ref,id,key:title,reason});
+      add('Blocked',title,reason,id,ref);
+    }
+    function qualifies(ref,s,claim,linked){
+      if(claim.verified!==true)return false;
+      const issue=bodies.scopeIssue(profile,cfg,s,claim,true)||(!linked?'Component or operation does not match the reference':'');
+      if(issue)reject(ref,claim,issue);
+      return !issue;
+    }
     for(const {ref,source,claim,applicable,factor} of bodies.wheelbaseClaims(profile,cfg)){
       if(!Number.isFinite(span))continue;
       const value=span*factor,tolerance=round(0.05*factor);
-      // A published axle-center span may move the body stations. It never
-      // grades the rear axle, even when the claim flag says authenticates.
-      const bodySpan=claim.component==='rearAxle'&&claim.key==='wheelbase'&&claim.field==='location';
-      const scoped=!bodySpan&&claim.authenticates===true&&claim.vehicle===profile.id&&!source.conflict
-        &&['A','B','C'].includes(source.grade)&&!!source.section&&!!source.url
-        &&(!claim.requires||options.includes(claim.requires));
+      // This measurement uses axle centers, regardless of the name on a claim.
+      // It cannot authenticate a bolt or any individual component.
       const close=aligned&&Math.abs(value-claim.value)<=tolerance;
-      measurements.push({key:claim.key,component:claim.component,field:claim.field==='geometry'?'geometry':'location',authenticates:scoped,
+      measurements.push({key:claim.key,component:claim.component,field:claim.field==='geometry'?'geometry':'location',authenticates:false,
         unit:claim.unit,recorded:claim.value,measured:round(value),difference:round(value-claim.value),
         numericalTolerance:tolerance,manufacturingTolerance:null,aligned,
-        withinTolerance:close&&(applicable||scoped),applicable,
+        withinTolerance:close&&applicable,applicable,
         points:[claim.from,claim.to],source:ref,grade:source.grade,note:claim.description});
     }
     for(const {ref,source,claim,applicable,factor} of bodies.heightClaims(profile,cfg)){
@@ -124,6 +200,12 @@
       const rotor=p.rotorDimensions&&p.refs.includes('rotor')&&documented(sourceGrade('rotor'));
       if(rotor)for(const [label,value] of Object.entries(p.rotorDimensions)){
         if(!Number.isFinite(value)||value<=0)continue;
+        const rendered=p.renderedRotor?.[label];
+        if(Number.isFinite(rendered)){
+          const delta=round(rendered-value);
+          rotorChecks.push({id:p.id,field:label,source:'rotor',catalog:value,rendered,delta,unit:'mm',
+            numericalTolerance:0.05,withinTolerance:Math.abs(delta)<=0.05});
+        }
         const key='rotor/'+label;
         if(listed.dimension.has(key))continue;
         listed.dimension.add(key);
@@ -142,14 +224,21 @@
     add('Research','Configuration',cfg.limit);
     add('Research','Geometry and location','Obtain dimensional drawings and measured mounting coordinates for this configuration.');
     add('Research','Circuits and connector terminals','Match a wiring diagram, connector faces and terminal assignments to the installed equipment.');
+    const candidates=[];
     for(const [key,s] of referenced){
       if(s.conflict)add('Conflict',s.title,s.conflict,undefined,key);
       if(s.research)add('Research',s.title,s.research,undefined,key);
       for(const item of s.parts||[]){
-        if(!item.number)continue;
+        if(!item.number){
+          if(item.verified===true)reject(key,item,'Missing catalog number');
+          continue;
+        }
         numbers.add(item.number);
-        if(item.verified===true&&s.grade==='A'&&!s.conflict&&onDrawing(item.component))verifiedNumbers.add(item.number);
-        add('Catalog',item.number,item.description+' · '+s.scope,onDrawing(item.component),key);
+        if(qualifies(key,s,item,onDrawing(item.component)&&model.items.get(item.component)?.refs.includes(key)))verifiedNumbers.add(item.number);
+        const label=(item.diagram?'Callout '+item.diagram+' · ':'')+item.description;
+        const targets=[...new Set([item.component,...(item.related||[])])].filter(onDrawing);
+        for(const id of targets)candidates.push({component:id,number:item.number,ref:key,label,diagram:item.diagram});
+        add('Catalog',item.number,label+' · '+s.scope,onDrawing(item.component),key);
       }
     }
     for(const s of Object.values(cfg.specifications)){
@@ -161,30 +250,116 @@
       if(partNumber)numbers.add(s.value);
       add(partNumber?'Catalog':isTorque?'Torque':'Specification',s.label,s.value+' · '+s.note,part.id,s.ref);
     }
-    for(const c of cfg.cases)add('Diagnostic',c.title,c.question,onDrawing(c.part),c.refs[0],c.id);
+    const branchIndex=[];
+    for(const c of cfg.cases){
+      const details=[];
+      for(const answer of ['yes','no']){
+        const row=c.evidence?.[answer];
+        const valid=row&&row.vehicle===cfg.id&&row.caseId===c.id&&row.part===c.part&&row.answer===answer;
+        const status=valid?row.status:'missing',sections=valid?row.sections:[];
+        details.push(answer+' '+status);
+        branchIndex.push({vehicle:cfg.id,caseId:c.id,part:c.part,answer,status,sections,verified:false});
+      }
+      // A case-level source does not establish both answers.
+      add('Diagnostic',c.title,c.question+' · '+details.join(' · '),onDrawing(c.part),undefined,c.id);
+    }
     for(const c of cfg.circuits)add('Circuit',c.name,'Functional study · terminal routing unknown.',onDrawing(c.nodes.at(-2)),c.source,c.id);
-    for(const [key,s] of referenced)add('Source',s.title,s.section+' · '+s.scope,undefined,key);
     // A source may explicitly record equipment-matched claims. A document's
     // grade, by itself, is never sufficient. Keys for torque, hardware and
     // circuits must resolve to existing applications in this vehicle.
     for(const [ref,s] of referenced)for(const claim of s.claims||[]){
       const {kind,key,component,description}=claim;
-      if(!key||!description||!onDrawing(component)||!Object.hasOwn(listed,kind))continue;
+      if(!key||!description||!onDrawing(component)||!Object.hasOwn(listed,kind)){
+        if(claim.verified===true)reject(ref,claim,'Missing key, description, component or supported category');
+        continue;
+      }
       const row=kind==='dimension'?measurements.find(item=>item.source===ref&&item.key===key&&item.component===component):null;
       const listedKey=kind==='dimension'?ref+'/'+key:key;
-      if(kind==='dimension'){if(!row)continue;listed.dimension.add(listedKey);}
-      else if(kind==='terminal')listed.terminal.add(key);
-      else if(!listed[kind].has(key))continue;
+      if(kind==='dimension'&&row)listed.dimension.add(listedKey);
+      if(kind==='terminal')listed.terminal.add(key);
       const part=model.items.get(component);
-      const matched=kind==='torque'||kind==='fastener'
-        ?part.specs.includes(key)&&cfg.specifications[key]?.ref===ref&&(kind!=='fastener'||part.fastener)
-        :kind==='circuit'?cfg.circuits.some(c=>c.id===key&&c.source===ref&&c.nodes.includes(component))
-        :kind==='dimension'?part.refs.includes(ref)&&row.authenticates&&row.withinTolerance:true;
-      if(matched&&claim.verified===true&&s.grade==='A'&&!s.conflict)verified[kind].add(listedKey);
+      const circuit=cfg.circuits.find(c=>c.id===(kind==='terminal'?claim.circuit:key)&&c.source===ref&&c.nodes.includes(component));
+      const matched=listed[kind].has(listedKey)&&(
+        kind==='torque'||kind==='fastener'
+          ?part.specs.includes(key)&&cfg.specifications[key]?.ref===ref&&part.refs.includes(ref)&&(kind!=='fastener'||part.fastener)
+        :kind==='circuit'?!!circuit
+        :kind==='terminal'?!!circuit&&typeof claim.connector==='string'&&!!claim.connector.trim()&&
+          typeof claim.cavity==='string'&&!!claim.cavity.trim()&&key===claim.connector+':'+claim.cavity
+        :kind==='dimension'?!!row&&part.refs.includes(ref)&&row.authenticates&&row.withinTolerance:false);
+      if(qualifies(ref,s,claim,matched)){
+        verified[kind].add(listedKey);
+        confirmed.add(JSON.stringify([ref,kind,component,key]));
+      }
+      if(kind==='dimension'&&!row)continue;
       if(kind==='dimension'){
         const diff=(row.difference>0?'+':'')+row.difference+' '+row.unit;
         add('Dimension',s.title,row.measured+' '+row.unit+' model · '+row.recorded+' '+row.unit+' recorded · difference '+diff+' · numerical tolerance '+row.numericalTolerance+' '+row.unit+'. '+(row.applicable?'Configuration matches. ':'Not applied. ')+(row.authenticates?'Scoped to one field. ':'Does not grade the component. ')+description,component,ref);
-      }else add(kind==='terminal'?'Terminal':'Source',kind==='terminal'?key:s.title,description+' · '+s.scope,component,ref);
+      }else add(kind==='terminal'?'Terminal':'Circuit claim',kind==='terminal'?key:s.title,description+' · '+s.scope,component,ref,circuit&&claim.vehicle===cfg.id?circuit.id:undefined);
+    }
+    // One operation can cover several bolts. Never propagate an individual
+    // verification result to its siblings, parent, or another vehicle.
+    // Two functional paths can use the same document. Only surface its
+    // statements on the diagram and node to which they actually apply.
+    const circuitIndex=cfg.circuits.map(c=>{
+      const source=sources[c.source];
+      const rows=(source?.claims||[]).filter(k=>k.vehicle===cfg.id&&inProfile(source)&&
+        c.nodes.includes(k.component)&&((k.kind==='circuit'&&k.key===c.id)||
+        (k.kind==='terminal'&&k.circuit===c.id&&k.connector&&k.cavity&&k.key===k.connector+':'+k.cavity)));
+      return {id:c.id,source:c.source||null,section:source?.section||null,
+        scope:source?.scope||null,conflict:source?.conflict||null,routeVerified:verified.circuit.has(c.id),
+        statements:rows.filter(k=>k.kind==='circuit').map(k=>k.description),
+        terminals:rows.filter(k=>k.kind==='terminal').map(k=>({connector:k.connector,cavity:k.cavity,component:k.component,
+          description:k.description,verified:confirmed.has(JSON.stringify([c.source,k.kind,k.component,k.key]))}))};
+    });
+    const applications=[],sourceIndex=[];
+    function operation(id,key){
+      return applications.find(x=>x.component===id&&x.key===key);
+    }
+    for(const [ref,s] of referenced){
+      const components=[];
+      for(const component of model.items.values()){
+        const specs=component.specs.filter(key=>cfg.specifications[key]?.ref===ref);
+        if(component.refs.includes(ref)||specs.length||candidates.some(c=>c.ref===ref&&c.component===component.id))components.push(component.id);
+        for(const key of specs){
+          const spec=cfg.specifications[key];
+          const check=confirmed.has(JSON.stringify([ref,'torque',component.id,key]));
+          const status=check?'Verified for this component':s.conflict?'Unresolved source conflict':
+            !inProfile(s)?'Vehicle mismatch':s.grade!=='A'?'Reference only · direct evidence required':
+            'Reference only · application unconfirmed';
+          const row={component:component.id,key,ref,label:spec.label,value:spec.value,scope:s.scope,
+            section:s.section,grade:s.grade,status,verified:check};
+          applications.push(row);
+          add('Application',component.name+' · '+spec.label,status+' · '+s.scope+' · '+spec.note,component.id,ref);
+        }
+      }
+      const links=cfg.circuits.filter(c=>c.source===ref).map(c=>c.id);
+      const cases=cfg.cases.filter(c=>c.refs.includes(ref)).map(c=>c.id);
+      const apps=applications.filter(a=>a.ref===ref);
+      sourceIndex.push({ref,components,operations:apps.map(a=>({component:a.component,key:a.key})),circuits:links,cases,
+        section:s.section,scope:s.scope,grade:s.grade,edition:s.date,reviewed:s.accessed||cfg.accessed,url:s.url});
+      add('Source',s.title,s.section+' · '+s.scope+' · '+components.length+' related components · '+apps.length+
+        ' applications · '+links.length+' circuits · '+cases.length+' diagnostic cases · Reviewed '+(s.accessed||cfg.accessed),undefined,ref);
+    }
+    // The modeled instance and the service operation have separate identifiers.
+    const hardware=[];
+    for(const part of model.items.values()){
+      if(!part.fastener&&!part.hardware)continue;
+      const ops=applications.filter(a=>a.component===part.id);
+      const links=(part.mates||[]).filter(k=>model.items.has(k));
+      const bulletin=cfg.make==='mazda'&&ops.find(a=>a.ref==='joint'&&
+        ((a.key==='joint'&&/^joint-bolt-[1-4]$/.test(part.id))||(a.key==='yoke'&&part.id==='yoke-nut')));
+      const step=bulletin?(bulletin.key==='joint'?10:8):null;
+      const item={id:part.id,key:cfg.id+'/'+part.id,name:part.name,parent:part.parent||null,links,
+        role:part.role,access:part.access||null,applications:ops.map(a=>a.key),
+        location:grade(part.id,'location'),geometry:grade(part.id,'geometry'),
+        thread:null,length:null,socket:null,reuse:null,sequence:null,
+        sourceStep:step,tool:step===8?'Yoke holder SST 49-5120-710 or equivalent':null,
+        scope:step?bulletin.scope:null};
+      hardware.push(item);
+      const parent=model.items.get(item.parent)?.name||'Parent unknown';
+      const summary=step?'Mazda 03-001/99 · step '+step+' · '+item.scope:
+        ops.length?'Listed service data · check application':'No listed tightening operation';
+      add('Hardware',part.name,parent+' · '+summary,part.id,bulletin?.ref||ops[0]?.ref);
     }
     const components=Array.from(owners).sort();
     for(const id of components){
@@ -204,8 +379,8 @@
       verifiedFasteners:verified.fastener.size,verifiedTorques:verified.torque.size,verifiedPartNumbers:verifiedNumbers.size,
       verifiedCircuits:verified.circuit.size,verifiedTerminals:verified.terminal.size,verifiedDimensions:verified.dimension.size,
       terminals:listed.terminal.size,dimensions:listed.dimension.size,
-      diagnostics:cfg.cases.length,sources:countUnique(referenced.map(([,s])=>s.url.split('#')[0])),
-      research:countKind('Research'),conflicts:countKind('Conflict')
+      diagnostics:cfg.cases.length,sources:countUnique(referenced.map(([,s])=>(s.url||'').split('#')[0])),
+      research:countKind('Research'),conflicts:countKind('Conflict'),blocked:rejected.length
     };
     let state,query='',category='all';
     const settings=()=>({...state});
@@ -217,23 +392,23 @@
       return settings();
     }
     reset();
-    const kinds=['Missing assembly','Conflict','Research','Torque','Specification','Dimension','Terminal','Catalog','Diagnostic','Circuit','Source','Component'];
+    const kinds=['Hardware','Application','Circuit claim','Blocked','Missing assembly','Conflict','Research','Torque','Specification','Dimension','Terminal','Catalog','Diagnostic','Circuit','Source','Component'];
     function search(q='',kind='all'){
       const terms=q.toLowerCase().trim().split(/\s+/);
       return entries.filter(e=>{
         if(kind!=='all'&&e.kind!==kind)return false;
         if(e.kind==='Component'&&state.grade!=='all'&&grade(e.id,state.field)!==state.grade)return false;
-        const text=[e.kind,e.name,e.note,e.id,sources[e.ref]?.title,e.note.includes('Unknown')?'missing':''].join(' ').toLowerCase();
+        const text=[e.kind,e.name,e.note,e.id,e.ref,sources[e.ref]?.title,sources[e.ref]?.section,sources[e.ref]?.scope,e.note.includes('Unknown')?'missing':''].join(' ').toLowerCase();
         return terms.every(t=>text.includes(t));
       });
     }
     // Only public technical records are included. Never include saved observations or notes.
     function exportData(){
-      return {vehicle:cfg.id,application:cfg.config,limitations:cfg.limit,counts:metrics,measurements,
+      return {vehicle:cfg.id,application:cfg.config,limitations:cfg.limit,counts:metrics,measurements,rejected,applications,sourceIndex,candidates,hardware,rotorChecks,circuitIndex,
         evidenceFields:fields,confidence:labels,components:components.map(id=>{
           const p=model.items.get(id);
           return {id,name:p.name,grades:records.get(id),references:p.refs,specifications:p.specs};
-        }),register:entries,sources:cfg.sources};
+        }),register:entries,branchIndex,sources:cfg.sources};
     }
     function render(container,{pick,apply,flat=false,wheelbase=false}){
       const m=metrics;
@@ -244,14 +419,19 @@
         ['Part numbers',m.partNumbers,m.verifiedPartNumbers],['Electrical circuits',m.circuits,m.verifiedCircuits],
         ['Connector terminals',m.terminals,m.verifiedTerminals],['Dimensions',m.dimensions,m.verifiedDimensions]
       ];
-      const links=[['Missing assembly','Missing assemblies',m.missing],['Research','Open research',m.research],
-        ['Conflict','Conflicts',m.conflicts],['Diagnostic','Diagnostic cases',m.diagnostics],['Source','Source URLs',m.sources]];
+      const links=[...(m.blocked?[['Blocked','Blocked claims',m.blocked]]:[]),['Missing assembly','Missing assemblies',m.missing],['Research','Open research',m.research],
+        ['Conflict','Conflicts',m.conflicts],['Diagnostic','Diagnostic cases',m.diagnostics],['Source','Source sections',sourceIndex.length],['Application','Part applications',applications.length],['Hardware','Hardware instances',hardware.length]];
       container.innerHTML=`
         <section class="wv" aria-label="Vehicle verification dashboard">
           <div class="wv-eyebrow">${esc(cfg.name)}</div>
           <h2>Verification</h2>
           <dl class="wv-total">${tiles.map(([n,title])=>'<div><dt>'+title+'</dt><dd>'+n+'</dd></div>').join('')}</dl>
           <div class="wv-caption">Documented identities can have estimated geometry. Counts cover this model only.</div>
+          <details class="wv-equipment"><summary>Installed equipment</summary>
+            <p>Record what you found on this vehicle and how you checked it. Leave uncertain details blank. Omit VINs and personal information.</p>
+            <p>Anyone using this browser profile can see these notes. They stay out of shared links, evidence exports and public grades.</p>
+            <div class="wv-equipment-rows"></div><div role="status" aria-live="polite"></div>
+          </details>
           ${measurements.map(row=>{
             const src=sources[row.source];
             const status=!row.applicable?'Not applied':!row.aligned?'Wheel alignment mismatch':row.withinTolerance?'Within rounding allowance':'Outside rounding allowance';
@@ -269,6 +449,7 @@
                 <p>${row.key==='height'?'Ground to highest coachwork vertex before disassembly. The numerical allowance covers mesh rounding. Vehicle equipment and clearance remain unknown.':'Assembled model coordinates, checked against all four wheel centers. Numerical tolerance '+row.numericalTolerance+' '+row.unit+' accounts for station rounding. Not a manufacturing tolerance. This span does not grade the rear axle.'}</p>
               </details></section>`;
           }).join('')}
+          ${rotorTable({rotorChecks},model.items)}
           <div class="wv-controls">
             <select id="wv-field" aria-label="Evidence field">${options(Object.entries(fields),state.field)}</select>
             <button type="button" id="wv-overlay" aria-pressed="${state.overlay}">Overlay <span>${state.overlay?'on':'off'}</span></button>
@@ -296,6 +477,7 @@
         </section>`;
       const panel=container.querySelector('.wv'), $=s=>panel.querySelector(s);
       const field=$('#wv-field'), overlay=$('#wv-overlay'), box=$('#wv-search'), kind=$('#wv-kind');
+      equipmentPanel(panel,cfg);
       if(flat)overlay.hidden=true;
       $('.wv-export').onclick=()=>{
         const url=URL.createObjectURL(new Blob([JSON.stringify(exportData(),null,2)],{type:'application/json'}));
@@ -363,7 +545,7 @@
       };
       refresh();
     }
-    return {render,grade,metrics,records,settings,reset,search,exportData};
+    return {render,grade,metrics,records,settings,reset,search,exportData,operation,candidates,hardware,rotorChecks,circuitIndex};
   }
   root.WorkshopVerification={create,fromDirectory,colors,fields,labels};
   if(typeof module!=='undefined')module.exports=root.WorkshopVerification;

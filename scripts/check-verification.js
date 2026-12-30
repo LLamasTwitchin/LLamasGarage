@@ -40,6 +40,14 @@ for(const [id,p] of Object.entries(profiles)){
   if(cfg.make==='mazda'){
     assert(v.search('8.5','Conflict').length);
     assert.match(v.search('8.5','Conflict')[0].note,/thrust washer/);
+    const catalog=v.exportData().candidates;
+    const axle=catalog.filter(c=>c.ref==='rearGear');
+    assert.equal(new Set(axle.map(r=>r.number)).size,22);
+    assert.equal(m.verifiedPartNumbers,0);
+    assert(axle.every(r=>model.items.has(r.component)&&r.diagram!==11));
+    for(const key of ['ring-gear','drive-pinion','side-gear-left','side-gear-right'])
+      assert.equal(axle.filter(r=>r.component===key).length,4,key);
+    assert.equal(v.search('1F70-27-110B','Catalog').length,1);
     assert.equal(v.search('joint retaining','Torque').length,1,'four actual instances share a torque record');
     assert.equal(v.grade('joint-bolt-1','geometry'),'E');
     assert.equal(v.grade('joint-bolt-1','location'),'E');
@@ -127,19 +135,77 @@ for(const [id,p] of Object.entries(profiles)){
   }
   assert.deepEqual(v.reset({field:'toString',grade:'constructor',overlay:'false'}),{field:'identity',grade:'all',overlay:false});
   assert.throws(()=>V.create(model,cfg,{id:'other'}),/active vehicle/);
-  const source={title:'Test fixture',scope:'Test only',url:'https://example.invalid/test',grade:'A',
-    parts:[{number:'fixture',component:cfg.demo,verified:true}],
-    claims:[{kind:'terminal',key:'fixture',component:cfg.demo,verified:true,description:'Fixture'}]};
-  const check=()=>V.create(model,{...cfg,sources:{...cfg.sources,fixture:source}},p).metrics;
-  assert.equal(check().verifiedTerminals,m.verifiedTerminals+1);
-  assert.equal(check().verifiedPartNumbers,m.verifiedPartNumbers+1);
-  source.claims.push({kind:'torque',key:cfg.specs.find(r=>r[2].includes('N·m'))[0],component:'body',verified:true,description:'Wrong part'});
-  assert.equal(check().verifiedTorques,m.verifiedTorques);
-  source.parts.push({number:'missing-owner',verified:true});
-  assert.equal(check().verifiedPartNumbers,m.verifiedPartNumbers+1);
-  source.conflict='Test conflict';
-  assert.equal(check().verifiedTerminals,m.verifiedTerminals);
-  assert.equal(check().verifiedPartNumbers,m.verifiedPartNumbers);
+  const index=v.exportData();
+  assert.equal(index.circuitIndex.length,cfg.circuits.length);
+  assert(index.circuitIndex.every(c=>!c.routeVerified));
+  if(cfg.make==='mazda'){
+    assert.equal(index.circuitIndex.find(c=>c.id==='cluster').statements.length,0);
+    assert.equal(index.circuitIndex.find(c=>c.id==='gauge').statements.length,1);
+  }
+  if(cfg.make==='kia'){
+    const pins=index.circuitIndex.find(c=>c.id==='interlock').terminals;
+    assert.equal(pins.length,4);
+    assert(pins.every(p=>!p.verified));
+    assert.equal(index.circuitIndex.find(c=>c.id==='brake').terminals.length,0);
+    assert.equal(v.search('CF11','Terminal')[0].route,'interlock');
+  }
+  assert.equal(index.rotorChecks.length,cfg.make==='mazda'?0:8);
+  assert(index.rotorChecks.every(r=>r.withinTolerance&&r.unit==='mm'));
+  if(cfg.make==='jeep'){
+    const rotor=model.items.get(index.rotorChecks[0].id);
+    rotor.renderedRotor.diameter+=1;
+    assert.equal(V.create(model,cfg,p).rotorChecks.filter(r=>!r.withinTolerance).length,1);
+    rotor.renderedRotor.diameter-=1;
+  }
+  assert.equal(index.hardware.length,v.search('','Hardware').length);
+  for(const h of index.hardware){
+    assert.equal(h.key,id+'/'+h.id);
+    assert(model.items.has(h.parent));
+    assert(h.links.every(k=>model.items.has(k)));
+    assert.equal(h.reuse,null);
+  }
+  if(cfg.make==='mazda'){
+    assert.equal(index.hardware.filter(h=>h.sourceStep===10).length,4);
+    const nut=index.hardware.find(h=>h.id==='yoke-nut');
+    assert.equal(nut.sourceStep,8);assert.match(nut.tool,/49-5120-710/);
+    assert(index.hardware.filter(h=>h.sourceStep===10).every(h=>h.parent==='joint'&&!h.tool));
+  }else assert(index.hardware.every(h=>!h.sourceStep&&!h.tool));
+  assert.equal(index.sourceIndex.length,v.search('','Source').length);
+  for(const app of index.applications){
+    assert(model.items.get(app.component).specs.includes(app.key));
+    const ref=index.sourceIndex.find(s=>s.ref===app.ref);
+    assert(ref.components.includes(app.component)&&ref.section&&ref.url);
+    assert(ref.operations.some(r=>r.key===app.key&&r.component===app.component));
+    assert(!app.verified);
+  }
+  assert.equal(m.blocked,0,'No falsely verified production records');
+  // Isolated fixtures link to real nodes, using no service values.
+  const route=cfg.circuits.find(c=>c.source&&c.nodes.some(k=>model.items.has(k)));
+  const node=route.nodes.find(k=>model.items.has(k));
+  const demo=model.items.get(cfg.demo), ref=demo.refs[0];
+  const common={vehicle:id,allVariants:true,verified:true,description:'Test only'};
+  const pin={...common,kind:'terminal',key:'test:1',component:node,circuit:route.id,connector:'test',cavity:'1'};
+  const wire={...common,kind:'circuit',key:route.id,component:node};
+  const item={...common,number:'fixture',component:cfg.demo};
+  function check(change={},source={},extra={}){
+    const fixture={title:'Test fixture',scope:'Test only',section:'fixture',url:'https://example.invalid/test',grade:'A',...source};
+    const sources={...cfg.sources,[ref]:{...fixture,parts:[{...item,...change}]}};
+    sources[route.source]={...(route.source===ref?sources[ref]:fixture),claims:[{...pin,...change},{...wire,...change}]};
+    return V.create(model,{...cfg,sources,...extra},p);
+  }
+  for(const key of ['verifiedTerminals','verifiedPartNumbers','verifiedCircuits']){
+    assert.equal(check().metrics[key],1,key);
+    for(const bad of [{vehicle:'wrong'},{vehicle:undefined},{requires:'wrong trim'},{requires:[]},{requires:''},
+      {requires:'unknown'},{conflict:true},{component:'foreign'},{allVariants:false},{verified:'true'}]){
+      assert.equal(check(bad).metrics[key],0,key+JSON.stringify(bad));
+    }
+    for(const bad of [{conflict:'test'},{vehicle:'wrong'},{requires:'other'},{url:''},{section:''},{grade:'C'}])
+      assert.equal(check({},bad).metrics[key],0,key);
+  }
+  assert.equal(check({cavity:'9'}).metrics.verifiedTerminals,0);
+  assert.equal(check({circuit:'missing'}).metrics.verifiedTerminals,0);
+  assert.equal(check({vehicle:'wrong'}).search('Vehicle mismatch','Blocked').length,3);
+  assert.equal(check({vehicle:'wrong'}).exportData().rejected.length,3);
 }
 // The production catalog above is the v41 all-estimated result. The cases
 // below are isolated fixtures. They must not be copied into workshop-sources.
@@ -147,6 +213,29 @@ const mazdaId='mazda-b4000-1994',mazdaProfile=profiles[mazdaId];
 const spanIn=built=> (built.world.get('rearAxle').z-built.world.get('frontAxle').z)/(0.0254*B.STAGE);
 const production=M.build(T,B,mazdaProfile,D.catalog(mazdaId,mazdaProfile));
 const productionSpan=spanIn(production);
+function boltFixture(patch={},options=[],record={}){
+  const cfg=structuredClone(D.catalog(mazdaId,mazdaProfile));
+  const s=cfg.sources.joint;
+  Object.assign(s,{grade:'A',requires:'test-driveline',...record});
+  s.claims=['torque','fastener'].map(kind=>({kind,key:'joint',component:'joint-bolt-1',
+    vehicle:mazdaId,verified:true,description:'Regression fixture only',...patch}));
+  cfg.confirmedEquipment=options;
+  return V.create(production,cfg,mazdaProfile);
+}
+const equipment=[{vehicle:mazdaId,option:'test-driveline',confirmed:true,reference:'fixture only'}];
+const scoped=boltFixture({},equipment);
+assert(scoped.operation('joint-bolt-1','joint').verified);
+assert(!scoped.operation('joint-bolt-2','joint').verified);
+assert.equal(scoped.operation('rearAxle','joint'),undefined);
+for(const field of ['verifiedTorques','verifiedFasteners']){
+  assert.equal(boltFixture({},equipment).metrics[field],1);
+  assert.equal(boltFixture({}).metrics[field],0);
+  assert.equal(boltFixture({},[{...equipment[0],vehicle:'other'}]).metrics[field],0);
+  assert.equal(boltFixture({},equipment,{conflict:'test conflict'}).metrics[field],0);
+  for(const bad of [{vehicle:'kia-sorento-2011'},{requires:['test-driveline','unknown']},{requires:'wrong'},
+    {component:'rearAxle'},{key:'fake'},{vehicle:undefined},{conflict:true}])
+    assert.equal(boltFixture(bad,equipment).metrics[field],0);
+}
 function withLayout(edit){
   const cfg=structuredClone(D.catalog(mazdaId,mazdaProfile));
   edit(cfg);
@@ -167,11 +256,11 @@ const mixed=withLayout(cfg=>{
     claims:[{kind:'dimension',key:'fixture-span',field:'geometry',component:'joint-bolt-1',parameter:'bodyIn.wheelbase',binds:false,authenticates:true,vehicle:'mazda-b4000-1994',value:125,unit:'in',numericalToleranceIn:0.05,description:'Synthetic geometry claim. Not a vehicle measurement.',verified:false}]};
 });
 mixed.built.items.get('joint-bolt-1').refs.push('fixture');
-assert.equal(mixed.view().grade('joint-bolt-1','geometry'),'C');
+assert.equal(mixed.view().grade('joint-bolt-1','geometry'),'E','Wheelbase cannot verify a bolt');
 assert.equal(mixed.view().grade('joint-bolt-1','location'),'E');
 assert.equal(mixed.view().grade('rearAxle','geometry'),'E');
 assert.equal(mixed.view().grade('rearAxle','location'),'E');
-assert.equal(mixed.view().metrics.estimated,mixed.view().metrics.total-1);
+assert.equal(mixed.view().metrics.estimated,mixed.view().metrics.total);
 delete mixed.cfg.sources.fixture;
 assert.equal(V.create(mixed.built,mixed.cfg,mazdaProfile).grade('joint-bolt-1','geometry'),'E');
 assert.equal(V.create(mixed.built,mixed.cfg,mazdaProfile).metrics.estimated,V.create(mixed.built,mixed.cfg,mazdaProfile).metrics.total);

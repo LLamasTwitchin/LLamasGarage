@@ -75,6 +75,23 @@
   #workbench .ws-fallback #ws-text-part{scroll-margin-top:104px}
 }
 
+#workbench .ws-branch-evidence{margin:8px 0 14px;padding:10px 12px;border-inline-start:3px solid var(--signal,#ffb45e);background:#151f23;overflow-wrap:anywhere}
+#workbench .ws-branch-evidence[data-support=conditional]{--signal:#80d5e0}
+#workbench .ws-branch-evidence[data-support=conflict]{--signal:#ff937f;background:#2d2020}
+#workbench .ws-branch-evidence>b{display:block;margin-bottom:5px;font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--signal,#ffb45e)}
+#workbench .ws-branch-evidence>small{display:block;line-height:1.5;color:#dae2e2}
+#workbench .ws-compare summary{cursor:pointer;color:#ffc076;font-weight:600;padding-block:8px}
+#workbench .ws-hardware-record{margin:12px 0;padding:10px;background:#162123;border:1px solid #3d5154;overflow-wrap:anywhere}
+#workbench .ws-hardware-record summary{color:#ffbf79;cursor:pointer;font:600 13px/1.5 var(--mono)}
+#workbench .ws-hardware-record a{display:block;margin-top:10px;color:#94e5cf}
+#workbench .ws-hardware-record dt{color:#a4bebc;font:600 11px/1.5 var(--mono);text-transform:uppercase}
+#workbench .ws-hardware-record dd{margin:2px 0 10px;color:#edf5f6;font-size:13px;line-height:1.4}
+#workbench .wv .wv-equipment{margin-block:12px;padding:0 10px;border:1px solid #3f554e;background:#152322}
+#workbench .wv .wv-equipment summary{color:#8fdfcc}
+#workbench .wv-equipment-rows>div{display:grid;grid-template-columns:1fr;gap:5px;padding:9px 0;border-top:1px solid #374b49}
+#workbench .wv-equipment label{display:grid;gap:5px;color:#dce7e5;font-size:13px}
+#workbench .wv-equipment input,#workbench .wv-equipment select{width:100%;min-width:0;min-height:36px;box-sizing:border-box;font-size:14px;background:#10191b;border:1px solid #455655;border-radius:4px;padding:6px;color:#f4f6f5}
+#workbench .wv-equipment [role=status]{padding:6px 0 10px;color:#a0e1d1;font-size:12px}
 #workbench .wv-measure dd{font-size:clamp(12px,1vw,14px);overflow-wrap:anywhere}
 #workbench .wv-status{display:block;color:#ffba72;font-size:12px;margin:4px 0 7px}
 #workbench .wv-status[data-pass=true]{color:#86dcc7}

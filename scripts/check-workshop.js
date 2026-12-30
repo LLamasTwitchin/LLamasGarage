@@ -65,7 +65,7 @@ for(const [id,profile] of Object.entries(profiles)){
   // and references from the same graph used by the 3D renderer.
   const owners=new Set(model.parts.map(m=>m.userData.owner));
   directory[id]=nodes.map(n=>[n.refs,n.specs,n.identityGrade||'',Number(owners.has(n.id)),n.fastener?2:n.hardware?1:0,n.rotorDimensions||null,n.role,
-    ...(n.id==='body'?[null,shell.renderedHeight]:/^(front|rear)(Axle|-(left|right)-wheel)$/.test(n.id)?[model.world.get(n.id).z]:[])]);
+    ...(n.renderedRotor?[null,null,null,null,null,n.renderedRotor]:n.fastener||n.hardware?[null,null,n.parent,n.mates||[],n.access||null]:n.id==='body'?[null,shell.renderedHeight]:/^(front|rear)(Axle|-(left|right)-wheel)$/.test(n.id)?[model.world.get(n.id).z]:[])]);
   indexEvidence[id]=require('../assets/verification.js').create(model,cfg,profile).exportData();
   report[id]={documented:nodes.filter(n=>!n.children.length&&n.refs.some(k=>['A','B','C'].includes(cfg.sources[k].grade)&&!['cycle','lift','layout'].includes(k))).length,
     selectable:nodes.length-1,assemblies:nodes.filter(n=>n.id!=='vehicle'&&n.children.length&&!model.within(n.id,'electrical')).length,fasteners:nodes.filter(n=>n.fastener).length,

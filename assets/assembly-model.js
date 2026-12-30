@@ -1,6 +1,27 @@
 /* Original instructional assemblies. World units match VehicleBodies.STAGE per
    metre. Explosions are local offsets inherited through the assembly graph. */
 (function(root){
+  // Measure actual assembled vertices on the front rotor spindle (world X).
+  // The outer two millimetres include the edge bevel and the friction faces.
+  function measureRotor(T,B,meshes,center){
+    const point=new T.Vector3(),mm=1000/B.STAGE;
+    let low=Infinity,high=-Infinity,inner=Infinity,outer=0;
+    function walk(sample){
+      for(const mesh of meshes){
+        const pos=mesh.geometry.getAttribute('position');
+        for(let i=0;i<pos.count;i++){
+          point.fromBufferAttribute(pos,i).applyMatrix4(mesh.matrixWorld).sub(center).multiplyScalar(mm);
+          sample(point.x,Math.hypot(point.y,point.z));
+        }
+      }
+    }
+    walk((x,r)=>{low=Math.min(low,x);high=Math.max(high,x);inner=Math.min(inner,r);outer=Math.max(outer,r);});
+    if(!Number.isFinite(low+high+inner+outer)||outer<=inner)return null;
+    let a=Infinity,b=-Infinity;
+    walk((x,r)=>{if(r>=outer-2){a=Math.min(a,x);b=Math.max(b,x);}});
+    const round=x=>Math.round(x*10000)/10000;
+    return {diameter:round(2*outer),thickness:round(b-a),height:round(high-low),bore:round(2*inner)};
+  }
   function build(T,B,profile,cfg,quality='high'){
     const art=new T.Group(),items=new Map(),draw=new Map(),parts=[];
     const {sin,cos,PI}=Math;
@@ -571,6 +592,8 @@
       });
       world.set(item.id,item.group.getWorldPosition(V()));
     }
+    for(const part of items.values())if(part.rotorDimensions)
+      part.renderedRotor=measureRotor(T,B,parts.filter(o=>o.userData.owner===part.id),world.get(part.id));
     const ancestry=new Map();
     for(const item of items.values())ancestry.set(item.id,[...(ancestry.get(item.parent)||[]),item.id]);
     const path=id=>ancestry.get(id)||[];
@@ -588,6 +611,6 @@
     }
     return {art,items,parts,world,path,within,spread,dimensions:shell,materials};
   }
-  root.AssemblyModel={build};
+  root.AssemblyModel={build,measureRotor};
   if(typeof module!=='undefined')module.exports=root.AssemblyModel;
 })(typeof window==='undefined'?globalThis:window);
