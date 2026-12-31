@@ -49,7 +49,10 @@ for(const id of Object.keys(setups)){
 }
 assert.equal(refs.size,10);
 const terminals=sources.kia.shiftDiagram.claims.filter(r=>r.kind==='terminal');
-assert.deepEqual(terminals.map(t=>t.key),['I/P-A:27','F06:11','F06:10','CF11:8']);
+assert.deepEqual(terminals.map(t=>t.key),['I/P-A:27','F06:11','F06:10','CF11:8','F06:3','F06:4','F06:5','F06:6','F06:7','F06:9']);
+assert.match(terminals[4].description,/MF61.*Smart Key.*M10-A.*BCM-MN/);
+assert(terminals.slice(4).every(t=>t.component==='shiftConnector'));
+assert(terminals.filter(t=>t.description.includes('GF03')).every(t=>['4','9'].includes(t.cavity)));
 assert(terminals.every(t=>!t.verified));
 assert.match(terminals[1].description,/supply.*SD452-2/);
 assert.match(terminals[2].description,/control.*viewing direction/);
@@ -57,7 +60,7 @@ assert.match(sources.kia.shiftDiagram.research,/CHG-A and CLG-A/);
 assert.equal(sources.jeep.oxygen.parts.length,4);
 assert(sources.jeep.oxygen.parts.every((p,i)=>p.component==='o2-'+(i+1)&&!p.verified));
 assert(sources.mazda.tempChart.conflict.includes('Fig. 30'));
-console.log('check-diagnostic-sources: ok (10 new cases, 10 scoped references, 4 conditional terminals)');
+console.log('check-diagnostic-sources: ok (10 scoped references, 10 conditional terminals)');
 
 // Evidence never transfers across cases, responses, or vehicle profiles.
 const {diagnosticEvidence}=require('../assets/workshop-data.js');
@@ -97,10 +100,10 @@ for(const id of Object.keys(setups)){
     }
   }
 }
-assert.deepEqual(counts,{conditional:47,missing:37,conflict:2});
+assert.deepEqual(counts,{conditional:52,missing:36,conflict:2});
 assert.equal(catalog('kia-sorento-2011').cases[2].evidence.yes.status,'missing');
 assert.equal(catalog('mazda-b4000-1994').cases[8].evidence.no.status,'conflict');
-console.log('Answer evidence checks passed across 43 cases');
+console.log('Answer evidence checks passed across 45 cases');
 
 const cases52={
   "mazda-b4000-1994": {
@@ -140,6 +143,10 @@ const cases52={
       [
         "brakeChart",
         "signals"
+      ],
+      [
+        "shiftDiagram",
+        "selectorService"
       ]
     ],
     "2": [
@@ -188,6 +195,17 @@ for(const [vehicle,rows] of Object.entries(cases52)){
   }
 }
 const sorento=catalog('kia-sorento-2011');
+assert.deepEqual(sorento.cases[6].next,{yes:'case-11',no:'case-11'});
+assert.deepEqual(sorento.cases[10].next,{yes:'case-12',no:'case-12'});
+for(const row of sorento.cases.slice(10,12)){
+  for(const choice of ['yes','no']){
+    assert.deepEqual(row.evidence[choice].sections.map(s=>s.ref),['selectorService']);
+    const s=sorento.sources.selectorService;
+    assert.match(s.url,/Sorento%202WD%20L4-2.4L.*Shifter%20A%2FT.*Repair%20Procedures/);
+    const wrong={...sorento.sources,selectorService:{...s,url:s.url.replace('L4-2.4L','V6-3.5L')}};
+    assert.equal(diagnosticEvidence(sorento.id,row,choice,wrong).status,'incomplete');
+  }
+}
 const mapCase=sorento.cases[2];
 assert.deepEqual(mapCase.refs,['dtcIndex']);
 assert.equal(sorento.sources.dtcIndex.role,'code-index');

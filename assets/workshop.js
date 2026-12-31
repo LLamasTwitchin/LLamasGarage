@@ -145,13 +145,50 @@
     state.only=new Set(ids.flatMap(id=>owners.has(id)?[id]:[...owners].filter(k=>model.within(k,id))));
     engine.refresh();engine.fit();refresh();
   }
+  // Show the drawing's labels only. Asterisks have no assigned function.
+  function selectorFace(row){
+    if(cfg.id!=='kia-sorento-2011'||row?.id!=='interlock'||row.source!=='shiftDiagram'||row.conflict)return '';
+    const pins=row.terminals.filter(t=>t.connector==='F06');
+    const layout=['4','3',null,'*','*','11','10','9','*','7','6','5'];
+    const targets={'11':'shiftLock','10':'shiftLock','3':'parkSwitch','4':'parkSwitch','5':'sportSwitch','6':'sportSwitch','7':'sportSwitch','9':'sportSwitch'};
+    if(pins.length!==8||!Object.keys(targets).every(n=>pins.some(t=>t.cavity===n&&t.description)))return '';
+    const cells=layout.map(n=>!n?'<span class="ws-latch">LATCH</span>':n==='*'?'<span>∗</span>':
+      '<button type="button" aria-label="F06 cavity '+n+'" aria-pressed="'+(n==='11')+'" data-cavity="'+n+'">'+n+'</button>').join('');
+    return '<div class="ws-face"><b>F06 · selector connector</b><small>SD452-2 · KET_090II_11F_W</small>'+
+      '<div class="ws-pin-grid" role="group" aria-label="F06 drawing labels">'+cells+'</div>'+
+      '<div aria-live="polite">'+pins.map(t=>'<div data-pin-note="'+t.cavity+'"'+(t.cavity==='11'?'':' hidden')+'><b>F06 · '+t.cavity+'</b><p>'+esc(t.description)+'</p>'+
+        '<button type="button" data-hw-pick="'+targets[t.cavity]+'">Inspect '+(targets[t.cavity]==='shiftLock'?'shift lock':targets[t.cavity]==='parkSwitch'?'Park switch':'sport switch')+' ›</button></div>').join('')+
+      '</div><small>Drawing only. Asterisks are chart marks. Vehicle viewing direction is unknown. Do not probe or bridge terminals.</small></div>';
+  }
+  function bindSelectorFace(panel){
+    const face=panel.querySelector('.ws-face');
+    if(!face)return;
+    for(const b of face.querySelectorAll('[data-cavity]'))b.onclick=()=>{
+      for(const key of face.querySelectorAll('[data-cavity]'))key.setAttribute('aria-pressed',String(key===b));
+      for(const note of face.querySelectorAll('[data-pin-note]'))note.hidden=note.dataset.pinNote!==b.dataset.cavity;
+    };
+  }
+  function selectorLinks(id,book){
+    if(cfg.id!=='kia-sorento-2011')return '';
+    const links={
+      selector:['cable','shiftConnector','shiftLock'],cable:['selector','cablePlate','manualLever'],
+      manualLever:['adjust-nut','cable'],shiftLock:['shiftConnector','lockCam','cable'],
+      parkSwitch:['shiftConnector','shiftLock'],sportSwitch:['shiftConnector'],shiftConnector:['selector']
+    }[id];
+    if(!links)return '';
+    const row=book.circuitIndex.find(r=>r.id==='interlock');
+    const names={cable:'Shift cable',selector:'Cabin selector',shiftConnector:'F06 connector guide',shiftLock:'Shift lock',
+      cablePlate:'Cable retainer',manualLever:'Transaxle lever','adjust-nut':'Adjusting nut',lockCam:'Lock cam'};
+    return (id==='shiftConnector'?selectorFace(row):'')+'<div class="ws-hw-list">'+
+      links.map(k=>'<button type="button" data-hw-pick="'+k+'">'+names[k]+' ›</button>').join('')+'</div>';
+  }
   function chartDetails(book,path){
     const row=book.circuitIndex.find(r=>r.id===path.id);
     if(!row||(!row.statements.length&&!row.terminals.length))return '';
     const source=cfg.sources[row.source];
     const status=row.routeVerified?'Verified route':'Functional route · exact routing unconfirmed';
     return header('Reference chart · '+source.grade,'<div class="ws-warn">'+esc(row.scope)+'</div>'+
-      '<p>'+esc(status)+'</p>'+row.statements.map(s=>'<p>'+esc(s)+'</p>').join('')+
+      '<p>'+esc(status)+'</p>'+row.statements.map(s=>'<p>'+esc(s)+'</p>').join('')+selectorFace(row)+
       row.terminals.map(t=>'<div class="ws-source ws-terminal"><b>'+esc(t.connector+' · '+t.cavity)+'</b><small>'+
         (t.verified?'Verified terminal':'Reference only · check connector view')+'</small><p>'+esc(t.description)+'</p></div>').join('')+
       (book.comparison(row.source)||(row.conflict?'<p class="ws-warn">'+esc(row.conflict)+'</p>':''))+'<small>'+esc(row.section)+'</small>');
@@ -221,7 +258,7 @@
       if(steps.length&&(p.id==='yoke-nut'||p.id.startsWith('joint-bolt-')))html+=button('service','Bulletin sequence',p.id==='yoke-nut'?'2':'5');
     }
     const adjacent=model.context.get(p.id);
-    if(adjacent?.length)html+=header('Related wheel and drive parts',adjacent.map(k=>button('pick',model.items.get(k).name,k,'ws-related')).join(''));
+    if(adjacent?.length&&p.id!=='cable')html+=header('Related wheel and drive parts',adjacent.map(k=>button('pick',model.items.get(k).name,k,'ws-related')).join(''));
     const unique=[...new Set(links.map(e=>e.id))];
     if(unique.length)html+=header('Connected components',unique.map(id=>button('pick',model.items.get(id).name,id,'ws-related')).join(''));
     return html;
@@ -430,7 +467,7 @@
     }else{
       if(aliases[id])html+='<small>Also indexed under '+esc(aliases[id])+'</small>';
       html+='<p>'+esc(p.role)+'</p><div class="ws-inline">'+button('focus','Focus')+button('isolate',state.isolated===id?'Show all':'Isolate')+button('sub','Explode group')+button('hide',state.hidden.has(id)?'Show':'Hide',id)+'</div>';
-      html+=inspection(p);
+      html+=selectorLinks(id,register)+inspection(p);
       html+=catalogCard(id,register);
       if(p.specs.length)for(const k of p.specs){
         html+=specCard(p,k,register);
@@ -449,6 +486,7 @@
       html+='<p>'+esc(cfg.limit)+'</p>';
     }
     out.innerHTML=html;
+    bindSelectorFace(out);
     for(const b of out.querySelectorAll('[data-hw-pick],[data-hw-path],[data-follow]')){
       b.onclick=()=>{
         const {hwPick,hwPath,follow}=b.dataset;
@@ -628,7 +666,7 @@
       if(q.has('spread')&&Number.isFinite(+q.get('spread')))engine.spread(+q.get('spread')/100,true,false);
       if(model.items.has(q.get('isolate'))){
         state.xray=false;state.scope=q.get('isolate');engine.isolate(state.scope);
-        const angle=model.context.has(state.scope)?state.scope:
+        const angle=state.scope==='cable'?'quarter':model.context.has(state.scope)?state.scope:
           cfg.make==='mazda'&&model.within(state.scope,'rearAxle')?(state.scope==='carrier'?'rearQuarter':'rearAxle'):'quarter';
         $('#ws-camera').value=angle;engine.angle(angle);
       }else if(q.has('spread'))engine.fit(id==='vehicle'?null:id);
@@ -658,8 +696,9 @@
       if(path)html+=header(path.name,'<p>Conceptual path · '+path.nodes.map(k=>esc(directory.items.get(k).name)).join(' → ')+'</p>'+sources([path.source]));
       for(const key of p.specs)html+=specCard(p,key,directory.register);
       if(path)html+=chartDetails(directory.register,path);
-      if(!path&&!c)html+=catalogCard(id,directory.register);
+      if(!path&&!c)html+=selectorLinks(id,directory.register)+catalogCard(id,directory.register);
       card.innerHTML=html+hardwareRecord(p,directory.register,directory.items)+sources([...p.refs,...p.specs.map(k=>cfg.specifications[k].ref)]);
+      bindSelectorFace(card);
       if(kind){card.focus();card.scrollIntoView({block:'nearest'});}
     }
     $('#ws-text-part').onclick=event=>{

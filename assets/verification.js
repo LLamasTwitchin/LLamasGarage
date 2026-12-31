@@ -22,7 +22,11 @@
       coil:/^ignitionPack$/,bolt:/^rail-bolt-[1-4]$/,oxygen:/^o2-[1-4]$/,module:/^(iac|pcm)$/
     },
     kia:{
-      mount:/^(mount|mount-bolt|sub-bolt)$/,oil:/^(sump|drain|oilFilter)$/,stop:/^brakeSwitch$/
+      mount:/^(mount|mount-bolt|sub-bolt)$/,oil:/^(sump|drain|oilFilter)$/,stop:/^brakeSwitch$/,
+      selectorLayout:/^(selector|selectorKnob|cable|cablePlate|manualLever)$/,
+      selectorService:/^(selectorClip|cableClamp|selector-bolt-[1-4]|cable-[12]-nut|adjust-nut|cableBoot)$/,
+      selectorCatalog:/^(selectorBase|selectorGate|selectorRod|selectorLink|selectorShaft|lockCam|lockHolder)$/,
+      shiftDiagram:/^(shiftLock|shiftConnector|parkSwitch|sportSwitch)$/
     },
     chevy:{
       oil:/^(sump|drain|oilFilter)$/,ign:/^coil-(bolt-)?[1-4]$/,fan:/^(fan|fanRelay)$/
@@ -38,7 +42,7 @@
     ford:{lug:'wheel'},
     mazda:{joint:'joint',yoke:'joint',ect:'temp'},
     jeep:{rail:'bolt',guidePin:'frontBrake'},
-    kia:{mount:'mount',sub:'mount',drain:'oil',filter:'oil',guidePin:'frontBrake'},
+    kia:{mount:'mount',sub:'mount',drain:'oil',filter:'oil',guidePin:'frontBrake',selectorMount:'selectorService',cableRetainer:'selectorService',cableAdjust:'selectorService'},
     chevy:{coil:'ign',drain:'oil',filter:'oil',guidePin:'frontBrake'},
     dodge:{throttle:'bolt',negative:'bolt',drain:'oil',guidePin:'frontBrake'}
   };
@@ -54,7 +58,7 @@
     ford:{bed:'Bed length and style',wheelbase:'Wheelbase and units',wheels:'Lug count and wheel hardware',axle:'Rear axle tag',transmission:'Transmission label',build:'Build month and market',trim:'Trim and package',panel:'Fuse cover revision'},
     mazda:{axle:'Rear axle ID',ratio:'Axle ratio',differential:'Differential type',brakes:'Rear drum size and units',transmission:'Transmission',shaft:'Driveshaft sections',center:'Center support bearing'},
     jeep:{engine:'Engine code',emissions:'Emissions package',calipers:'Front caliper type',transfer:'Transfer case',pcm:'PCM part number',build:'Build month'},
-    kia:{build:'Build month',engine:'Engine and injection type',drive:'Drive type',brakes:'Brake equipment',interlock:'Interlock connector',campaign:'Campaign applicability'},
+    kia:{build:'Build month',engine:'Engine and injection type',drive:'Drive type',brakes:'Brake equipment',interlock:'Interlock connector',keySystem:'Smart Key equipment',selector:'Automatic selector marking and knob trim',campaign:'Campaign applicability'},
     chevy:{engine:'Engine RPO',transmission:'Transmission tag',drive:'Drive type',cable:'Range cable end',brakes:'Brake option',fan:'Cooling fan option'},
     dodge:{engine:'Engine label',transmission:'Transaxle',brakes:'Brake package',tipm:'TIPM part number',cover:'Fuse cover revision',build:'Build month'}
   };

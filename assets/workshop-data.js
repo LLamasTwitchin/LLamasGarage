@@ -42,6 +42,9 @@
       limit:'Match bracket callouts to the 2WD procedure. Check MPI and production date before using SC291 information. Switch campaign applicability is separate.',
       danger:'Owner reports 23V652 and 23V877. Park outside away from structures until 23V652 is resolved. Verify current recall status. Never force the selector or bypass interlocks. Arrange recovery if blocked.',
       specs:[
+        ['selectorMount','Selector assembly · four mounting bolts','8.8–13.7 N·m','selectorService','Removal step 6, bolts A at assembly B. Excludes the cable attachments. Model numbers do not indicate tightening order.'],
+        ['cableRetainer','Shift cable retainer nuts','11.8–14.7 N·m','selectorService','Removal step 8, nuts B at retainer A. Excludes the transaxle lever adjusting nut.'],
+        ['cableAdjust','Transaxle cable adjusting nut','7.8–11.8 N·m','selectorService','Adjustment step 3(2), nut B only. Requires both levers in Neutral and the specified free-play procedure. Confirm correspondence at every range afterward.'],
         ["guidePin", "Front guide rod bolt B", "21.6–31.4 N·m", "frontBrake", "Front pad replacement step 1, lower guide bolt B in the illustration only. Confirm the callout on the vehicle. Excludes mounting bolts C and hose eyebolt."],
         ["guidePart", "Guide rod bolt · catalog listing", "5816333000", "brakeCatalog", "Front pair of calipers, four listed in total. Check production date and supersession."],
         ['mount','Transaxle mount through-bolt A','78.5–107.9 N·m','mount','Step 21 only. Separate from the engine bracket in step 20. Powertrain support and the full removal procedure are mandatory.'],
@@ -127,7 +130,7 @@
       ["P0161 · separate heater feed from control", "o2-4", "Does the confirmed 4WD 4.0 L chart and emissions layout identify the same downstream 2/2 heater?", "Ask the shop to trace heater power, control and element separately. P0161 refers to the P0135 test method while retaining the 2/2 circuit. Check early-build bulletin eligibility separately.", "Resolve drivetrain, emissions label and connector first. Do not assume the 1/1 sensor is the target. Keep the vehicle parked and engine off.", "heaterChart heater oxygen", "Require fire-risk clearance before the technician records a completed heater monitor and checks for recurrence."]
     ],
     kia:[
-      ['Reverse physically blocked · C1513 / P0504','shiftLock','Does the brake input in compatible scan data disagree with pedal action?','Have the shop compare the HECU brake input (C1513) with the PCM switch correlation (P0504). Working lamps alone cannot clear both paths. Preserve the tracker splice history separately.','If signals agree, compare interlock command with selector motion and cable travel. Do not force Reverse.','shift brakeChart signals stop','Technician confirms controlled selection, brake lamps and Park retention.'],
+      ['Reverse physically blocked · C1513 / P0504','shiftLock','Does the brake input in compatible scan data disagree with pedal action?','Have the shop compare the HECU brake input (C1513) with the PCM switch correlation (P0504). Working lamps alone cannot clear both paths. Preserve the tracker splice history separately.','Record whether the lever is trapped in Park or stops at Reverse after leaving Park. Ask the shop to distinguish the shift-lock circuit from mechanical cable travel. Never force Reverse.','shift brakeChart signals stop shiftDiagram selectorService','Technician confirms controlled selection, brake lamps and Park retention.'],
       ['Battery drain or jump required','battery','Did a tested, fully charged battery lose charge while parked?','Have a technician review the parked-current record. The matching chart calls for less than 50 mA after 10–20 minutes under its test conditions. Confirm module sleep and prior tracker wiring before attributing the draw to a circuit.','Start with battery condition, connections and charging performance before assuming parasitic draw.','parkDraw hecu engineRecall','Verify stable restarts after the original parking interval.'],
       ['P0106 · MAP / barometric pressure range or performance','map','Does key-on MAP disagree with independent local pressure after unit correction?','Save both readings and units. The 2.4 L chart does not set a key-on comparison limit here. Check the recorded monitor status separately.','Preserve the freeze frame. Agreement at key-on cannot settle a running pressure fault. Check the recorded monitor status separately.','dtcIndex','Confirm plausible data and monitor results under the original conditions.'],
       ['C1260 / C1282 / C1283','abs','Do compatible ABS scan results persist after supply checks?','Match the exact returning code. C1260 concerns an abnormal or inconsistent steering angle signal. C1282 concerns missing yaw sensor messages or bus-off. C1283 concerns sustained disagreement between measured and estimated motion. Have brake service confirm the module. No calibration or replacement is established.','Save the low-voltage history. Absence after a supply check alone cannot establish a successful repair. Require professional brake clearance.','angle yawComms yawSignal hecu','Qualified brake service confirms warning and module status.'],
@@ -148,7 +151,17 @@
         'After professional repair for C1260, C1282 or C1283 and a check under the specific detection conditions, did the scan show any codes? Choose Unknown if the check was incomplete.',
         'Return to the chart for each code present. Do not infer that the previous sensor or repair caused a different code.',
         'The charts accept operation at the time of the completed check. This does not rule out an intermittent fault or establish roadworthiness.',
-        'angleVerify yawCommsVerify yawSignalVerify hecu','Require a qualified brake and stability control assessment. Do not attempt a road test from this guide.']
+        'angleVerify yawCommsVerify yawSignalVerify hecu','Require a qualified brake and stability control assessment. Do not attempt a road test from this guide.'],
+      ['Blocked Reverse · cable inspection','cable',
+        'Did a technician document a control cable defect, damaged boot, damaged or corroded bushing, or damaged or weak spring? Choose Unknown for an incomplete inspection.',
+        'Record the affected item and whether cable travel was impaired. The finding alone cannot establish why Reverse was blocked. Keep the vehicle secured for service.',
+        'A clear inspection leaves adjustment and the shift lock open. Ask for a separate record of range correspondence after any professional cable work.',
+        'selectorService selectorLayout shiftDiagram','After service require documented correspondence between the cabin and transaxle levers, safe Park retention and proper brake-dependent release.'],
+      ['Cable service · range correspondence','manualLever',
+        'After professional cable adjustment, did the technician confirm that every cabin selection matched the transaxle lever position? Choose Unknown if no complete check is available.',
+        'The linkage passed this correspondence check. Internal engagement, Park retention and interlock operation still need their own checks.',
+        'Record the mismatch. Keep the vehicle secured and have the shop review both lever positions and the specified free-play adjustment. Arrange recovery if needed.',
+        'selectorService selectorLayout','Require a completed check in every range and separate professional safety clearance before use.']
     ],
     chevy:[
       ['Stuck in reverse · cable end','cable','Is there a known mismatch between lever, range data and transmission position?','Secure the vehicle. Technician inspects cable retention, bushing and adjustment before internal transmission diagnosis.','Review mechanical selector resistance and range data with the 6T45 application procedure.','gear','Verify every range and Park retention under controlled conditions.'],
@@ -243,7 +256,9 @@
       }
     },
     "kia-sorento-2011": {
-      "case-1": {"title":"Reverse physically blocked · C1513 / P0504","part":"shiftLock","yes":["brakeChart","signals"],"no":[]},
+      "case-1": {"title":"Reverse physically blocked · C1513 / P0504","part":"shiftLock","yes":["brakeChart","signals"],"no":["shiftDiagram","selectorService"]},
+      "case-11": {"title":"Blocked Reverse · cable inspection","part":"cable","yes":["selectorService"],"no":["selectorService"]},
+      "case-12": {"title":"Cable service · range correspondence","part":"manualLever","yes":["selectorService"],"no":["selectorService"]},
       "case-2": {"title":"Battery drain or jump required","part":"battery","yes":["parkDraw"],"no":[]},
       "case-4": {"title":"C1260 / C1282 / C1283","part":"abs","yes":["angle","yawComms","yawSignal"],"no":[]},
       "case-8": {"title":"P0106 · monitor status","part":"map","yes":["mapMonitor"],"no":["mapMonitor","mapStrategy"]},
@@ -323,7 +338,7 @@
   const followUps={
     'mazda-b4000-1994':{1:[3,8],2:[9,0],3:[9,8],5:[0,11],8:[0,10]},
     'jeep-grand-cherokee-2004':{1:[6,0],2:[7,7]},
-    'kia-sorento-2011':{1:[6,7],3:[8,8],4:[10,10],8:[0,9]},
+    'kia-sorento-2011':{1:[6,7],3:[8,8],4:[10,10],7:[11,11],8:[0,9],11:[12,12]},
     'chevy-equinox-2012':{4:[6,0]},
     'dodge-grand-caravan-2012':{4:[6,6]}
   };
@@ -362,7 +377,7 @@
     const fuseKeys=make==='kia'?{interlock:['4WD'],brake:['22'],fuel:['8','R2'],charge:['33'],start:['R8','R13','R14'],engine:['1','9','12'],gear:['6'],ignition:['17','20']}:
       make==='dodge'?{start:['J17'],hvac:['J12','M11','M34'],fan:['J12','J19'],abs:['J6','J7','M37'],gear:['J18','M28'],brake:['M37','M1'],cluster:['M13','M15'],locks:['M38'],windows:['M26'],fuel:['M37','M25'],engine:['M33','M28']}:{};
     const named={ford:{ignition:'v8'},mazda:{start:'starterChart',cluster:'fuelChart',gauge:'fuelChart',temp:'tempChart',fuel:'fuel',engine:'control',ignition:'control'},jeep:{engine:'module',ignition:'rail',idle:'idleChart',heater:'heaterChart'},kia:{interlock:'shiftDiagram',brake:'brakeChart'},chevy:{fan:'fanOperation',ignition:'ign'},dodge:{start:'start',hvac:'blowerEnable',fan:'fuse',gear:'fuse',abs:'fuse',brake:'fuse'}}[make];
-    const variants=config.cross?[['gear','Transmission control','pcm transmission'],['interlock','Shift interlock','brakeSwitch shiftLock']]:
+    const variants=config.cross?[['gear','Transmission control','pcm transmission'],['interlock','Shift interlock',make==='kia'?'shiftConnector shiftLock pcm':'brakeSwitch shiftLock']]:
       make==='ford'?[]:make==='jeep'?[['idle','Idle control','pcm iac'],['heater','Oxygen heater 2/2','o2-4']]:[['gauge','Tank indication','cluster sender'],['temp','Coolant indication','cluster tempSender']];
     const circuits=[...paths,...variants,['temperature','Coolant input','ect pcm'],...(make==='kia'?[['pressure','Manifold pressure input','map pcm']]:[])].map(([key,name,links])=>{
       const nodes=['battery','distribution',...links.split(' '),'ground'];

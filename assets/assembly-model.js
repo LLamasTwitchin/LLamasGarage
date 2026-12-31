@@ -415,10 +415,51 @@
       'Professional lifting work. Follow removal steps 1–20 including disconnections, axle separation, subframe support and engine mount work. Step 21 identifies the ground cable before this bolt.',.026);
     add('power','starter','Starter motor',[tx+.159,.469,tz-.179],[.218,-.17,.08],'Cranks the engine through a pinion. Supply and start request are separate.',van?'start':truck?'starterChart interlockStudy':'');
     cyl('starter',iron,zero,.072,.21,shaft);cyl('starter',steel,[0,.079,0],.042,.13,shaft);
+    // Share the two cable attachment points across assembly parents. The
+    // intermediate curve and hardware dimensions are illustrative.
+    const selectorOrigin=V(0,.511,.016),clipSeat=V(-.068,.018,0);
     if(cross){
-      add('transmission','cable','Range selector cable',[.035,.186,.131],[-.12,.186,0],'Links shifter movement to the transmission selector. Verify each cable end and retention before interpreting range.',gm?'gear':kia?'mount':'');
-      pipe('cable',black,.017,zero,[.081,.075,.19],[.169,.067,.58],[.275,.112,-tz+.059]);
-      torus('cable',gold,zero,.032,.01);
+      if(kia){
+        const origin=V(tx+.035,shaftY+.254,tz+.116);
+        const local=p=>p.clone().sub(origin).toArray();
+        const retainer=local(V(-.155,.56,F+.673)),end=local(selectorOrigin.clone().add(clipSeat));
+        add('transmission','manualLever','Transaxle manual lever',[.035,.234,.116],[-.16,.115,-.073],
+          'The automatic transaxle end of the cable. Compare its position with the cabin selection under controlled service conditions.','selectorLayout selectorService');
+        block('manualLever',steel,[0,0,-.046],.041,.012,.129);
+        cyl('manualLever',iron,[0,-.017,-.095],.023,.061);
+        cyl('manualLever',chrome,[0,.014,0],.006,.037);
+        add('transmission','cable','Range selector cable',[.035,.254,.116],[-.12,.186,0],
+          'Connects the cabin selector to the transaxle lever. The illustrated curve does not establish routing or free play.','selectorLayout selectorService selectorCatalog');
+        torus('cable',gold,[0,-.007,0],.013,.006);
+        cyl('cable',chrome,[0,-.007,.046],.006,.074,'z');
+        add('cable','cableBoot','Cable boot',[0,-.007,.102],[.098,0,.043],'Flexible cover shown at the transmission end. The inspection calls for a damage check.','selectorService');
+        cyl('cableBoot',rubber,zero,.012,.068,'z');
+        for(let j=-3;j<=3;j++)torus('cableBoot',black,[0,0,j*.009],.012,.0035,'z');
+        pipe('cable',black,.01,[0,-.007,.135],[.012,-.014,.22],retainer,
+          [retainer[0]+.03,retainer[1]-.025,retainer[2]+.16],[end[0],end[1],end[2]-.25],[end[0],end[1],end[2]-.108]);
+        cyl('cable',chrome,[end[0],end[1],end[2]-.059],.0055,.108,'z');
+        torus('cable',gold,end,.012,.005,'x');
+        add('cable','cablePlate','Shift cable retainer',retainer,[0,-.13,.12],
+          'Body pass-through for the cable. The two retaining nuts have a separate specification from the adjusting nut.','selectorLayout selectorService');
+        block('cablePlate',steel,zero,.145,.065,.01);
+        cyl('cablePlate',rubber,zero,.025,.034,'z');
+        for(const side of [-1,1]){
+          const id='cable-'+(side<0?1:2)+'-nut';
+          cyl('cablePlate',iron,[side*.052,0,.008],.005,.032,'z');
+          bolt('cablePlate',id,'Cable retainer nut '+(side<0?1:2),[side*.052,0,.006],[0,0,.091],'z',
+            'Retains the cable plate at the body opening.','selectorService','cableRetainer',
+            'Professional service only. Secure the vehicle. Step 8 follows separation of both cable ends. Match retainer A and nuts B.',.011);
+          items.get(id).mates=['cablePlate','body'];
+        }
+        bolt('manualLever','adjust-nut','Cable adjusting nut',[0,.02,0],[0,.116,0],'y',
+          'Secures the adjusted cable end at the transaxle manual lever.','selectorService selectorLayout','cableAdjust',
+          'Professional adjustment only. Secure against movement. Confirm both Neutral positions and the complete free-play procedure before interpreting this reference.',.012);
+        items.get('adjust-nut').mates=['manualLever','cable'];
+      }else{
+        add('transmission','cable','Range selector cable',[.035,.186,.131],[-.12,.186,0],'Links shifter movement to the transmission selector. Verify each cable end and retention before interpreting range.',gm?'gear':'');
+        pipe('cable',black,.017,zero,[.081,.075,.19],[.169,.067,.58],[.275,.112,-tz+.059]);
+        torus('cable',gold,zero,.032,.01);
+      }
       add('transmission','diff','Final drive',[-.017,-.06,.044],[.135,-.25,.29],'Distributes torque through front half-shafts.',gm?'gear':'');
       cyl('diff',steel,zero,.143,.18,'x');
       for(const s of [-1,1]){
@@ -609,10 +650,74 @@
     unit('cabin','lock','Door lock actuator',[-W*.43,.749,.103],[-.493,.134,.156],'Moves the latch or lock mechanism.','',[.053,.116,.073]);
     unit('cabin','dome','Interior light',[0,shell.height*.95,0],[0,.307,.068],'Passenger compartment lighting load.','',[.112,.024,.073],ivory);
     unit('body','stopLamp','Rear stop lamp',[-W*.431,.778,L*.475],[-.043,.012,.035],'Brake lamp branch, distinct from interlock feedback.','',[.112,.128,.056],red);
-    if(cross){
-      unit('cabin','selector','Range selector',[0,van?.746:.511,van?dash:.016],[.11,.227,.324],'Selects transmission range. Gate shape is schematic.',kia?'shift':gm?'gear':'');
+    if(kia){
+      add('cabin','selector','Range selector',selectorOrigin.toArray(),[.11,.227,.324],
+        'Automatic selector. The lock controls release from Park. The cable carries lever movement to the transaxle. Gate, pivots and connector position are estimates. Never force the lever.',
+        'selectorLayout selectorService selectorCatalog shiftDiagram shift');
+      const detail=(id,name,at,delta,role,refs='selectorCatalog')=>add('selector',id,name,at,delta,role,refs);
+      for(const s of [-1,1]){
+        block('selector',iron,[s*.043,.003,0],.012,.122,.144);
+        for(const z of [-.062,0,.062])block('selector',steel,[s*.05,-.013,z],.006,.09,.008);
+        block('selector',iron,[0,.021,s*.068],.08,.084,.011);
+      }
+      detail('selectorBase','Selector base plate',[0,-.062,0],[0,-.157,0],'Supports the lever housing and mounting ears.');
+      block('selectorBase',black,zero,.12,.016,.204);
+      for(let i=0;i<4;i++){
+        const x=i%2?.077:-.077,z=i<2?-.084:.084,id='selector-bolt-'+(i+1);
+        block('selectorBase',iron,[x*.79,0,z],.045,.014,.035);
+        torus('selectorBase',steel,[x,0,z],.012,.005);
+        bolt('selector',id,'Selector mounting bolt '+(i+1),[x,-.054,z],[x*.64,.153,z*.67],'y',
+          'One of four bolts securing the selector assembly to the floor. Position numbers are illustrative.','selectorService selectorLayout','selectorMount',
+          'Secure against movement. Removal steps 1–5 cover the knob, console, sports mode connector and cable retention before the four bolts in step 6. Use the complete service procedure.',.011);
+        items.get(id).mates=['selectorBase','body'];
+      }
+      detail('selectorRod','Gear shift lever',[0,-.018,0],[0,.137,0],'Transfers knob movement to the pivot. No gate travel is simulated.');
+      cyl('selectorRod',chrome,[0,.11,0],.009,.218);
+      cyl('selectorRod',steel,zero,.025,.057,'x');
+      cyl('selectorRod',black,[0,.044,0],.017,.06);
+      detail('selectorKnob','Shift lever knob',[0,.205,0],[0,.288,0],'Finish and color package are unconfirmed. Check trim before choosing a knob.','selectorLayout selectorCatalog');
+      cyl('selectorKnob',chrome,[0,-.031,0],.019,.038,'y',fine,.014);
+      artist('selectorKnob').oval(black,zero,.032,.043,.047);
+      artist('selectorKnob').oval(steel,[0,.027,-.004],.027,.019,.04);
+      torus('selectorKnob',gold,[0,-.041,0],.016,.0018);
+      detail('selectorGate','Shift indicator assembly',[0,.071,0],[0,.054,0],'Surrounds the lever. The opening is schematic and does not specify the gate pattern.');
+      for(const s of [-1,1]){
+        block('selectorGate',black,[s*.039,0,0],.039,.018,.174);
+        block('selectorGate',black,[0,0,s*.073],.052,.018,.028);
+        block('selectorGate',chrome,[s*.022,.009,0],.004,.003,.121);
+        block('selectorGate',chrome,[0,.009,s*.059],.044,.003,.004);
+      }
+      detail('selectorShaft','Lever pivot shaft',[0,-.018,0],[.267,0,0],'Illustrative pivot axis. Confirm the retention design.');
+      cyl('selectorShaft',chrome,zero,.008,.142,'x');cyl('selectorShaft',iron,[.071,0,0],.013,.007,'x');
+      detail('selectorLink','Engaging lever',[-.057,-.018,0],[-.113,0,0],'Schematic coupling between the pivot and cabin cable end.');
+      block('selectorLink',blue,[0,.016,0],.012,.057,.024);
+      cyl('selectorLink',steel,[-.012,.036,0],.006,.034,'x');
+      detail('selectorClip','Cable snap pin',clipSeat.toArray(),[-.224,.061,0],'Cabin end retention study. Match clip A in removal step 5.','selectorService selectorCatalog');
+      pipe('selectorClip',gold,.0025,[-.012,-.015,.004],[-.012,.014,.004],[-.012,.019,0],[-.012,.014,-.004],[-.012,-.015,-.004]);
+      detail('cableClamp','Shift cable clamp',[-.068,.018,-.108],[-.147,0,-.134],'Retains the cable casing at the selector. See clamp B in step 5.','selectorService');
+      block('cableClamp',iron,[.01,-.029,0],.026,.045,.018);torus('cableClamp',steel,zero,.014,.005,'z');
+      for(const id of ['selectorClip','cableClamp'])Object.assign(items.get(id),{hardware:true,mates:['cable',id==='selectorClip'?'selectorLink':'selectorBase'],access:'Have a technician secure the vehicle and identify cabin cable retention after console access. No bypass or forced travel.'});
+      detail('shiftLock','Shift-lock actuator',[.006,-.01,-.094],[0,.049,-.195],'Solenoid for Park release. Separate from the key solenoid. Never bypass or force it.','shiftDiagram selectorCatalog shift signals');
+      cyl('shiftLock',steel,zero,.016,.052);cyl('shiftLock',gold,[0,.034,0],.006,.03);
+      for(const y of [-.022,.022])cyl('shiftLock',black,[0,y,0],.017,.006);
+      detail('lockHolder','Solenoid holder',[.006,-.026,-.094],[.115,-.07,-.12],'Retains the shift-lock actuator.');
+      torus('lockHolder',iron,zero,.02,.004);block('lockHolder',iron,[0,0,.025],.032,.01,.012);
+      detail('lockCam','Shift-lock cam',[.006,.044,-.094],[-.091,.115,-.149],'Cam associated with the Park lock. Contact profile and release travel are unknown.');
+      cyl('lockCam',blue,zero,.015,.021,'x');block('lockCam',blue,[0,0,.019],.015,.01,.035);
+      detail('parkSwitch','Park position switch',[.043,.041,.021],[.121,.061,.065],'Reports Park through F06. The destination depends on Smart Key equipment.','shiftDiagram');
+      block('parkSwitch',black,zero,.023,.023,.038);block('parkSwitch',red,[0,.014,0],.013,.007,.012);
+      detail('sportSwitch','Sport mode switch housing',[.057,.014,0],[.146,.005,-.048],'Select, upshift and downshift share a return on the diagram.','shiftDiagram selectorCatalog');
+      block('sportSwitch',blue,zero,.014,.047,.087);
+      for(const z of [-.026,0,.026])block('sportSwitch',black,[.008,0,z],.009,.025,.012);
+      detail('shiftConnector','F06 selector connector',[-.059,.014,.047],[-.169,.018,.117],'Shared interface for separate solenoid, Park and sport switch circuits. Connector face and harness orientation unconfirmed.','shiftDiagram selectorService');
+      block('shiftConnector',ivory,zero,.024,.025,.052);
+      block('shiftConnector',ivory,[0,.014,0],.021,.007,.019);
+      for(const z of [-3,-2,-1,0,1,2,3])for(const y of [-1,1])if(y<0||Math.abs(z)>1)
+        block('shiftConnector',black,[-.012,y*.005,z*.0066],.002,.006,.004,.0004);
+    }else if(cross){
+      unit('cabin','selector','Range selector',[0,van?.746:.511,van?dash:.016],[.11,.227,.324],'Selects transmission range. Gate shape is schematic.',gm?'gear':'');
       cyl('selector',chrome,[0,.138,0],.017,.146);artist('selector').oval(black,[0,.212,0],.052,.046,.062);
-      add('selector','shiftLock','Shift-lock actuator',[.081,0,0],[.259,.088,0],'Permits or blocks lever travel. Never bypass or force it.',kia?'shift signals':'');
+      add('selector','shiftLock','Shift-lock actuator',[.081,0,0],[.259,.088,0],'Permits or blocks lever travel. Never bypass or force it.');
       cyl('shiftLock',steel,zero,.032,.087,'x');cyl('shiftLock',gold,[-.056,0,0],.012,.049,'x');
     }
     for(const batch of draw.values())batch.finish();
@@ -638,6 +743,7 @@
     // Suspension views include the wheel-end brakes and corresponding
     // drive components without reparenting them or changing service scopes.
     const context=new Map();
+    if(kia)context.set('cable',['selector','manualLever']);
     for(const end of ['front','rear']){
       const axle=end+'Axle';
       const targets=[end+'-left-brake',end+'-right-brake'];

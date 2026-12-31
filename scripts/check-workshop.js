@@ -53,6 +53,21 @@ for(const [id,profile] of Object.entries(profiles)){
   assert.equal(model.items.has('converter'),cfg.make!=='mazda');
   assert.equal(nodes.filter(n=>n.id.startsWith('o2-')).length,cfg.make==='jeep'?4:0);
   const position=n=>n.group.getWorldPosition(new T.Vector3());
+  if(cfg.make==='kia'){
+    assert(model.inView('selectorClip','cable')&&model.inView('adjust-nut','cable'));
+    assert(!model.inView('brakeSwitch','cable'));
+    const cable=model.parts.filter(o=>o.userData.owner==='cable');
+    for(const k of ['selectorClip','adjust-nut','cablePlate','cableClamp']){
+      const seat=model.world.get(k);
+      assert(cable.some(m=>new T.Box3().setFromObject(m).distanceToPoint(seat)<.002),k);
+    }
+    for(const k of ['selector','cable','manualLever']){
+      model.spread(1,5,k);
+      for(const n of nodes.filter(n=>model.within(n.id,k)))assert(position(n).distanceTo(model.world.get(n.id))>.03);
+      model.spread(0,5,k);
+      for(const n of nodes)assert(position(n).distanceTo(model.world.get(n.id))<1e-6);
+    }
+  }else assert(!model.items.has('shiftConnector')&&!cfg.sources.selectorCatalog&&!cfg.sources.selectorService);
   const demo=model.items.get(cfg.demo),other=model.items.get('body');
   model.spread(1,5,demo.parent);
   assert(position(demo).distanceTo(model.world.get(demo.id))>.03);

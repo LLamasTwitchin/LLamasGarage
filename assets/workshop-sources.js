@@ -794,10 +794,54 @@
       "status": "Code index only · use separate vehicle-specific charts for diagnosis",
       "url": "https://hyundata.net/kia/XM12/2011/80/DTC"
     },
+    "selectorLayout": {
+      "vehicle": "kia-sorento-2011",
+      "title": "Service archive · Sorento automatic shifter layout",
+      "section": "Shifter A/T · Components and Components Location · figures 1594743205 and 1594836839, items 1–5",
+      "scope": "2011 Sorento 2WD 2.4 L automatic. Identify knob, selector, retainer, cable and transaxle lever. No dimensions or exact routing.",
+      "grade": "B", "date": "Unknown", "revision": "Unknown", "accessed": "2026-12-31",
+      "status": "Layout reviewed · installed configuration unconfirmed",
+      "url": "https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/Transmission%20and%20Drivetrain/Automatic%20Transmission%2FTransaxle/Shifter%20A%2FT/Service%20and%20Repair/Components%20and%20Components%20Location/"
+    },
+    "selectorService": {
+      "vehicle": "kia-sorento-2011",
+      "title": "Service archive · Sorento automatic shifter and cable",
+      "section": "Shifter A/T · Repair Procedures · Removal 1–8, Inspection 1–4, Adjustment 1–4 and Installation caution",
+      "scope": "2011 Sorento 2WD 2.4 L automatic. Confirm transaxle, lever and cable retention on the vehicle. Qualified service only. Secure against movement and use the complete procedure.",
+      "grade": "B", "date": "Unknown", "revision": "Unknown", "accessed": "2026-12-31",
+      "status": "Steps and illustrations reviewed · application unconfirmed",
+      "research": "The adjustment section cross-references substeps that are not all shown. Confirm the current full procedure with Kia. The inspection list alone cannot diagnose a blocked gate.",
+      "url": "https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/Transmission%20and%20Drivetrain/Automatic%20Transmission%2FTransaxle/Shifter%20A%2FT/Service%20and%20Repair/Repair%20Procedures/"
+    },
+    "selectorCatalog": {
+      "vehicle": "kia-sorento-2011",
+      "title": "KiaPartsNow · 2011 Sorento shift lever control",
+      "section": "Diagram 02/02 · automatic lever and cable, leather-wrapped knob fit note",
+      "scope": "2011 Sorento automatic with leather-wrapped knob. Listing includes multiple configurations. Confirm the build, trim and part markings before ordering. Exclude manual diagram 01/02.",
+      "grade": "C", "date": "Unknown", "revision": "Unknown", "accessed": "2026-12-31",
+      "status": "Candidates only · equipment unconfirmed",
+      "research": "Both lever ranges include August 2010. Confirm the assembly marking and current supersession. Knob finish, bolt revision and applicability of the key interlock switch remain open.",
+      "url": "https://www.kiapartsnow.com/parts-list/2011-kia-sorento/transmission/shift_lever_control.html",
+      "parts": [
+        {"diagram":"46700A","number":"467002P130","description":"Automatic selector · Oct 2009–Aug 2010 · catalog lists 467001U100 as successor","component":"selector","verified":false},
+        {"diagram":"46700A","number":"467001U100","description":"Automatic selector · Aug 2010–Jan 2013 · check supersession at changeover","component":"selector","verified":false},
+        {"diagram":"46790","number":"467901U100","description":"Automatic shift cable assembly","component":"cable","verified":false},
+        {"diagram":"46731C","number":"467302P100","description":"Base plate","component":"selectorBase","verified":false},
+        {"diagram":"46750","number":"467502P110","description":"Shift indicator assembly","component":"selectorGate","verified":false},
+        {"diagram":"46710A","number":"467212P100","description":"Shift lever","component":"selectorRod","verified":false},
+        {"diagram":"46770B","number":"467342P100","description":"Engaging lever","component":"selectorLink","verified":false},
+        {"diagram":"46781A","number":"467813K000","description":"Lever shaft","component":"selectorShaft","verified":false},
+        {"diagram":"46735","number":"467352P100","description":"Shift-lock cam","component":"lockCam","verified":false},
+        {"diagram":"46740G","number":"467403M100","description":"Solenoid holder","component":"lockHolder","verified":false},
+        {"diagram":"95840","number":"958402P000","description":"Selector solenoid","component":"shiftLock","verified":false},
+        {"diagram":"46780C","number":"467802P100","description":"Switch housing assembly","component":"sportSwitch","verified":false},
+        {"diagram":"43777B","number":"4377737710","description":"Snap pin · six-speed automatic listing","component":"selectorClip","verified":false}
+      ]
+    },
     "shiftDiagram": {
       "vehicle": "kia-sorento-2011",
       "title": "Service archive · Sorento shift and key lock",
-      "section": "SD452-1 and SD452-2 · solenoid branch and connector views",
+      "section": "SD452-1 and SD452-2 · solenoid, Park and sport switch branches and connector views",
       "scope": "2011 XM 2WD 2.4 L automatic. Confirm exact connector view, engine, production and key system. No jumper or back-probe instructions.",
       "grade": "B",
       "date": "Unknown",
@@ -857,7 +901,13 @@
           "component": "shiftLock",
           "description": "CF11 cavity 8 · intermediate connection in the F06 control path.",
           "verified": false
-        }
+        },
+        {"kind":"terminal","vehicle":"kia-sorento-2011","circuit":"interlock","connector":"F06","cavity":"3","key":"F06:3","component":"shiftConnector","description":"Park signal · G via MF61 cavity 17. With Smart Key the chart shows M10-A cavity 15. Without Smart Key it shows BCM-MN cavity 16. Confirm key equipment.","verified":false},
+        {"kind":"terminal","vehicle":"kia-sorento-2011","circuit":"interlock","connector":"F06","cavity":"4","key":"F06:4","component":"shiftConnector","description":"Park switch return · B to GF03. Separate from the solenoid control circuit.","verified":false},
+        {"kind":"terminal","vehicle":"kia-sorento-2011","circuit":"interlock","connector":"F06","cavity":"5","key":"F06:5","component":"shiftConnector","description":"Downshift switch · P. Follow the applicable SD450 sheet for the controller side.","verified":false},
+        {"kind":"terminal","vehicle":"kia-sorento-2011","circuit":"interlock","connector":"F06","cavity":"6","key":"F06:6","component":"shiftConnector","description":"Select switch · W. Follow the applicable SD450 sheet for the controller side.","verified":false},
+        {"kind":"terminal","vehicle":"kia-sorento-2011","circuit":"interlock","connector":"F06","cavity":"7","key":"F06:7","component":"shiftConnector","description":"Upshift switch · Gr. Follow the applicable SD450 sheet for the controller side.","verified":false},
+        {"kind":"terminal","vehicle":"kia-sorento-2011","circuit":"interlock","connector":"F06","cavity":"9","key":"F06:9","component":"shiftConnector","description":"Common return for select, upshift and downshift · B to GF03. The Park switch has a separate return cavity.","verified":false}
       ],
       "research": "SD452-1 separates the F06 shift solenoid from the Park switch and key solenoid. SD452-2 shows alternative CHG-A and CLG-A controller connectors. Match engine code, key option, connector face and production before tracing. A fuse label does not establish drivetrain."
     },

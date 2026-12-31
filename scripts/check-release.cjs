@@ -26,7 +26,7 @@ async function review(){
     await shot('entry');await p.click('#ws-verify');
     await p.waitForSelector('#wv-overlay');
     await p.selectOption('#wv-kind','Terminal');
-    assert.equal(await p.locator('.wv-results article').count(),4);
+    assert.equal(await p.locator('.wv-results article').count(),10);
     await p.click('#wv-overlay');await p.click('[data-wv-grade=B]');
     assert(p.url().includes('grade=B'));await p.reload();
     await p.waitForSelector('#wv-overlay');
@@ -36,7 +36,13 @@ async function review(){
     await p.click('[data-route="interlock"]');
     assert.equal(await p.inputValue('#ws-circuit'),'interlock');
     assert.match(await p.innerText('#ws-info'),/F06 cavity 11/);
-    assert.equal(await p.locator('.ws-terminal').count(),4);
+    assert.equal(await p.locator('.ws-terminal').count(),10);
+    assert.equal(await p.locator('[data-cavity]').count(),8);
+    for(const [n,pattern] of [[3,/Smart Key/],[4,/GF03/],[5,/Downshift/],[6,/Select switch/],[7,/Upshift/],[9,/Common return/],[10,/control/],[11,/supply/]]){
+      await p.click('[data-cavity="'+n+'"]');
+      assert.equal(await p.locator('[data-cavity][aria-pressed=true]').count(),1);
+      assert.match(await p.innerText('[data-pin-note]:visible'),pattern);
+    }
     await shot('interlock');
     for(const fault of ['normal','supply','return','relay','sensor','short','ground','resistance']){
       await p.selectOption('#ws-fault',fault);
@@ -71,9 +77,9 @@ async function review(){
     const d=await download;const txt=fs.readFileSync(await d.path(),'utf8');
     assert(!txt.includes('LOCAL OBSERVATION ONLY'));
     const exported=JSON.parse(txt);
-    assert.equal(exported.vehicle,kia);assert.equal(exported.counts.terminals,4);
+    assert.equal(exported.vehicle,kia);assert.equal(exported.counts.terminals,10);
     assert.equal(exported.counts.total,exported.components.length);
-    assert.equal(exported.branchIndex.length,20);
+    assert.equal(exported.branchIndex.length,24);
     assert.equal(exported.branchIndex.filter(b=>b.caseId==='case-8'&&b.status==='conditional').length,2);
     assert(exported.branchIndex.every(row=>row.vehicle===kia&&!row.verified));
     assert.equal(exported.measurements.length,1);
@@ -138,10 +144,15 @@ async function review(){
     await p.selectOption('#ws-car',kia);
     await p.waitForFunction(k=>window.activeVehicleProfile?.id===k&&document.querySelector('.ws-fallback #wv-kind'),kia);
     await p.selectOption('#wv-kind','Terminal');
-    assert.equal(await p.locator('.wv-results article').count(),4);
+    assert.equal(await p.locator('.wv-results article').count(),10);
     await p.fill('#wv-search','CF11');
     await p.click('.wv-results [data-route="interlock"]');
-    assert.equal(await p.locator('#ws-text-part .ws-terminal').count(),4);
+    assert.equal(await p.locator('#ws-text-part .ws-terminal').count(),10);
+    await p.click('#ws-text-part [data-cavity="3"]');
+    await p.click('#ws-text-part [data-pin-note="3"] [data-hw-pick="parkSwitch"]');
+    assert.match(await p.innerText('#ws-text-part'),/Park position switch/);
+    await p.click('#ws-text-part [data-hw-pick="shiftConnector"]');
+    assert.equal(await p.locator('#ws-text-part [data-cavity]').count(),8);
     assert.deepEqual(errors,[]);console.log('check-release: PASS',url);
   }finally{await b.close();}
 }

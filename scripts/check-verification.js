@@ -195,7 +195,29 @@ for(const [id,p] of Object.entries(profiles)){
   }
   if(cfg.make==='kia'){
     const pins=index.circuitIndex.find(c=>c.id==='interlock').terminals;
-    assert.equal(pins.length,4);
+    assert.equal(pins.length,10);
+    assert.equal(pins.filter(t=>t.connector==='F06').length,8);
+    const interlock=cfg.circuits.find(c=>c.id==='interlock');
+    assert.deepEqual(interlock.nodes,['battery','distribution','shiftConnector','shiftLock','pcm','ground']);
+    assert(!interlock.nodes.includes('brakeSwitch'));
+    assert.equal(v.grade('selector','identity'),'B');
+    assert.equal(v.grade('selectorBase','identity'),'C');
+    assert.equal(v.grade('shiftLock','specification'),'UNKNOWN');
+    const listing=index.candidates.filter(c=>c.ref==='selectorCatalog');
+    assert.equal(listing.length,13);
+    assert.deepEqual(listing.filter(c=>c.component==='selector').map(c=>c.number),['467002P130','467001U100']);
+    assert(listing.every(c=>model.items.get(c.component).refs.includes(c.ref)));
+    assert.equal(m.verifiedPartNumbers,0);
+    for(const [key,pattern,value,count] of [
+      ['selectorMount',/^selector-bolt-[1-4]$/,'8.8–13.7 N·m',4],
+      ['cableRetainer',/^cable-[12]-nut$/,'11.8–14.7 N·m',2],
+      ['cableAdjust',/^adjust-nut$/,'7.8–11.8 N·m',1]
+    ]){
+      const apps=index.applications.filter(a=>a.key===key);
+      assert.equal(apps.length,count);
+      assert(apps.every(a=>pattern.test(a.component)&&a.ref==='selectorService'&&a.value===value&&!a.verified));
+      assert(apps.every(a=>v.grade(a.component,'procedure')==='B'));
+    }
     assert(pins.every(p=>!p.verified));
     assert.equal(index.circuitIndex.find(c=>c.id==='brake').terminals.length,0);
     assert.equal(v.search('CF11','Terminal')[0].route,'interlock');
