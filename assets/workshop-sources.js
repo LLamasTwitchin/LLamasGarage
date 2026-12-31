@@ -649,6 +649,126 @@
     }
   },
   "kia": {
+    "mapMonitor": {
+      "vehicle": "kia-sorento-2011",
+      "title": "Service archive · Sorento P0106 · fault status",
+      "section": "Monitor DTC Status · prerequisite note and steps 1–5",
+      "scope": "2011 Sorento 2WD 2.4 L. Resolve related MAP and throttle codes first. Match the PCM and require completed readiness. No static pressure limit.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-31",
+      "status": "Chart reviewed · fitted equipment unconfirmed",
+      "url": "https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/A%20L%20L%20%20Diagnostic%20Trouble%20Codes%20%28%20DTC%20%29/Testing%20and%20Inspection/P%20Code%20Charts/P0106/Monitor%20DTC%20Status/"
+    },
+    "mapStrategy": {
+      "vehicle": "kia-sorento-2011",
+      "title": "Service archive · Sorento P0106 · manifold pressure",
+      "section": "General Information · DTC description, detecting conditions and waveform",
+      "scope": "2011 Sorento 2WD 2.4 L. The controller compares measured and calculated pressure under enabled conditions. A single key-on reading cannot establish that comparison.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-31",
+      "status": "Chart reviewed · fitted equipment unconfirmed",
+      "url": "https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/A%20L%20L%20%20Diagnostic%20Trouble%20Codes%20%28%20DTC%20%29/Testing%20and%20Inspection/P%20Code%20Charts/P0106/General%20Information/"
+    },
+    "mapResponse": {
+      "vehicle": "kia-sorento-2011",
+      "title": "Service archive · Sorento P0106 · signal comparison",
+      "section": "Component Inspection · MAPS performance, steps 1–5 and decision table",
+      "scope": "2011 Sorento 2WD 2.4 L. Use an existing professional warm-engine MAP and throttle signal report at the component inspection stage. No connector probing instructions.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-31",
+      "status": "Chart reviewed · fitted equipment unconfirmed",
+      "url": "https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/A%20L%20L%20%20Diagnostic%20Trouble%20Codes%20%28%20DTC%20%29/Testing%20and%20Inspection/P%20Code%20Charts/P0106/Component%20Inspection/"
+    },
+    "mapVerify": {
+      "vehicle": "kia-sorento-2011",
+      "title": "Service archive · Sorento P0106 · repair check",
+      "section": "Verification of Vehicle Repair · steps 1–4 and decision table",
+      "scope": "2011 Sorento 2WD 2.4 L. After service only. A technician must check readiness and present versus history status under the applicable conditions.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-31",
+      "status": "Chart reviewed · fitted equipment unconfirmed",
+      "url": "https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/A%20L%20L%20%20Diagnostic%20Trouble%20Codes%20%28%20DTC%20%29/Testing%20and%20Inspection/P%20Code%20Charts/P0106/Verification%20of%20Vehicle%20Repair/"
+    },
+    "angle": {
+      "vehicle": "kia-sorento-2011",
+      "title": "Service archive · Sorento C1260 · steering angle",
+      "section": "General Information · DTC description",
+      "scope": "2011 Sorento 2WD 2.4 L. Abnormal steering input or disagreement with the rate calculated from other sensors. Confirm the brake control unit and market.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-31",
+      "status": "Chart reviewed · fitted equipment unconfirmed",
+      "url": "https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/A%20L%20L%20%20Diagnostic%20Trouble%20Codes%20%28%20DTC%20%29/Testing%20and%20Inspection/C%20Code%20Charts/C1260/General%20Information/"
+    },
+    "angleVerify": {
+      "vehicle": "kia-sorento-2011",
+      "title": "Service archive · Sorento C1260 · steering angle retest",
+      "section": "Verification of Vehicle Repair · steps 1–5 and decision table",
+      "scope": "2011 Sorento 2WD 2.4 L. Qualified service only. Requires the specific detection conditions for C1260 and a compatible post-repair scan.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-31",
+      "status": "Chart reviewed · fitted equipment unconfirmed",
+      "url": "https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/A%20L%20L%20%20Diagnostic%20Trouble%20Codes%20%28%20DTC%20%29/Testing%20and%20Inspection/C%20Code%20Charts/C1260/Verification%20of%20Vehicle%20Repair/"
+    },
+    "yawComms": {
+      "vehicle": "kia-sorento-2011",
+      "title": "Service archive · Sorento C1282 · yaw sensor communication",
+      "section": "General Information · DTC description",
+      "scope": "2011 Sorento 2WD 2.4 L. Missing yaw and lateral acceleration sensor message or sensor bus-off detection. Confirm the brake control unit and market.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-31",
+      "status": "Chart reviewed · fitted equipment unconfirmed",
+      "url": "https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/A%20L%20L%20%20Diagnostic%20Trouble%20Codes%20%28%20DTC%20%29/Testing%20and%20Inspection/C%20Code%20Charts/C1282/General%20Information/"
+    },
+    "yawCommsVerify": {
+      "vehicle": "kia-sorento-2011",
+      "title": "Service archive · Sorento C1282 · yaw sensor communication retest",
+      "section": "Verification of Vehicle Repair · steps 1–5 and decision table",
+      "scope": "2011 Sorento 2WD 2.4 L. Qualified service only. Requires the specific detection conditions for C1282 and a compatible post-repair scan.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-31",
+      "status": "Chart reviewed · fitted equipment unconfirmed",
+      "url": "https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/A%20L%20L%20%20Diagnostic%20Trouble%20Codes%20%28%20DTC%20%29/Testing%20and%20Inspection/C%20Code%20Charts/C1282/Verification%20of%20Vehicle%20Repair/"
+    },
+    "yawSignal": {
+      "vehicle": "kia-sorento-2011",
+      "title": "Service archive · Sorento C1283 · yaw sensor signal",
+      "section": "General Information · DTC description",
+      "scope": "2011 Sorento 2WD 2.4 L. A sustained discrepancy between measured and estimated motion. Confirm the brake control unit and market.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-31",
+      "status": "Chart reviewed · fitted equipment unconfirmed",
+      "url": "https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/A%20L%20L%20%20Diagnostic%20Trouble%20Codes%20%28%20DTC%20%29/Testing%20and%20Inspection/C%20Code%20Charts/C1283/General%20Information/"
+    },
+    "yawSignalVerify": {
+      "vehicle": "kia-sorento-2011",
+      "title": "Service archive · Sorento C1283 · yaw sensor signal retest",
+      "section": "Verification of Vehicle Repair · steps 1–5 and decision table",
+      "scope": "2011 Sorento 2WD 2.4 L. Qualified service only. Requires the specific detection conditions for C1283 and a compatible post-repair scan.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-31",
+      "status": "Chart reviewed · fitted equipment unconfirmed",
+      "url": "https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/A%20L%20L%20%20Diagnostic%20Trouble%20Codes%20%28%20DTC%20%29/Testing%20and%20Inspection/C%20Code%20Charts/C1283/Verification%20of%20Vehicle%20Repair/"
+    },
     "parkDraw": {
       "vehicle": "kia-sorento-2011",
       "title": "Service archive · Sorento battery",
@@ -671,7 +791,7 @@
       "date": "Unknown",
       "revision": "Unknown",
       "accessed": "2026-12-30",
-      "status": "Code index only · diagnostic charts still required",
+      "status": "Code index only · use separate vehicle-specific charts for diagnosis",
       "url": "https://hyundata.net/kia/XM12/2011/80/DTC"
     },
     "shiftDiagram": {

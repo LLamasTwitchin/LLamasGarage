@@ -129,11 +129,26 @@
     kia:[
       ['Reverse physically blocked · C1513 / P0504','shiftLock','Does the brake input in compatible scan data disagree with pedal action?','Have the shop compare the HECU brake input (C1513) with the PCM switch correlation (P0504). Working lamps alone cannot clear both paths. Preserve the tracker splice history separately.','If signals agree, compare interlock command with selector motion and cable travel. Do not force Reverse.','shift brakeChart signals stop','Technician confirms controlled selection, brake lamps and Park retention.'],
       ['Battery drain or jump required','battery','Did a tested, fully charged battery lose charge while parked?','Have a technician review the parked-current record. The matching chart calls for less than 50 mA after 10–20 minutes under its test conditions. Confirm module sleep and prior tracker wiring before attributing the draw to a circuit.','Start with battery condition, connections and charging performance before assuming parasitic draw.','parkDraw hecu engineRecall','Verify stable restarts after the original parking interval.'],
-      ['P0106 · MAP / barometric pressure range or performance','map','Does key-on MAP disagree with independent local pressure after unit correction?','Record both readings and units. Use the matching P0106 chart before any circuit tests or parts decisions.','Keep the original freeze frame and readings. Review the conditions that set the code against the matching P0106 chart.','dtcIndex','Confirm plausible data and monitor results under the original conditions.'],
-      ['C1260 / C1282 / C1283','abs','Do compatible ABS scan results persist after supply checks?','The XM index lists C1260 for the steering angle signal. C1282 concerns the yaw and lateral acceleration sensor electrical circuit, while C1283 concerns its signal. Confirm module and market before testing. Do not infer calibration or replacement.','Record low-voltage history and have the brake system cleared for use.','dtcIndex hecu','Qualified brake service confirms warning and module status.'],
+      ['P0106 · MAP / barometric pressure range or performance','map','Does key-on MAP disagree with independent local pressure after unit correction?','Save both readings and units. The 2.4 L chart does not set a key-on comparison limit here. Check the recorded monitor status separately.','Preserve the freeze frame. Agreement at key-on cannot settle a running pressure fault. Check the recorded monitor status separately.','dtcIndex','Confirm plausible data and monitor results under the original conditions.'],
+      ['C1260 / C1282 / C1283','abs','Do compatible ABS scan results persist after supply checks?','Match the exact returning code. C1260 concerns an abnormal or inconsistent steering angle signal. C1282 concerns missing yaw sensor messages or bus-off. C1283 concerns sustained disagreement between measured and estimated motion. Have brake service confirm the module. No calibration or replacement is established.','Save the low-voltage history. Absence after a supply check alone cannot establish a successful repair. Require professional brake clearance.','angle yawComms yawSignal hecu','Qualified brake service confirms warning and module status.'],
       ['Starts then stalls or pump silent','pump','Is a pump command recorded during the event?','Compare relay output and pump operation using the exact diagram. No jumpers.','Review key authorization, crank signal and module supply history.','engineRecall','Verify the original start condition after recall and safety review.'],
       ["Brake switch mismatch after SC098", "brakeSwitch", "Was an extra switch pigtail documented after previous brake switch work?", "PS252 describes a polarity problem when an older adapter is retained. Request a dealer check of the switch revision and harness. Compare the HECU brake input with the separate PCM correlation check.", "Compare C1513 brake input history and P0504 dual signal correlation separately. A switch code does not establish recall eligibility. Confirm open HECU fire recall status independently.", "stop brakeChart signals hecu", "Require valid brake lamp operation, compatible module data and documented campaign status before release."],
-      ["Shift lock · 4WD label on a FWD vehicle", "shiftLock", "Does the installed automatic selector match the SD452-1 shift-lock circuit?", "The 4WD-labeled supply also serves this shift solenoid. Ask a qualified technician to separate supply, PCM control and mechanical selector checks with matching connector views.", "Confirm the engine, key system and fitted harness before applying any terminal reference. Never bypass the lock or force Reverse.", "shiftDiagram brakeChart hecu", "Confirm safe Park retention, brake-dependent release and selector movement without force."]
+      ["Shift lock · 4WD label on a FWD vehicle", "shiftLock", "Does the installed automatic selector match the SD452-1 shift-lock circuit?", "The 4WD-labeled supply also serves this shift solenoid. Ask a qualified technician to separate supply, PCM control and mechanical selector checks with matching connector views.", "Confirm the engine, key system and fitted harness before applying any terminal reference. Never bypass the lock or force Reverse.", "shiftDiagram brakeChart hecu", "Confirm safe Park retention, brake-dependent release and selector movement without force."],
+      ['P0106 · monitor status','map',
+        'After related MAP and throttle faults were addressed, does a completed monitor report show P0106 as history only? Choose Unknown for incomplete readiness or an unclear report.',
+        'Ask the technician to review prior repairs and intermittent sensor or controller connections. History alone cannot identify a failed sensor.',
+        'If the report explicitly says present, follow the full current-fault procedure. The controller compares measured and calculated pressure with the monitor enabled. Only review waveform results if the technician reached that step.',
+        'mapMonitor mapStrategy mapVerify','After service, confirm completed readiness and check for a present fault again.'],
+      ['P0106 · pressure and throttle response','map',
+        'At component inspection, did the technician report a normal warm-engine comparison of MAP and throttle position signals? Choose Unknown without a matching waveform report.',
+        'The chart directs attention to connector condition and contact quality. Ask the shop to document the inspection and verify the repair.',
+        'The chart calls for a technician to compare operation with a known-good MAP sensor. Require the comparison to correct the problem before attributing it to that sensor.',
+        'mapResponse mapVerify','Have the shop recheck readiness and fault status. A present fault requires further diagnosis.'],
+      ['Stability control · post-repair scan','abs',
+        'After professional repair for C1260, C1282 or C1283 and a check under the specific detection conditions, did the scan show any codes? Choose Unknown if the check was incomplete.',
+        'Return to the chart for each code present. Do not infer that the previous sensor or repair caused a different code.',
+        'The charts accept operation at the time of the completed check. This does not rule out an intermittent fault or establish roadworthiness.',
+        'angleVerify yawCommsVerify yawSignalVerify hecu','Require a qualified brake and stability control assessment. Do not attempt a road test from this guide.']
     ],
     chevy:[
       ['Stuck in reverse · cable end','cable','Is there a known mismatch between lever, range data and transmission position?','Secure the vehicle. Technician inspects cable retention, bushing and adjustment before internal transmission diagnosis.','Review mechanical selector resistance and range data with the 6T45 application procedure.','gear','Verify every range and Park retention under controlled conditions.'],
@@ -230,6 +245,10 @@
     "kia-sorento-2011": {
       "case-1": {"title":"Reverse physically blocked · C1513 / P0504","part":"shiftLock","yes":["brakeChart","signals"],"no":[]},
       "case-2": {"title":"Battery drain or jump required","part":"battery","yes":["parkDraw"],"no":[]},
+      "case-4": {"title":"C1260 / C1282 / C1283","part":"abs","yes":["angle","yawComms","yawSignal"],"no":[]},
+      "case-8": {"title":"P0106 · monitor status","part":"map","yes":["mapMonitor"],"no":["mapMonitor","mapStrategy"]},
+      "case-9": {"title":"P0106 · pressure and throttle response","part":"map","yes":["mapResponse","mapVerify"],"no":["mapResponse","mapVerify"]},
+      "case-10": {"title":"Stability control · post-repair scan","part":"abs","yes":["angleVerify","yawCommsVerify","yawSignalVerify"],"no":["angleVerify","yawCommsVerify","yawSignalVerify"]},
       "case-6": {
         "title": "Brake switch mismatch after SC098",
         "part": "brakeSwitch",
@@ -304,7 +323,7 @@
   const followUps={
     'mazda-b4000-1994':{1:[3,8],2:[9,0],3:[9,8],5:[0,11],8:[0,10]},
     'jeep-grand-cherokee-2004':{1:[6,0],2:[7,7]},
-    'kia-sorento-2011':{1:[6,7]},
+    'kia-sorento-2011':{1:[6,7],3:[8,8],4:[10,10],8:[0,9]},
     'chevy-equinox-2012':{4:[6,0]},
     'dodge-grand-caravan-2012':{4:[6,6]}
   };

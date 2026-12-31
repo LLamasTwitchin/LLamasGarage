@@ -97,10 +97,10 @@ for(const id of Object.keys(setups)){
     }
   }
 }
-assert.deepEqual(counts,{conditional:40,missing:38,conflict:2});
+assert.deepEqual(counts,{conditional:47,missing:37,conflict:2});
 assert.equal(catalog('kia-sorento-2011').cases[2].evidence.yes.status,'missing');
 assert.equal(catalog('mazda-b4000-1994').cases[8].evidence.no.status,'conflict');
-console.log('Answer evidence checks passed across 40 cases');
+console.log('Answer evidence checks passed across 43 cases');
 
 const cases52={
   "mazda-b4000-1994": {
@@ -195,6 +195,34 @@ for(const c of sorento.cases.filter(c=>c.refs.includes('dtcIndex'))){
   for(const answer of ['yes','no']){
     assert.equal(c.evidence[answer].status,'missing');
     assert.deepEqual(c.evidence[answer].sections,[]);
+  }
+}
+assert.equal(mapCase.question,'Does key-on MAP disagree with independent local pressure after unit correction?');
+assert.deepEqual(mapCase.next,{yes:'case-8',no:'case-8'});
+const [status,response,retest]=sorento.cases.slice(7);
+assert.deepEqual(status.next,{yes:null,no:response.id});
+assert.equal(retest.id,'case-10');
+assert.match(status.question,/completed monitor.*Unknown/);
+assert.match(response.question,/technician.*warm-engine.*waveform/);
+assert.equal(sorento.cases[3].evidence.no.status,'missing');
+for(const [row,answer,refs] of [
+  [status,'yes',['mapMonitor']],[status,'no',['mapMonitor','mapStrategy']],
+  [response,'yes',['mapResponse','mapVerify']],[response,'no',['mapResponse','mapVerify']],
+  [sorento.cases[3],'yes',['angle','yawComms','yawSignal']],
+  [retest,'yes',['angleVerify','yawCommsVerify','yawSignalVerify']],
+  [retest,'no',['angleVerify','yawCommsVerify','yawSignalVerify']]
+]){
+  assert.deepEqual(row.evidence[answer].sections.map(s=>s.ref),refs);
+  for(const key of refs){
+    const s=sorento.sources[key];
+    assert.equal(s.vehicle,sorento.id);
+    assert(s.url.includes('/Kia/2011/Sorento%202WD%20L4-2.4L/'));
+    assert(s.url.includes('/'+s.title.split(' · ')[1].split(' ')[1]+'/'));
+    for(const wrong of [undefined,sorento.sources.dtcIndex,{...s,url:s.url.replace('L4-2.4L','V6-3.5L')}]){
+      const bad=diagnosticEvidence(sorento.id,row,answer,{...sorento.sources,[key]:wrong});
+      assert.equal(bad.status,'incomplete');
+      assert.deepEqual(bad.sections,[]);
+    }
   }
 }
 const archived=catalog('mazda-b4000-1994');

@@ -73,7 +73,8 @@ async function review(){
     const exported=JSON.parse(txt);
     assert.equal(exported.vehicle,kia);assert.equal(exported.counts.terminals,4);
     assert.equal(exported.counts.total,exported.components.length);
-    assert.equal(exported.branchIndex.length,14);
+    assert.equal(exported.branchIndex.length,20);
+    assert.equal(exported.branchIndex.filter(b=>b.caseId==='case-8'&&b.status==='conditional').length,2);
     assert(exported.branchIndex.every(row=>row.vehicle===kia&&!row.verified));
     assert.equal(exported.measurements.length,1);
     assert.equal(exported.measurements[0].recorded,106.3);

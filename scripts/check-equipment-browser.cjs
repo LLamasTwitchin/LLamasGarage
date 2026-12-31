@@ -145,8 +145,29 @@ server.listen(0,'127.0.0.1',async()=>{
       await limit.waitFor();
       assert.match(await limit.innerText(),/2011 Sorento 2\.4 L index lists code names only/);
       assert.equal(await p.locator(panel+' .ws-branch-evidence[data-support=missing]').count(),2);
+      if(panel==='#ws-info')await p.click('[data-act=answer][data-value=yes]');
+      await p.locator(panel+' [data-follow="case-8"]:visible').first().click();
+      assert.match(await p.innerText(panel),/completed monitor report/);
+      assert.equal(await p.locator(panel+' .ws-code-limit').count(),0);
+      if(panel==='#ws-info'){
+        await p.click('[data-act=answer][data-value=unknown]');
+        assert.equal(await p.locator('[data-follow="case-9"]:visible').count(),0);
+        await p.click('[data-act=answer][data-value=yes]');
+        assert.equal(await p.locator('[data-follow="case-9"]:visible').count(),0);
+        await p.click('[data-act=answer][data-value=no]');
+      }
+      await p.locator(panel+' [data-follow="case-9"]:visible').first().click();
+      assert.match(await p.innerText(panel),/warm-engine comparison/);
+      assert.equal(await p.locator(panel+' .ws-branch-evidence[data-support=conditional]').count(),2);
+      assert((await p.locator(panel+' .ws-branch-evidence a').first().getAttribute('href')).includes('P0106/Component%20Inspection/'));
     };
     await checkMap('#ws-info');
+    await p.selectOption('#ws-case','case-4');
+    await p.click('[data-act=answer][data-value=yes]');
+    assert.match(await p.innerText('#ws-info'),/C1282.*bus-off.*C1283/);
+    await p.click('[data-follow="case-10"]');
+    await p.click('[data-act=answer][data-value=no]');
+    assert.equal(await p.locator('.ws-branch-evidence:visible a').count(),3);
     await p.selectOption('#ws-case','case-2');
     assert.equal(await p.locator('#ws-info .ws-code-limit').count(),0);
     await open(jeep);
