@@ -13,6 +13,7 @@
   // Specific reference-to-identity matches in the original workshop. A shared
   // reference (e.g. a safety note or a fuse chart) cannot grade every linked part.
   const matches={
+    ford:{v8:/^(engine|coil-[1-8])$/,wheel:/^(front|rear)-(left|right)-[1-6]-nut$/},
     mazda:{
       joint:/^(shaft|joint|bearing|joint-bolt-[1-4]|yoke-nut)$/,temp:/^ect$/,head:/^head(-b)?$/,
       fuel:/^(tank|pump|fuelRelay|injectors)$/,control:/^pcm$/,rear:/^rear-(left|right)-damper$/
@@ -34,6 +35,7 @@
   // Service sections explicitly scoped to a particular operation. A numeric
   // specification, matching mesh or access warning does not prove a procedure.
   const procedures={
+    ford:{lug:'wheel'},
     mazda:{joint:'joint',yoke:'joint',ect:'temp'},
     jeep:{rail:'bolt',guidePin:'frontBrake'},
     kia:{mount:'mount',sub:'mount',drain:'oil',filter:'oil',guidePin:'frontBrake'},
@@ -49,6 +51,7 @@
     ['heaterCore','Heater core'],['steeringShaft','Steering shaft'],['harness','Wiring harness']
   ];
   const equipmentFields={
+    ford:{bed:'Bed length and style',wheelbase:'Wheelbase and units',wheels:'Lug count and wheel hardware',axle:'Rear axle tag',transmission:'Transmission label',build:'Build month and market',trim:'Trim and package',panel:'Fuse cover revision'},
     mazda:{axle:'Rear axle ID',ratio:'Axle ratio',differential:'Differential type',brakes:'Rear drum size and units',transmission:'Transmission',shaft:'Driveshaft sections',center:'Center support bearing'},
     jeep:{engine:'Engine code',emissions:'Emissions package',calipers:'Front caliper type',transfer:'Transfer case',pcm:'PCM part number',build:'Build month'},
     kia:{build:'Build month',engine:'Engine and injection type',drive:'Drive type',brakes:'Brake equipment',interlock:'Interlock connector',campaign:'Campaign applicability'},

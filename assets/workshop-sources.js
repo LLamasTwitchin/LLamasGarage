@@ -2,6 +2,66 @@
 (function(root){
   const records={
   "mazda": {
+    "starterChart": {
+      "vehicle": "mazda-b4000-1994",
+      "title": "Service archive · B4000 starter motor",
+      "section": "Symptom Related Diagnostic Procedures · Starter Does Not Crank, both relay states",
+      "scope": "1994 B4000 2WD 4.0 OHV. A technician must establish relay operation and identify the fitted transmission. Never bridge a starter or interlock.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-31",
+      "status": "Archive reviewed · installed equipment unconfirmed",
+      "url": "https://workshop-manuals.com/mazda/b4000_2wd/v6-4.0l_ohv/starting_and_charging/starting_system/starter_motor/component_information/testing_and_inspection/symptom_related_diagnostic_procedures/"
+    },
+    "interlockStudy": {
+      "vehicle": "mazda-b4000-1994",
+      "title": "Service archive · B4000 starter interlock",
+      "section": "Fig. 25 · typical interlock diagram",
+      "scope": "1994 B4000 2WD 4.0 OHV. Illustrates start permission only. The diagram cannot identify the installed switch or wiring.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-31",
+      "status": "Archive reviewed · installed equipment unconfirmed",
+      "url": "https://workshop-manuals.com/mazda/b4000_2wd/v6-4.0l_ohv/starting_and_charging/starting_system/starter_motor/component_information/testing_and_inspection/symptom_related_diagnostic_procedures/page_5298/"
+    },
+    "crankChart": {
+      "vehicle": "mazda-b4000-1994",
+      "title": "Service archive · B4000 normal crank, no start",
+      "section": "Symptom Charts · entry conditions and Test 1",
+      "scope": "1994 B4000 2WD 4.0 OHV. Requires normal cranking, normal battery and fuel present. A preceding stall has its own chart. No diode test.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-31",
+      "status": "Archive reviewed · installed equipment unconfirmed",
+      "url": "https://charm.li/Mazda/1994/B4000%202WD%20V6-4.0L%20OHV/Repair%20and%20Diagnosis/Powertrain%20Management/Computers%20and%20Control%20Systems/Testing%20and%20Inspection/Symptom%20Related%20Diagnostic%20Procedures/Symptom%20Charts/"
+    },
+    "panelMap": {
+      "vehicle": "mazda-b4000-1994",
+      "title": "Service archive · B4000 power distribution box",
+      "section": "Fuse locations · engine compartment illustration, sheet 1",
+      "scope": "1994 B4000 2WD 4.0 OHV. Component locator only. No PCM power diode, cavity or relay assignment established.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-31",
+      "status": "Archive reviewed · installed equipment unconfirmed",
+      "url": "https://workshop-manuals.com/mazda/b4000_2wd/v6-4.0l_ohv/starting_and_charging/power_and_ground_distribution/fuse/component_information/locations/"
+    },
+    "panelSide": {
+      "vehicle": "mazda-b4000-1994",
+      "title": "Service archive · B4000 main fuse block and relay panel",
+      "section": "Relay Box · Locations",
+      "scope": "1994 B4000 2WD 4.0 OHV. Left side of engine compartment. Exact position and internal layout remain open.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-31",
+      "status": "Archive reviewed · installed equipment unconfirmed",
+      "url": "https://workshop-manuals.com/mazda/b4000_2wd/v6-4.0l_ohv/starting_and_charging/power_and_ground_distribution/relay_box/component_information/locations/"
+    },
     "pressureHold": {
       "vehicle": "mazda-b4000-1994",
       "title": "Service archive · B4000 fuel pressure retention",
@@ -47,6 +107,54 @@
         }
       ],
       "research": "Identify the fitted cluster and any wiring repairs before mapping terminals."
+    },
+    "turnCircuit": {
+      "vehicle": "mazda-b4000-1994",
+      "title": "Workshop Manuals · B4000 turn and hazard switch",
+      "section": "Hazard warning lamps · diagram 20 of 21 · turn flasher and rear lamps",
+      "scope": "1994 B4000 2WD 4.0 OHV. Read both sheets together. The switch feeds separate lamp branches. This diagram does not diagnose the switch or identify the installed pigtail.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-30",
+      "status": "Archived diagram reviewed · installed wiring unconfirmed",
+      "url": "https://workshop-manuals.com/mazda/b4000_2wd/v6-4.0l_ohv/lighting_and_horns/hazard_warning_lamps/component_information/diagrams/diagram_information_and_instructions/page_6596/"
+    },
+    "turnLamp": {
+      "vehicle": "mazda-b4000-1994",
+      "title": "Workshop Manuals · B4000 right front park/turn lamp",
+      "section": "Hazard warning lamps · diagram 21 of 21 · RH front lamp, bulb table and hazard flasher",
+      "scope": "1994 B4000 2WD 4.0 OHV. The bulb table distinguishes the front and rear positions. Match the installed socket and bulb markings. No wire color or terminal assignment is confirmed for this truck.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-30",
+      "status": "Archived diagram reviewed · actual bulb and socket unconfirmed",
+      "url": "https://workshop-manuals.com/mazda/b4000_2wd/v6-4.0l_ohv/lighting_and_horns/hazard_warning_lamps/component_information/diagrams/diagram_information_and_instructions/page_6597/"
+    },
+    "clusterEntry": {
+      "vehicle": "mazda-b4000-1994",
+      "title": "Workshop Manuals · B4000 fuel pointer and cluster",
+      "section": "Fig. 12 · sheet 1 of 7 · steps 1–3",
+      "scope": "1994 B4000 2WD 4.0 OHV. The other instruments enter this test only if the fuel pointer did not move at key-on. The chart does not identify a shared fault.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-30",
+      "status": "Archived flowchart reviewed · cluster variant unconfirmed",
+      "url": "https://workshop-manuals.com/mazda/b4000_2wd/v6-4.0l_ohv/instrument_panel_gauges_and_warning_indicators/fuel_gauge/component_information/testing_and_inspection/"
+    },
+    "clusterSupply": {
+      "vehicle": "mazda-b4000-1994",
+      "title": "Workshop Manuals · B4000 cluster feed and ground",
+      "section": "Fig. 12 · sheet 2 of 7 · steps 4–6",
+      "scope": "1994 B4000 2WD 4.0 OHV. Fuel indication branch only. Standard and sport connector drawings differ. Match the cluster and original diagram before service. No cavity or ground location assigned.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2026-12-30",
+      "status": "Archived flowchart reviewed · full harness routing unconfirmed",
+      "url": "https://workshop-manuals.com/mazda/b4000_2wd/v6-4.0l_ohv/instrument_panel_gauges_and_warning_indicators/fuel_gauge/component_information/testing_and_inspection/page_6191/"
     },
     "tempChart": {
       "vehicle": "mazda-b4000-1994",
@@ -180,30 +288,57 @@
     },
     "rearBrake": {
       "title": "MazdaPartsNow · 1994 B4000 rear brakes",
-      "section": "Rear suspension / Brake components · 1, 4, 5 and wheel cylinder listings",
+      "section": "Rear Suspension – Brake Components · 1, 4, 5 and unnumbered wheel cylinder",
       "scope": "1994 4.0 L V6 · identify drum and backing plate before using any listing.",
       "grade": "C",
       "date": "Unknown",
-      "accessed": "2026-12-28",
+      "accessed": "2026-12-31",
       "url": "https://www.mazdapartsnow.com/parts-list/1994-mazda-b4000/brakes/rear-brakes",
       "research": "Resolve 9 vs 10 inch brake application against the vehicle. Confirm bearing and seal fit separately.",
       "parts": [
         {
+          "diagram": 1,
           "number": "ZZM1-26-251A",
-          "description": "Drum · 10 in brakes only",
-          "component": "rear-left-drum"
+          "description": "Drum · 10 in brake candidate only",
+          "component": "rear-left-drum",
+          "related": [
+            "rear-right-drum"
+          ],
+          "verified": false
         },
         {
+          "diagram": 4,
           "number": "1F70-26-151",
-          "description": "Axle bearing · compare rear axle ref 5",
-          "component": "rearAxle"
+          "description": "Axle bearing · also rear axle callout 5",
+          "component": "axle-bearing-left",
+          "related": [
+            "axle-bearing-right"
+          ],
+          "verified": false
         },
         {
+          "diagram": 5,
           "number": "ZZL2-26-157",
-          "description": "Bearing seal · compare rear axle ref 6",
-          "component": "rearAxle"
+          "description": "Axle seal · also rear axle callout 6",
+          "component": "axle-seal-left",
+          "related": [
+            "axle-seal-right"
+          ],
+          "verified": false
+        },
+        {
+          "number": "ZZM026610B",
+          "description": "Wheel cylinder · 9 in brake candidate only. No diagram number given.",
+          "component": "rear-left-wheel-cylinder",
+          "related": [
+            "rear-right-wheel-cylinder"
+          ],
+          "verified": false
         }
-      ]
+      ],
+      "vehicle": "mazda-b4000-1994",
+      "revision": "Unknown",
+      "status": "Catalog comparison · installed brake size unconfirmed"
     },
     "layout": {
       "title": "KBB · Cab Plus body dimensions",
@@ -247,8 +382,21 @@
     },
     "rear": {
       "title": "Mazda parts catalog · rear suspension",
-      "section": "Leaf and damper listing",
-      "scope": "Cab Plus • check load rating",
+      "vehicle": "mazda-b4000-1994",
+      "section": "Rear suspension · leaf 2, eye bushings 9, shackle 12, plate 14, shock 16",
+      "revision": "Unknown",
+      "accessed": "2026-12-31",
+      "status": "Catalog candidates · installed spring and axle unconfirmed",
+      "research": "The combined catalog repeats numbers across diagrams. Confirm the spring code, axle and load package. Callout 13 lists 1F20-28-160 without enough evidence to assign a particular pivot. Brackets 10 and 11 and the spring sleeve still need review.",
+      "parts": [
+        {"diagram":2,"number":"1F22-28-010","description":"Leaf spring · check spring code and load package","component":"rear-left-leaf","related":["rear-right-leaf"],"verified":false},
+        {"diagram":9,"number":"ZZM0-28-330","description":"Front spring bushing · confirm eye and sleeve","component":"rear-left-bushing-front","related":["rear-right-bushing-front"],"verified":false},
+        {"diagram":9,"number":"ZZL0-28-330","description":"Rear spring bushing · confirm eye and sleeve","component":"rear-left-bushing-rear","related":["rear-right-bushing-rear"],"verified":false},
+        {"diagram":12,"number":"ZZM0-28-144","description":"Spring shackle · either side","component":"rear-left-shackle","related":["rear-right-shackle"],"verified":false},
+        {"diagram":14,"number":"ZZM0-28-085","description":"Spring plate · verify axle and clamp package","component":"rear-left-plate","related":["rear-right-plate"],"verified":false},
+        {"diagram":16,"number":"1F74-28-700A","description":"Rear shock · 2WD Cab Plus, left or right","component":"rear-left-damper","related":["rear-right-damper"],"verified":false}
+      ],
+      "scope": "1994 B4000 2WD 4.0 L Cab Plus. Exclude 4WD dampers. Check spring and axle tags before selecting parts.",
       "grade": "C",
       "date": "Unknown",
       "url": "https://www.mazdapartsnow.com/parts-list/1994-mazda-b4000/suspension/rear-suspension-components"
@@ -527,14 +675,15 @@
       "url": "https://hyundata.net/kia/XM12/2011/80/DTC"
     },
     "shiftDiagram": {
+      "vehicle": "kia-sorento-2011",
       "title": "Service archive · Sorento shift and key lock",
       "section": "SD452-1 and SD452-2 · solenoid branch and connector views",
       "scope": "2011 XM 2WD 2.4 L automatic. Confirm exact connector view, engine, production and key system. No jumper or back-probe instructions.",
       "grade": "B",
       "date": "Unknown",
       "revision": "Unknown",
-      "accessed": "2026-12-29",
-      "status": "Chart reviewed · installed equipment unconfirmed",
+      "accessed": "2026-12-31",
+      "status": "Both sheets reviewed · connector orientation unconfirmed",
       "url": "https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/Transmission%20and%20Drivetrain/Automatic%20Transmission%2FTransaxle/Shift%20Interlock/Diagrams/Electrical%20Diagrams/",
       "claims": [
         {
@@ -564,7 +713,7 @@
           "cavity": "11",
           "key": "F06:11",
           "component": "shiftLock",
-          "description": "F06 cavity 11 · shift solenoid supply, W/B on SD452-1.",
+          "description": "F06 cavity 11 · shift solenoid supply, W/B on SD452-1. The F06 drawing on SD452-2 labels the housing KET_090II_11F_W. Confirm the fitted face before interpreting the drawing.",
           "verified": false
         },
         {
@@ -575,7 +724,7 @@
           "cavity": "10",
           "key": "F06:10",
           "component": "shiftLock",
-          "description": "F06 cavity 10 · shift solenoid control, O/B on SD452-1.",
+          "description": "F06 cavity 10 · shift solenoid control, O/B on SD452-1. SD452-2 shows 10 adjacent to 11. Do not infer a viewing direction on the vehicle.",
           "verified": false
         },
         {
@@ -590,7 +739,7 @@
           "verified": false
         }
       ],
-      "research": "Confirm the engine-specific PCM connector and key option. A fuse label does not establish drivetrain."
+      "research": "SD452-1 separates the F06 shift solenoid from the Park switch and key solenoid. SD452-2 shows alternative CHG-A and CLG-A controller connectors. Match engine code, key option, connector face and production before tracing. A fuse label does not establish drivetrain."
     },
     "brakeChart": {
       "title": "Service archive · Sorento C1513",
@@ -1087,6 +1236,104 @@
       "grade": "B",
       "date": "Unknown",
       "url": "https://charm.li/Dodge%20and%20Ram/2012/Grand%20Caravan%20V6-3.6L/Repair%20and%20Diagnosis/Starting%20and%20Charging/Starting%20System/Testing%20and%20Inspection/Component%20Tests%20and%20General%20Diagnostics/"
+    }
+  },
+  "ford": {
+    "layout": {
+      "vehicle": "ford-f150-2005",
+      "title": "Ford · 2005 F-150 US sales catalog",
+      "section": "Exterior D–N, tire availability and mechanical options",
+      "scope": "2005 F-150 Regular Cab 4x2 4.6L V8. 6.5 ft Styleside drawing. P255/65R17 is a 4.6L 4x2 example. Rear overhang modeled at 48.3 in to close rounded 36.9 and 48.4 in overhangs to 211.2 in. The 4-speed automatic is illustrative.",
+      "grade": "A",
+      "date": "Unknown",
+      "revision": "US catalog · edition unknown",
+      "accessed": "2026-12-31",
+      "status": "Reference only · installed equipment unconfirmed",
+      "url": "https://www.auto-brochures.com/makes/Ford/F-150/Ford_US%20F-150_2005.pdf#page=17"
+    },
+    "span": {
+      "vehicle": "ford-f150-2005",
+      "title": "Ford · 2005 F-150 US Owner’s Guide",
+      "section": "Regular Cab dimensions · pp. 293–294",
+      "scope": "2005 F-150 Regular Cab 4x2 4.6L V8. 6.5 ft Styleside reference only. Excludes the longer 8 ft Styleside.",
+      "grade": "A",
+      "date": "Unknown",
+      "revision": "05f12og4e",
+      "accessed": "2026-12-31",
+      "status": "Reference only · installed equipment unconfirmed",
+      "url": "https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/05f12og4e.pdf#page=293",
+      "claims": [
+        {
+          "kind": "dimension",
+          "key": "wheelbase",
+          "field": "location",
+          "component": "rearAxle",
+          "parameter": "bodyIn.wheelbase",
+          "binds": true,
+          "authenticates": false,
+          "vehicle": "ford-f150-2005",
+          "requires": [
+            "Regular Cab",
+            "RWD",
+            "Drawing only: 6.5 ft Styleside"
+          ],
+          "value": 126,
+          "unit": "in",
+          "from": "Front axle centerline",
+          "to": "Rear axle centerline",
+          "numericalToleranceIn": 0.05,
+          "verified": false,
+          "description": "The guide gives 126 in for the 6.5 ft box and 144.5 in for the 8 ft box. Only the example drawing is checked. Confirm bed style and wheelbase independently."
+        }
+      ]
+    },
+    "v8": {
+      "vehicle": "ford-f150-2005",
+      "title": "Ford · 2005 F-150 US Owner’s Guide",
+      "section": "Engine data · p. 293, 4.6L column",
+      "scope": "2005 F-150 Regular Cab 4x2 4.6L V8. Coil-on-plug ignition. Graphical positions do not identify cylinder numbering or wiring.",
+      "grade": "A",
+      "date": "Unknown",
+      "revision": "05f12og4e",
+      "accessed": "2026-12-31",
+      "status": "Reference only · installed equipment unconfirmed",
+      "url": "https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/05f12og4e.pdf#page=293"
+    },
+    "wheel": {
+      "vehicle": "ford-f150-2005",
+      "title": "Ford · 2005 F-150 US Owner’s Guide",
+      "section": "Changing the tire · step 11, torque table and mounting warnings, pp. 159–161",
+      "scope": "2005 F-150 Regular Cab 4x2 4.6L V8. Match six or seven lugs and the actual fasteners first. Only the M14 × 2.0 row with clean, rust-free threads and Ford-recommended hardware applies. Never work under a jack alone.",
+      "grade": "A",
+      "date": "Unknown",
+      "revision": "05f12og4e",
+      "accessed": "2026-12-31",
+      "status": "Reference only · installed equipment unconfirmed",
+      "url": "https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/05f12og4e.pdf#page=159"
+    },
+    "chargeMessage": {
+      "vehicle": "ford-f150-2005",
+      "title": "Ford · 2005 F-150 US Owner’s Guide",
+      "section": "Message center · Check charging system, p. 78",
+      "scope": "2005 F-150 Regular Cab 4x2 4.6L V8. Only if equipped with this message center. No alternator diagnosis or test voltage.",
+      "grade": "A",
+      "date": "Unknown",
+      "revision": "05f12og4e",
+      "accessed": "2026-12-31",
+      "status": "Reference only · installed equipment unconfirmed",
+      "url": "https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/05f12og4e.pdf#page=78"
+    },
+    "theftLight": {
+      "vehicle": "ford-f150-2005",
+      "title": "Ford · 2005 F-150 US Owner’s Guide",
+      "section": "SecuriLock theft indicator · p. 95",
+      "scope": "2005 F-150 Regular Cab 4x2 4.6L V8. Only with SecuriLock. Compare ON with OFF/LOCK. No key programming or immobilizer bypass.",
+      "grade": "A",
+      "date": "Unknown",
+      "revision": "05f12og4e",
+      "accessed": "2026-12-31",
+      "status": "Reference only · installed equipment unconfirmed",
+      "url": "https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/05f12og4e.pdf#page=95"
     }
   },
   "general": {

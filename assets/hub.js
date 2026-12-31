@@ -33,6 +33,7 @@ const vehicles=[
  ['2004 · Jeep','Grand Cherokee','Window checklist','jeep-grand-cherokee-2004','jeep','Window checks · Case log'],
  ['1994 · Mazda','B4000','Case log','mazda-b4000-1994','mazda','Cab Plus · 4.0L V6 · RWD'],
  ['2012 · Chevy','Equinox','Case log','chevy-equinox-2012','chevy','Case log · Troubleshooting'],
+ ['2005 · Ford','F-150','Regular Cab','ford-f150-2005','ford','4.6L V8 · RWD · Regular Cab','F150'],
  ['2011 · Kia','Sorento','Shift lock','kia-sorento-2011','kia','Shift lock · Case log']
 ];
 const data={
@@ -130,7 +131,7 @@ function render(){
    const captions={vehicles:'Vehicle guides',bench:'Quick references',shop:'Tools & apps'};
    section.innerHTML='<h2>'+icon(group)+'<span class="caps">'+group+'</span><small>'+captions[group]+'</small></h2><div class="cards"></div>';
    const cards=section.lastChild;
-   for(const r of rows.slice(0,filtered?rows.length:{vehicles:5,bench:4,shop:7}[group]))cards.append(card(group,r));
+   for(const r of rows.slice(0,filtered?rows.length:{vehicles:vehicles.length,bench:4,shop:7}[group]))cards.append(card(group,r));
    if(!filtered&&group==='shop')cards.insertAdjacentHTML('beforeend','<article class="card more"><span class="tag">More</span><button class="title" data-all>View all projects '+icon('arrow')+'</button><span class="description">Guides, converters, notes & more</span></article>');
    sections.append(section);
  }

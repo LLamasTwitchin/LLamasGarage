@@ -1,4 +1,4 @@
-/* Procedural coachwork for the five vehicle profiles.
+/* Procedural coachwork for the vehicle profiles.
    Frame: Three.js Y-up, nose -Z, driver -X. The viewer root scale stays
    (1.16, 0.73, 1). Local X is world/1.16, local Y is world/0.73, local Z is world.
    lx/ly/lz convert real inches into that pre-scale space.
@@ -101,6 +101,7 @@
   // Each station runs from the front bumper (0) to the tail (1).
   // The roof stations, window openings, and sheet-metal curvature are artistic fits.
   const shapes={
+    ford:{cowl:.285,roof:.391,end:.563,back:.59,hood:.638,belt:.697,sill:.193,roofWidth:.853,panes:[.525],spokes:6},
     mazda:{cowl:.266,roof:.367,end:.551,back:.587,hood:.588,belt:.65,sill:.186,roofWidth:.821,panes:[.481],spokes:8},
     dodge:{cowl:.188,roof:.35,end:.907,back:.981,hood:.515,belt:.623,sill:.124,roofWidth:.857,panes:[.465,.701],spokes:5},
     jeep:{cowl:.264,roof:.392,end:.87,back:.973,hood:.55,belt:.62,sill:.183,roofWidth:.828,panes:[.53,.748],spokes:5},
@@ -165,7 +166,7 @@
 
   function build({THREE:T,profile,materials:M}){
     const make=profile.id.split('-')[0],shape=shapes[make];
-    const truck=make==='mazda',van=make==='dodge',jeep=make==='jeep',chevy=make==='chevy',kia=make==='kia';
+    const ford=make==='ford',truck=ford||make==='mazda',van=make==='dodge',jeep=make==='jeep',chevy=make==='chevy',kia=make==='kia';
     const {roof,cowl,end,back,hood,belt,sill,roofWidth,panes}=shape;
     const spec=profile.model.bodyIn||vanBody;
     const L=stage(spec.length),H=stage(spec.height),W=stage(spec.width)/2;
@@ -225,7 +226,7 @@
       badge.position.set(...position);badge.rotation.y=rotation;
       body.add(badge);
     }
-    if(truck)for(const s of [-1,1])lettering('B4000',side(s,.223,.562,.016),.143,.038,s*PI/2);
+    if(truck)for(const s of [-1,1])lettering(ford?'F-150':'B4000',side(s,.223,.562,.016),.143,.038,s*PI/2);
     if(jeep)lettering('Jeep',[0,Y(hood+.003),Z(0)-.013],.146,.041,PI);
     // Separate panel spans meet the wheel openings at their vertical tangents.
     const segments=[0,...stations.flatMap(t=>[t-arch/L,t+arch/L]),1];
@@ -283,8 +284,13 @@
       }
     }
     // Dark wheel wells, rocker returns, fluted cargo box and tailgate.
-    block(black,P(0,sill+.055,.508),W*1.47,H*.156,L*.924);
-    for(const t of stations)block(black,P(0,.28,t),W*1.51,H*.26,arch*2.12);
+    if(ford){
+      block(black,P(0,.339,(cowl+back)/2),W*1.72,.056,L*(back-cowl));
+      for(const s of [-1,1])for(const t of stations)block(black,P(s*.76,.39,t),.185,.047,arch*1.84);
+    }else{
+      block(black,P(0,sill+.055,.508),W*1.47,H*.156,L*.924);
+      for(const t of stations)block(black,P(0,.28,t),W*1.51,H*.26,arch*2.12);
+    }
     if(truck){
       const floor=spec.bedFloorIn/spec.height;
       block(trim,P(0,floor-.02,(bed+1)/2),W*1.78,H*.04,L*(1-bed));
@@ -427,7 +433,7 @@
         }
       }
       if(front){
-        const gw=truck?.553:jeep?.541:kia?.532:.561;
+        const gw=ford?.608:truck?.553:jeep?.541:kia?.532:.561;
         const low=bumper+.012,high=hood-.019;
         const grille=(x,v,d=0)=>tip(x*gw*(1-(van?.185:jeep?.017:.093)*(1-v)),
           lerp(low,high,v)+(kia?.021*(1-2*v)*Math.exp(-((x*3)**2)):0),.019+d);
@@ -445,6 +451,7 @@
         }else{
           for(let j=1;j<(truck?4:8);j++)bead(truck?satin:trim,truck?.009:.005,
             u=>grille(u*2-1,j/(truck?4:8),.004),22);
+          if(ford)bead(bright,.028,u=>grille(u*2-1,.51,.023),24);
           if(van||chevy){
             bead(chevy?paint:bright,chevy?.032:.02,u=>grille(u*2-1,.505,.026),24);
             if(van)bead(bright,.024,u=>grille(0,u,.028));
@@ -456,7 +463,7 @@
           }else if(!van){
             oval(bright,logo,.098,.034,.014);
             oval(black,[0,logo[1],logo[2]-.007],.092,.03,.012);
-            lettering(truck?'MAZDA':'KIA',[0,logo[1],logo[2]-.021],.148,.035,PI);
+            lettering(ford?'FORD':truck?'MAZDA':'KIA',[0,logo[1],logo[2]-.021],.148,.035,PI);
           }
         }
         const y0=sill+.058,y1=bumper-.044;
@@ -613,13 +620,16 @@
     lathe(wheelFinish,[[.8*half,.34*rim],[1.1*half,.34*rim],[1.13*half,.289*rim],[1.13*half,0]],32);
     ring(satin,half*1.118,.31*rim,.005);
     w.oval(bright,[half*1.139,0,0],.011,.026,.026);
-    for(let j=0;j<5;j++){
-      const p=polar(half*1.15,rim*.224,j/5);
+    // The explorer supplies individually selectable hardware on the Ford.
+    const lugCount=ford?6:5;
+    for(let j=0;j<lugCount;j++){
+      const p=polar(half*1.15,rim*.224,j/lugCount);
       w.oval(black,p,.007,.012,.012);
-      w.add(new T.CylinderGeometry(.007,.009,.017,6).rotateZ(PI/2).translate(p[0]+.005,p[1],p[2]),bright);
+      if(!M.separateLugs)w.add(new T.CylinderGeometry(.007,.009,.017,6).rotateZ(PI/2).translate(p[0]+.005,p[1],p[2]),bright);
     }
     w.finish();
-    return {body,cabin,under,wheel,wheelRadius:R,axles,length:L,width:W*2,height:H};
+    const lugSeats=Array.from({length:lugCount},(_,j)=>polar(half*1.15,rim*.224,j/lugCount));
+    return {body,cabin,under,wheel,lugSeats,wheelRadius:R,axles,length:L,width:W*2,height:H};
   }
   const api={STAGE,SX,SY,GROUND,layout,closes,build,batch,stations,axleSpanInches,boundBody,wheelbaseClaims,heightClaims,scopeIssue};
   rootFactory.VehicleBodies=api;

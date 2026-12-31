@@ -25,12 +25,12 @@
   function build(T,B,profile,cfg,quality='high'){
     const art=new T.Group(),items=new Map(),draw=new Map(),parts=[];
     const {sin,cos,PI}=Math;
-    const truck=cfg.make==='mazda',wj=cfg.make==='jeep',kia=cfg.make==='kia',gm=cfg.make==='chevy',van=cfg.make==='dodge';
+    const truck=cfg.make==='mazda',ford=cfg.make==='ford',pickup=truck||ford,wj=cfg.make==='jeep',kia=cfg.make==='kia',gm=cfg.make==='chevy',van=cfg.make==='dodge';
     const M=(color,metalness=.34,roughness=.46)=>new T.MeshStandardMaterial({color,metalness,roughness,side:T.DoubleSide});
     const iron=M('#4f5961',.6),steel=M('#929da3',.7,.32),chrome=M('#d4d9d9',.83,.23),black=M('#181d20',.04,.67),rubber=M('#282b2e',.07,.75),
       orange=M('#df762e',.43),gold=M('#d59b50',.65),blue=M('#487987'),red=M('#b44230'),ivory=M('#d6d3bb',.08),caseMetal=M('#747976',.45);
     const stock=profile.model.palette||{};
-    const materials={openWheel:!truck,paint:new T.MeshPhysicalMaterial({color:stock.body||'#94999c',metalness:.63,roughness:.24,clearcoat:.5}),
+    const materials={separateLugs:ford,openWheel:!truck,paint:new T.MeshPhysicalMaterial({color:stock.body||'#94999c',metalness:.63,roughness:.24,clearcoat:.5}),
       wheelFinish:M(stock.wheel||'#aab0b7',.64,.3),upholstery:M(stock.interior||'#30383a',.02,.88),seatInsert:M(stock.interior||'#34383c',.01,.7)};
     const shell=B.build({THREE:T,profile:B.boundBody(profile,cfg),materials});
     // The legacy viewer scales the scene root. This viewer uses the uniform
@@ -101,6 +101,7 @@
         const hole=new T.Path();hole.absarc(0,0,rad*.5,0,2*PI,true);outline.holes.push(hole);
         const geom=new T.ExtrudeGeometry(outline,{depth:rad*.93,bevelEnabled:false,curveSegments:14});
         if(axis==='y')geom.rotateX(-PI/2);
+        if(axis==='x')geom.rotateY(sign*PI/2);
         artist(id).add(geom,gold);
         torus(id,steel,offset(0),rad*.84,rad*.14,axis);
         return;
@@ -141,17 +142,17 @@
     // Estimated installation. Align the crank center with the transmission axis
     // and keep the intake below the closed hood on all five bodies.
     add('power','engine',cfg.engine,[xEngine,engineY,zEngine],[0,.245,-.07],
-      (cfg.cross?'Transverse':'Longitudinal')+' installation. Representative crank train, heads and accessory drive. Cylinder indices are visual positions only.',truck?'control':wj?'module':'layout');
+      (cfg.cross?'Transverse':'Longitudinal')+' installation. Representative crank train, heads and accessory drive. Cylinder indices are visual positions only.',ford?'v8':truck?'control':wj?'module':'layout');
     if(cfg.cross)items.get('engine').group.rotation.y=PI/2;
     const n=cfg.cyl/cfg.banks,pitch=wj?.124:cfg.banks===2?.136:.122,depth=n*pitch+.076;
     const centers=Array.from({length:n},(_,j)=>(j-(n-1)/2)*pitch);
     add('engine','block','Cylinder block',zero,[0,0,0],'Carries the cylinders and supports the crankshaft. Deck openings, bore spacing, bank angles and saddles are illustrative.');
     // All dimensions below are illustrative stage-space parameters. The cycle
     // source describes operation only, never dimensions, crank indexing or fit.
-    const angle=van?PI/6:truck?.52:0;
+    const angle=ford?PI/4:van?PI/6:truck?.52:0;
     const vee=cfg.banks===2,offset=vee?.013:0,rodLength=vee?.131:.099,throwR=.027;
     const halfJournal=vee?.026:.013,cheek=.012,deck=vee?.203:.162;
-    const phase=n===4?[0,PI,PI,0]:Array.from({length:n},(_,i)=>2*PI*(i<3?i:5-i)/3);
+    const phase=ford?[0,PI/2,-PI/2,PI]:n===4?[0,PI,PI,0]:Array.from({length:n},(_,i)=>2*PI*(i<3?i:5-i)/3);
     const throws=phase.map((a,j)=>[sin(a)*throwR,cos(a)*throwR,centers[j]]);
     const contour=pts=>new T.Shape(pts.map(([x,y])=>new T.Vector2(x,y)));
     const extrusion=(shape,d)=>new T.ExtrudeGeometry(shape,{depth:d,bevelEnabled:false,curveSegments:Math.max(8,Math.ceil(fine/3))});
@@ -307,7 +308,7 @@
       add(head,'cover'+suffix,'Valve cover',[0,.098,0],[side*.04,.19,0],'Encloses the upper valvetrain.');
       block('cover'+suffix,van||gm?black:iron,zero,.224,.083,depth-.011,.026);
       for(let k=-1;k<=1;k++)block('cover'+suffix,steel,[.052*k,.042,0],.011,.013,depth*.77,.004);
-      if(!wj&&!truck)for(const x of [-.058,.058])cyl(head,iron,[x,.042,0],.017,depth,'z');
+      if(!wj&&!truck)for(const x of (ford?[0]:[-.058,.058]))cyl(head,iron,[x,.042,0],.017,depth,'z');
       for(const [j,z] of centers.entries()){
         const i=j+bank*n+1,idx=String(i);
         pistonStudy(idx,j,side);
@@ -316,7 +317,7 @@
         cyl(id,ivory,zero,.014,.093);cyl(id,steel,[0,-.033,0],.019,.024,'y',6);
         if(!wj&&!truck){
           const coil='coil-'+idx;
-          add(head,coil,'Ignition coil · '+idx,[0,.163,z],[side*.105,.37,0],'Raises ignition voltage for the corresponding plug.',gm?'ign ignTest':'');
+          add(head,coil,'Ignition coil · '+idx,[0,.163,z],[side*.105,.37,0],'Raises ignition voltage for the corresponding plug.',ford?'v8':gm?'ign ignTest':'');
           block(coil,black,zero,.09,.049,.08);cyl(coil,black,[0,-.052,0],.023,.096);
           block(coil,iron,[-.056,.003,0],.06,.025,.042);
           if(gm)bolt(coil,'coil-bolt-'+idx,'Coil retaining bolt · '+idx,[-.068,.019,0],[0,.124,0],'y',
@@ -412,7 +413,7 @@
     if(kia)bolt('mount','mount-bolt','Transaxle bracket through-bolt A',[0,.054,-.079],[0,0,-.231],'z',
       'Retains the transaxle mounting bracket at the isolator. Distinguish the engine-side bracket and subframe hardware.','mount','mount',
       'Professional lifting work. Follow removal steps 1–20 including disconnections, axle separation, subframe support and engine mount work. Step 21 identifies the ground cable before this bolt.',.026);
-    add('power','starter','Starter motor',[tx+.159,.469,tz-.179],[.218,-.17,.08],'Cranks the engine through a pinion. Supply and start request are separate.',van?'start':'');
+    add('power','starter','Starter motor',[tx+.159,.469,tz-.179],[.218,-.17,.08],'Cranks the engine through a pinion. Supply and start request are separate.',van?'start':truck?'starterChart interlockStudy':'');
     cyl('starter',iron,zero,.072,.21,shaft);cyl('starter',steel,[0,.079,0],.042,.13,shaft);
     if(cross){
       add('transmission','cable','Range selector cable',[.035,.186,.131],[-.12,.186,0],'Links shifter movement to the transmission selector. Verify each cable end and retention before interpreting range.',gm?'gear':kia?'mount':'');
@@ -438,10 +439,15 @@
       add('power','diff','Rear differential',[0,h,R],[0,-.256,.69],'Divides input torque between rear wheels. Gear ratio remains unconfirmed.');
       artist('diff').oval(iron,zero,.182,.156,.187);cyl('diff',steel,[0,0,.155],.126,.037,'z');
     }
-    add('chassis','rails',truck?'Longitudinal frame rails':'Floor reinforcements',zero,[0,-.13,0],'Representative primary load paths. Never use the rendering to choose jack or stand points.','layout lift');
+    add('chassis','rails',pickup?'Longitudinal frame rails':'Floor reinforcements',zero,[0,-.13,0],'Representative primary load paths. Never use the rendering to choose jack or stand points.','layout lift');
     for(const s of [-1,1]){
-      const x=s*(truck?.42:.515);
-      if(truck){
+      const x=s*(pickup?.42:.515);
+      if(ford){
+        // Closed rail study, with clearance for the live axle.
+        block('rails',iron,[x,.47,(F-L*.46)/2],.086,.115,F+L*.46);
+        block('rails',iron,[x,.47,(F+R-.63)/2],.086,.115,R-.63-F);
+        pipe('rails',iron,.06,[x,.47,R-.63],[x,.61,R-.38],[x,.63,R],[x,.61,L*.46]);
+      }else if(truck){
         // Sweep a channel section over the axle rise. Leave the centerline
         // open for the shaft. The support has its own crossmember.
         const path=new T.CatmullRomCurve3([[.37,.414,-L*.459],[.42,.438,F],[.42,.423,F+.334],
@@ -459,7 +465,7 @@
         block('rails',rubber,[s*.291,.373,(F+R)/2],.508,.064,R-F-.22);
       }
     }
-    if(truck){
+    if(pickup){
       for(const [z,y] of [[F+.334,.414],[R-.35,.589],[R+.66,.58]])block('rails',iron,[0,y,z],.842,.066,.074);
     }else for(const z of [F+.334,(F+R)*.5,R-.35])block('rails',iron,[0,.354,z],1.032,.066,.088);
     for(const front of [true,false]){
@@ -468,7 +474,7 @@
       if(truck&&!front)continue; // Rear beam, brake and wheel nodes are built as one coordinated study.
       add('chassis',ax,title+' · '+cfg[a],[0,h,z],[0,-.165,.255*sg],cfg[a]+'. Link lengths and attachment points are illustrative.',axRef);
       block(ax,iron,[0,.016,0],.974,.067,.112);
-      if(wj||(!front&&van))cyl(ax,iron,zero,.051,track*2,'x');
+      if(wj||(!front&&(van||ford)))cyl(ax,iron,zero,.051,track*2,'x');
       if(front){
         add(ax,'steering',wj||truck?'Steering linkage':'Steering rack',[0,.038,.131],[0,-.09,.188],'Links steering input to the front wheel ends.');
         cyl('steering',steel,zero,.023,track*1.94,'x');cyl('steering',iron,zero,.047,.62,'x');
@@ -479,21 +485,33 @@
         const left=s<0,side=left?'left':'right',pos=title+' '+side,tag=a+'-'+side,x=track*s;
         const corner=tag+'-links';
         add(ax,corner,pos+' links',[x*.77,0,0],[s*.241,.013,0],'Locates the wheel relative to the body.',axRef);
-        for(const q of [-1,1])pipe(corner,iron,.024,[-s*(front&&truck?.66:.275),.032,q*.205],[s*.016,-.044,q*.071],[s*.104,-.04,0]);
-        if(!front&&!van&&!wj)pipe(corner,steel,.027,[-.042*s,.017,-.405],[0,0,-.14],[s*.125,0,0]);
+        if(ford&&!front){
+          for(let i=0;i<3;i++){
+            const a=.54-i*.091,y=-.075-i*.018;
+            pipe(corner,iron,.014,[0,y+.126,-a],[0,y+.035,-a*.52],[0,y,0],[0,y+.035,a*.52],[0,y+.126,a]);
+          }
+        }else for(const q of [-1,1])pipe(corner,iron,.024,[-s*(front&&truck?.66:.275),.032,q*.205],[s*.016,-.044,q*.071],[s*.104,-.04,0]);
+        if(!front&&!van&&!wj&&!ford)pipe(corner,steel,.027,[-.042*s,.017,-.405],[0,0,-.14],[s*.125,0,0]);
         if(wj)pipe(corner,iron,.024,[0,0,0],[-s*.155,.122,-sg*.329]);
         const damper=tag+'-damper';
         add(corner,damper,pos+' spring and damper',[0,.157,0],[0,.268,0],'Controls wheel movement. Stored springs can cause severe injury. Do not disassemble from this view.',axRef);
         cyl(damper,iron,[0,-.075,0],.035,.205);cyl(damper,chrome,[0,.08,0],.016,.146);
-        artist(damper).bead(steel,.011,u=>[.067*cos(u*PI*11),.249*u-.109,.067*sin(u*PI*11)],60);
+        if(!ford||front)artist(damper).bead(steel,.011,u=>[.067*cos(u*PI*11),.249*u-.109,.067*sin(u*PI*11)],60);
         const end=tag+'-end';
         add('rolling',end,pos+' wheel end',[x,h,z],[s*.572,0,sg*.145],'Explode to separate the wheel from the brake study.');
         const wheel=tag+'-wheel';
-        add(end,wheel,pos+' wheel',zero,[s*.342,0,0],'Tire envelope from the selected profile. Verify placard and fitted tire. Decorative lug pattern conveys no torque or count.');
+        add(end,wheel,pos+' wheel',zero,[s*.342,0,0],ford?'Six-lug illustration only. Confirm wheel pattern, placard and hardware before using the guide.':'Tire envelope from the selected profile. Verify placard and fitted tire. Decorative lug pattern conveys no torque or count.');
         const mesh=shell.wheel.clone();mesh.scale.set(s,1,1);items.get(wheel).group.add(mesh);
+        if(ford)for(const [i,[lx,ly,lz]] of shell.lugSeats.entries()){
+          const id=tag+'-'+(i+1)+'-nut';
+          bolt(wheel,id,pos+' wheel nut · '+(i+1),[s*lx,ly,lz],[s*.12,ly*1.7,lz*1.7],'x',
+            'Illustrative six-lug wheel attachment. Index is a drawing position, never a tightening sequence.','wheel lift','lug',
+            'Identify the wheel and hardware before service. Follow all support and tightening instructions on pp. 155–161. Never rely on a jack alone.',.011);
+          items.get(id).mates=[wheel,end];
+        }
         const brake=tag+'-brake';
         add(end,brake,pos+' brake disc',[-s*.108,0,0],[s*.085,0,0],'Friction braking concept. Confirm installed brake and parking hardware.');
-        if(front&&!truck){
+        if(front&&!pickup){
           const fleet=typeof module!=='undefined'?require('./fleet-assemblies.js'):root.FleetAssemblies;
           fleet.frontBrake({T,B,cfg,quality,items,add,artist,block,cyl,torus,pipe,bolt,M,iron,steel,chrome,black,rubber,gold,caseMetal,fine,tag,pos,s,r,brake,zero});
         }else{
@@ -530,7 +548,7 @@
       const cat='cat-'+(j+1);
       add('exhaust',cat,wj?(j?'Rear branch catalyst':'Front branch catalyst'):'Catalyst study '+(j+1),[x,.249,z+.375],[(j?1:-1)*.149,-.154,0],'Exhaust treatment. Quantity and layout must be checked against the emissions package.',wj?'oxygen':'');
       cyl(cat,steel,zero,.078,.246,'z');for(const sign of [-1,1])torus(cat,iron,[0,0,sign*.103],.079,.007,'z');
-      if(truck)pipe('exhaust',caseMetal,.029,[x,.264,z+.176],[x,.249,z+.386],[.176,.241,-.081],[.212,.26,R-.762]);
+      if(pickup)pipe('exhaust',caseMetal,.029,[x,.264,z+.176],[x,.249,z+.386],[.176,.241,-.081],[.212,.26,R-.762]);
       else pipe('exhaust',caseMetal,.032,[x,.264,z+.176],[x,.249,z+.386],[.174,.225,.411],[.173,.261,R-.19]);
       if(wj)for(const down of [0,1]){
         const i=j*2+down;
@@ -541,13 +559,13 @@
         cyl(sensor,chrome,zero,.022,.092);cyl(sensor,gold,zero,.027,.026,'y',6);
       }
     }
-    add('exhaust','silencer','Muffler and outlet',truck?[.212,.26,R-.561]:[.174,.261,R],[.147,-.14,.192],'Attenuates exhaust sound before discharge.');
-    block('silencer',steel,zero,truck?.19:.286,.145,.429,.057);
-    if(truck)pipe('silencer',caseMetal,.029,[0,0,.182],[0,.074,.352],[0,.216,.513],[0,.216,.641],[.021,.058,.853],[.104,0,L/2-R+.561]);
+    add('exhaust','silencer','Muffler and outlet',pickup?[.212,.26,R-.561]:[.174,.261,R],[.147,-.14,.192],'Attenuates exhaust sound before discharge.');
+    block('silencer',steel,zero,pickup?.19:.286,.145,.429,.057);
+    if(pickup)pipe('silencer',caseMetal,.029,[0,0,.182],[0,.074,.352],[0,.216,.513],[0,.216,.641],[.021,.058,.853],[.104,0,L/2-R+.561]);
     else pipe('silencer',caseMetal,.036,[0,0,.182],[.081,.068,.348],[.191,0,L/2-R]);
-    add('fuel','tank','Fuel tank',truck?[-.23,.323,R-.648]:[-.142,.358,R-.506],[0,-.156,.184],'Stores fuel. Shape and sender opening are estimated. No cutout or access point is specified.',truck?'fuel':'');
-    block('tank',iron,zero,truck?.236:.742,.215,truck?.79:.563,.068);
-    for(const z of [-.168,.168])block('tank',steel,[0,-.102,z],truck?.24:.727,.029,.035);
+    add('fuel','tank','Fuel tank',pickup?[-.23,.323,R-.648]:[-.142,.358,R-.506],[0,-.156,.184],'Stores fuel. Shape and sender opening are estimated. No cutout or access point is specified.',truck?'fuel':'');
+    block('tank',iron,zero,pickup?.236:.742,.215,pickup?.79:.563,.068);
+    for(const z of [-.168,.168])block('tank',steel,[0,-.102,z],pickup?.24:.727,.029,.035);
     add('tank','pump','In-tank pump module',[.071,.05,0],[0,.338,0],'Supplies fuel. Electricity, pressure and vapor hazards require the exact service procedure.',truck?'fuel':'');
     cyl('pump',ivory,zero,.069,.176);cyl('pump',blue,[0,.072,0],.088,.033);torus('pump',steel,[0,.067,0],.089,.009);
     add('pump','sender','Fuel level sender',[-.059,-.038,0],[-.158,0,0],'Float position changes the level signal. Sender calibration and wiring are unknown.');
@@ -566,7 +584,7 @@
       block(id,mat,zero,x,y,z);block(id,black,[0,y*.47,0],x+.006,.025,z+.006);
       for(let j=-1;j<=1;j++)block(id,steel,[x*.52,0,j*z*.244],.019,y*.43,z*.131,.003);
     }
-    unit('electrical','distribution',van?'TIPM':'Power distribution',[W*.326,.772,F-.113],[.421,.18,-.274],'Select a circuit to see available protection references. Verify the actual cover.',van?'tipm fuse':'',[.237,.133,.331],rubber);
+    unit('electrical','distribution',van?'TIPM':'Power distribution',[truck?-W*.326:W*.326,.772,F+(truck?.212:-.113)],[.421,.18,-.274],'Select a circuit to see available protection references. Verify the actual cover.',van?'tipm fuse':truck?'panelMap panelSide':'',[.237,.133,.331],rubber);
     for(let i=0;i<4;i++)for(let j=0;j<3;j++)block('distribution',[blue,gold,red][j],[-.064+j*.063,.09,-.116+i*.076],.037,.032,.041,.005);
     unit('distribution','fuelRelay','Fuel pump relay function',[.084,.089,.083],[.17,.115,0],'Functional switching point. A separate removable relay is not assumed.',truck?'fuel':'',[.061,.06,.059],blue);
     unit('distribution','fanRelay','Cooling relay function',[-.084,.089,-.092],[-.148,.148,0],'Fan control switching. Relay count and serviceability vary.',gm?'fan':'',[.062,.057,.055]);

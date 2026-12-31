@@ -140,7 +140,8 @@
     e.block(dark,at(0,.271,0),width*.74,.033,.61,.015);
     for(let i=-3;i<=3;i++)e.block(alloy,at(0,.303,i*.067),width*.509,.025,.028,.009);
     for(const s of [-1,1]){
-      for(let i=-1;i<=1;i++){
+      const runners=profile.id==='ford-f150-2005'?[-1.5,-.5,.5,1.5]:[-1,0,1];
+      for(const i of runners){
         e.bead(alloy,.037,u=>at(s*(width*.29+.184*Math.sin(u*2.02)),.225-u*.36,i*.158),12);
         e.add(new THREE.CylinderGeometry(.015,.015,.017,6).translate(...at(s*width*.422,.278,i*.222)));
       }

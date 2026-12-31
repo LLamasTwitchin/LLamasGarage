@@ -92,6 +92,7 @@ async function review(){
       const spanText=await p.innerText('.wv-measure');
       assert.match(spanText,/This span does not grade the rear axle/);
       const figures={
+        'ford-f150-2005':[/126 in/,/126\.0096 in/,/\+0\.0096 in/,/Numerical tolerance 0\.05 in/],
         'dodge-grand-caravan-2012':[/3078 mm/,/3077\.7225 mm/,/-0\.2775 mm/,/Numerical tolerance 1\.27 mm/],
         'jeep-grand-cherokee-2004':[/105\.9 in/,/105\.9144 in/,/\+0\.0144 in/,/Numerical tolerance 0\.05 in/],
         'mazda-b4000-1994':[/125 in/,/124\.9956 in/,/-0\.0044 in/,/Numerical tolerance 0\.05 in/],

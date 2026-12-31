@@ -12,13 +12,13 @@ const hub=read('assets/hub.js');
 for (const name of ['assets/hub.css','assets/projects.js','assets/hub.js']) {
   assert(index.includes(name)&&files.includes(name),name+' is not included');
 }
-for (const [,id] of index.matchAll(/<option value="([a-z-]+-\d{4})">/g)) {
+for (const [,id] of index.matchAll(/<option value="([a-z0-9-]+-\d{4})">/g)) {
   assert(hub.includes("'"+id+"'"),id+' is missing from the directory');
 }
 const tools=read('assets/tools.js');
 for(const [id,asset] of Object.entries({
   'dodge-grand-caravan-2012':'dodge', 'jeep-grand-cherokee-2004':'jeep',
-  'mazda-b4000-1994':'mazda', 'chevy-equinox-2012':'chevy', 'kia-sorento-2011':'kia'
+  'ford-f150-2005':'ford', 'mazda-b4000-1994':'mazda', 'chevy-equinox-2012':'chevy', 'kia-sorento-2011':'kia'
 })){
   assert(hub.includes("'"+id+"','"+asset+"'"),id+' has incorrect artwork');
   assert(files.includes('assets/garage/'+asset+'.webp'),asset+' artwork absent from offline cache');

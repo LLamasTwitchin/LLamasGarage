@@ -12,6 +12,19 @@ const expected={
 const keys=Object.values(expected).flatMap(r=>r.slice(1,3));
 const refs=new Set();
 for(const id of Object.keys(setups)){
+  if(id==='ford-f150-2005'){
+    const c=catalog(id);
+    assert.equal(c.cases.length,2);
+    for(const [i,key] of ['chargeMessage','theftLight'].entries()){
+      const s=c.sources[key];
+      assert.equal(s.vehicle,id);
+      assert.equal(s.grade,'A');
+      assert.equal(new URL(s.url).hostname,'www.fordservicecontent.com');
+      for(const answer of ['yes','no'])assert.deepEqual(c.cases[i].evidence[answer].sections.map(t=>t.ref),[key]);
+    }
+    assert(keys.every(key=>!c.sources[key]));
+    continue;
+  }
   const c=catalog(id),[previous,a,b,one,two]=expected[c.make];
   for(const key of keys){
     assert.equal(Object.hasOwn(c.sources,key),key===a||key===b);
@@ -37,6 +50,10 @@ for(const id of Object.keys(setups)){
 assert.equal(refs.size,10);
 const terminals=sources.kia.shiftDiagram.claims.filter(r=>r.kind==='terminal');
 assert.deepEqual(terminals.map(t=>t.key),['I/P-A:27','F06:11','F06:10','CF11:8']);
+assert(terminals.every(t=>!t.verified));
+assert.match(terminals[1].description,/supply.*SD452-2/);
+assert.match(terminals[2].description,/control.*viewing direction/);
+assert.match(sources.kia.shiftDiagram.research,/CHG-A and CLG-A/);
 assert.equal(sources.jeep.oxygen.parts.length,4);
 assert(sources.jeep.oxygen.parts.every((p,i)=>p.component==='o2-'+(i+1)&&!p.verified));
 assert(sources.mazda.tempChart.conflict.includes('Fig. 30'));
@@ -80,10 +97,10 @@ for(const id of Object.keys(setups)){
     }
   }
 }
-assert.deepEqual(counts,{conditional:30,missing:40,conflict:2});
+assert.deepEqual(counts,{conditional:40,missing:38,conflict:2});
 assert.equal(catalog('kia-sorento-2011').cases[2].evidence.yes.status,'missing');
 assert.equal(catalog('mazda-b4000-1994').cases[8].evidence.no.status,'conflict');
-console.log('Answer evidence checks passed across 36 cases');
+console.log('Answer evidence checks passed across 40 cases');
 
 const cases52={
   "mazda-b4000-1994": {
@@ -181,6 +198,54 @@ for(const c of sorento.cases.filter(c=>c.refs.includes('dtcIndex'))){
   }
 }
 const archived=catalog('mazda-b4000-1994');
+const start=archived.cases[4],cranking=archived.cases[10];
+assert.equal(start.question,'Was the original concern no crank?');
+assert.deepEqual(start.next,{yes:null,no:'case-11'});
+assert.deepEqual(start.evidence.yes.sections.map(s=>s.ref),['starterChart','interlockStudy']);
+assert.equal(start.evidence.no.status,'missing');
+assert.equal(cranking.evidence.no.status,'missing');
+assert.equal(cranking.evidence.yes.sections[0].ref,'crankChart');
+assert.match(archived.sources.interlockStudy.section,/typical/);
+assert(!archived.sources.panelMap.claims);
+const lamp=archived.cases[5];
+assert.equal(lamp.id,'case-6');
+assert.equal(lamp.question,'Is only one lamp affected?');
+assert.deepEqual(lamp.refs,['turnCircuit','turnLamp']);
+assert.match(lamp.yes,/3157.*front.*3156.*rear.*field note only/);
+assert.match(lamp.no,/separate turn and hazard flashers.*shared switch/);
+assert.deepEqual(lamp.evidence.yes.sections.map(s=>s.ref),['turnLamp']);
+assert.deepEqual(lamp.evidence.no.sections.map(s=>s.ref),['turnCircuit','turnLamp']);
+assert(archived.sources.turnLamp.url.endsWith('/page_6597/'));
+assert(archived.sources.turnCircuit.url.endsWith('/page_6596/'));
+for(const ref of lamp.refs){
+  assert.equal(archived.sources[ref].grade,'B');
+  assert(!archived.sources[ref].claims);
+  const missingSheet={...archived.sources,[ref]:undefined};
+  assert.equal(diagnosticEvidence(archived.id,lamp,'no',missingSheet).status,'incomplete');
+  assert.equal(diagnosticEvidence(archived.id,lamp,'yes',missingSheet).status,ref==='turnLamp'?'incomplete':'conditional');
+}
+const [general,entry,temperature,stationary]=[2,7,8,9].map(i=>archived.cases[i]);
+assert.equal(stationary.id,'case-10');
+assert.equal(entry.next.no,stationary.id);
+assert.equal(entry.next.yes,null);
+assert.deepEqual(entry.evidence.yes.sections.map(s=>s.ref),['fuelChart']);
+assert.deepEqual(entry.evidence.no.sections.map(s=>s.ref),['clusterEntry']);
+assert.match(stationary.question,/Only if the fuel pointer stayed still/);
+assert.match(stationary.yes,/step 5.*Step 6/);
+assert.match(stationary.no,/Step 3.*load side.*step 5.*supply side.*step 4/);
+assert.deepEqual(temperature.refs,['tempChart']);
+for(const answer of ['yes','no']){
+  assert.equal(general.evidence[answer].status,'missing');
+  assert.equal(temperature.evidence[answer].status,'conflict');
+  assert.equal(stationary.evidence[answer].status,'conditional');
+  assert.deepEqual(stationary.evidence[answer].sections.map(s=>s.ref),['clusterEntry','clusterSupply']);
+  const mismatch=diagnosticEvidence(archived.id,stationary,answer,{...archived.sources,clusterSupply:archived.sources.fuelChart});
+  assert.equal(mismatch.status,'incomplete');
+  assert.equal(mismatch.sections.length,0);
+}
+assert.deepEqual(archived.cases.filter(c=>c.next.no===stationary.id||c.next.yes===stationary.id).map(c=>c.id),[entry.id]);
+assert.equal(archived.sources.clusterSupply.url,archived.sources.clusterEntry.url+'page_6191/');
+assert(!archived.sources.clusterSupply.claims&&!archived.sources.clusterEntry.claims);
 const disputed=archived.cases[8];
 const noWarning={...archived.sources,tempChart:{...archived.sources.tempChart,conflict:null}};
 assert.equal(diagnosticEvidence(archived.id,disputed,'yes',noWarning).status,'conflict');

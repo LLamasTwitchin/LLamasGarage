@@ -226,9 +226,11 @@
       for(const [y,z] of studs)cyl(axleId,bronze,[s*(c+.016),y,z],.004,.032,'x',10);
       const bearingId=part(axle,'axle-bearing-'+side,label+' axle bearing',X(s*(backing-.022)),X(.143*s),
         'Supports the rotating shaft at the tube end. Confirm installed housing and bearing family.','rearGear',[body,axleId],[.45,.97]);
+      items.get(bearingId).refs.push('rearBrake');
       bearing(bearingId,'x',.0125,.021,.022);
       const lip=part(axle,'axle-seal-'+side,label+' axle oil seal',X(s*(backing-.005)),X(s*.192),
         'Retains lubricant where the rotating shaft exits the tube.','rearGear',[axleId,body],[.39,.96]);
+      items.get(lip).refs.push('rearBrake');
       annulus(lip,black,zero,'x',.0125,.021,.01);
       torus(lip,steel,X(s*.004),.017,.001,'x');
 
@@ -286,8 +288,10 @@
       }
       for(const k of [-1,1]){
         annulus(spring,cast,[0,.151,k*.55],'x',.014,.024,.052);
-        annulus(spring,rubber,[0,.151,k*.55],'x',.007,.014,.057);
-        annulus(spring,machined,[0,.151,k*.55],'x',.004,.007,.067);
+        const eye=part(spring,tag+'-bushing-'+(k<0?'front':'rear'),label+(k<0?' front':' rear')+' spring eye bushing',
+          [0,.151,k*.55],X(-s*.145),'Illustrative bushing and inner sleeve. Confirm the spring code and eye position.','rear',[spring],[.28,.82]);
+        annulus(eye,rubber,zero,'x',.007,.014,.057);
+        annulus(eye,machined,zero,'x',.004,.007,.067);
       }
       for(const k of [-1,1]){
         const z=k*.246,y=.063+.067*(z/.55)**2;
@@ -295,13 +299,23 @@
         block(spring,steel,[0,y-.015,z],.061,.004,.017,.001);
         cyl(spring,machined,[0,y+.016,z],.002,.065,'x',8);
       }
-      cyl(spring,steel,[0,.151,-.55],.004,.08,'x');
+      // The catalog lists a spring bolt but does not distinguish all three pivots.
+      // Keep each drawing instance separate and leave the number unassigned.
+      function pivot(parent,key,title,at,other){
+        const id=hardware(part(parent,tag+'-pivot-'+key,label+' '+title,at,X(s*.18),
+          'Illustrative pivot. Thread, direction, nut, reuse and tightening requirements are unknown.','',[parent,other],[0,.32]));
+        items.get(id).access='Stored spring energy. Confirm the exact support and unloading procedure before any work. Never release loaded hardware.';
+        cyl(id,steel,zero,.004,.08,'x');
+        cyl(id,machined,X(s*.043),.008,.006,'x',6);
+      }
+      pivot(spring,'front','front spring bolt',[0,.151,-.55],tag+'-bushing-front');
       const shackle=part(links,tag+'-shackle',label+' rear shackle',[0,.151,.55],Z(.112),'Pivots as the leaf spring changes effective length.','rear',[spring,'rails']);
       for(const k of [-1,1]){
         block(shackle,cast,[k*.031,.033,0],.007,.09,.029,.004);
         block(spring,cast,[k*.031,.175,-.55],.007,.075,.043,.005);
       }
-      for(const y of [0,.064])cyl(shackle,steel,Y(y),.004,.079,'x');
+      pivot(shackle,'lower','lower shackle bolt',zero,tag+'-bushing-rear');
+      pivot(shackle,'upper','upper shackle bolt',Y(.064),'rails');
       block(links,cast,Y(.038),.056,.017,.092,.003);
       const cap=part(links,tag+'-plate',label+' spring plate',Y(.083),Y(.195),'Distributes spring clamping load across the pack.','rear',[spring,body],[.31,1]);
       const pattern=[];

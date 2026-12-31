@@ -27,6 +27,7 @@ server.listen(0,'127.0.0.1',async()=>{
    if(dir)await p.screenshot({path:path.join(dir,name+'.jpg'),quality:88,clip});
  };
  const runs=[],inventory={
+ 'ford-f150-2005':['front-left-1-nut','ignition',0,2],
  'kia-sorento-2011':['mount-bolt','interlock',18,7],
  'mazda-b4000-1994':['joint-bolt-1','gauge',0,4],
  'jeep-grand-cherokee-2004':['rail-bolt-1','idle',0,2],

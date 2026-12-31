@@ -96,6 +96,7 @@
         <option value="jeep-grand-cherokee-2004">2004 Jeep Grand Cherokee</option>
         <option value="mazda-b4000-1994">1994 Mazda B4000</option>
         <option value="chevy-equinox-2012">2012 Chevrolet Equinox</option>
+        <option value="ford-f150-2005">2005 Ford F-150 · 4.6L V8 RWD Regular Cab</option>
         <option value="kia-sorento-2011">2011 Kia Sorento</option>
       </select>
     </label>
@@ -539,7 +540,7 @@ function applyVehicleChrome(){
   if(host){
     host.replaceChildren();
     const lede=document.createElement('p');
-    lede.textContent=log?log.lede:'VIN is not shown. The Jeep, B4000, Equinox, and Sorento profiles are owner case studies. They do not reuse this TIPM list.';
+    lede.textContent=log?log.lede:'VIN is not shown. Each vehicle has its own references. The TIPM list applies only to the Grand Caravan.';
     host.appendChild(lede);
     const blocks=log?log.blocks:[{h:'This page',p:['The 2012 Dodge Grand Caravan profile is the sourced electrical lab: owner guide, fuse-image crosswalk, diagrams, recalls, walks, and quiz. Reported trim and paint are not independently verified.'],items:[]},{h:'Other vehicles',p:['Choose a vehicle in the list at the top. The page reloads so the model and the sections match that profile.'],items:[]}];
     blocks.forEach(block=>{

@@ -4,6 +4,15 @@
 (function(root){
   const grades={A:'OEM or agency document',B:'Workshop or corroborated technical reference',C:'Secondary or contextual reference',D:'Owner report',E:'Illustrative model',UNKNOWN:'Evidence missing'};
   const setups={
+    'ford-f150-2005':{
+      name:'2005 Ford F-150',config:'Regular Cab · 4.6L V8 · RWD · Drawing only: 6.5 ft Styleside',engine:'4.6L V8',box:'Automatic · catalog example',
+      cross:false,banks:2,cyl:8,front:'Double wishbone study',rear:'Leaf-sprung live axle study',structure:'Separate frame',demo:'front-left-1-nut',
+      limit:'Confirm trim, market, transmission, rear axle, wheelbase, bed style and wheel hardware. Six lugs shown as an example. No installed wheel pattern, wiring diagram or fuse panel confirmed.',
+      danger:'Stop safely for low oil pressure, overheating or fuel odor. Never work under a truck supported only by a jack.',
+      specs:[
+        ['lug','Wheel lug nut · M14 × 2.0 only','200 N·m','wheel','Ford lists 150 lb·ft (200 N·m). Confirm original application, clean mounting faces and threads free of dirt and rust. Use the correct six- or seven-lug sequence in the guide. Retighten at 500 miles (800 km) after wheel disturbance.']
+      ]
+    },
     'mazda-b4000-1994':{
       name:'1994 Mazda B4000',config:'Cab Plus · 4.0 OHV V6 · RWD · transmission unknown',engine:'4.0 OHV V6',box:'Transmission · type open',
       cross:false,banks:2,cyl:6,front:'Coil and beam study',rear:'Leaf-sprung live axle',structure:'Separate frame',demo:'joint-bolt-1',
@@ -72,16 +81,41 @@
   // Symptom, focal part, observation, evidence for the branch, alternate branch,
   // reference keys and an appropriate confirmation. No code implies failed hardware.
   const branches={
+    ford:[
+      ['Charging system message','alternator','With the message center fitted, did the charging warning persist or appear at normal engine speed?',
+        'Have the electrical system checked promptly. A warning cannot identify the failed component.',
+        'If the warning occurred only at low idle with accessories on, reduce nonessential electrical loads when safe. Seek service if it returns at normal speed or persists.',
+        'chargeMessage','Record engine state, accessory use and exact wording. Choose Unknown if the display or observations differ.'],
+      ['SecuriLock indicator','cluster','With SecuriLock fitted and ignition ON, did the indicator flash rapidly or stay lit beyond its initial check?',
+        'Arrange authorized service. The indication alone does not identify a failed key or module. Never bypass the system.',
+        'A three-second glow at ON is expected. A flash every two seconds in OFF/LOCK is a different state. Other patterns need confirmation.',
+        'theftLight','Compare the exact key position and indicator duration. Use Unknown if the equipment or pattern is unclear.']
+    ],
     mazda:[
       ['Fuel gauge jumps or reads full','sender','Did the fuel and temperature indications change together?','Shared cluster feed, ground or connector moves up the list. Compare both channels from the correct cluster diagram.','A fuel-only event favors a local sender, return or indication problem. Request a sender sweep with the correct specifications.','fuel control','Compare gauge response with a known fuel level and observe both channels.'],
       ['Temperature gauge stays cold','tempSender','Is independent temperature evidence inconsistent with the gauge?','Have a technician separate the gauge sender circuit from the PCM coolant input.','Actual coolant temperature remains uncertain. Resolve cooling-system safety first.','temp control','Compare independently verified temperature and gauge movement.'],
-      ['Cluster power and ground','cluster','Do other instruments drop out during the event?','Ask for a loaded supply and return comparison at the cluster using the correct diagram.','Review each sender circuit separately before blaming the cluster.','control','Retest all affected gauges together.'],
+      ['Cluster power and ground','cluster','Do other instruments drop out during the event?','Record which gauges and warnings change together. A shared supply or return is a lead only. Match the instrument diagram before tracing it.','Identify the affected gauge and record whether its pointer moves. Other gauges working does not rule out a cluster fault.','instrumentManual','Retest all affected gauges together.'],
       ['Hard start or lost prime','pump','Does it crank normally but start better after repeated key cycles?','Ask a shop to compare the recorded line and hold tests. The archive lists 240–310 kPa at the initial test point and a one-minute reading within 34 kPa of that baseline. A low result alone cannot distinguish the pump, regulator or leaking injectors. Fuel pressure work requires professional precautions.','Separate a no-crank event from missing spark or fuel. Record the exact starting behavior.','pressureHold pressureLine fuel test','Confirm a cold restart after the original soak period.'],
-      ['PCM power diode and starting','pcm','Was the original concern no crank?','Review starter permission and battery condition first. Transmission selection remains unconfirmed.','Review model-year PCM self-test information, power diode identification and relay command. No assumed OBD-II pinout.','control test','Recheck the stored condition using 1994-compatible equipment.'],
-      ['Passenger turn signal','lamp','Is only one lamp affected?','Compare the socket, bulb and documented pigtail with the opposite lamp.','Look for a shared switch, supply or flasher problem.','control','Confirm normal turn and hazard operation.'],
+      ['PCM power diode and starting','pcm','Was the original concern no crank?',
+        'The chart splits no crank by relay operation. Have a technician distinguish the starter and solenoid path from the start request and interlock path. A click alone cannot settle this. Confirm the transmission first. Never bridge the starter or interlock.',
+        'Record whether the engine turned at normal speed, turned slowly or stalled. The PCM power diode is an owner observation. The box locator cannot establish a diode, relay position or fault.',
+        'starterChart interlockStudy panelMap panelSide control test','Confirm starter engagement separately from engine starting. Stop for fuel odor or unsafe cranking.'],
+      ['Passenger turn signal','lamp','Is only one lamp affected?',
+        'Identify the corner first. The diagram lists 3157 for the front park/turn lamp and 3156 for the rear turn lamp. Match the actual socket and bulb markings. The reported pigtail colors are a field note only.',
+        'Record which corners fail in turn mode and which fail with the hazards. The diagram shows separate turn and hazard flashers and a shared switch assembly. The pattern alone cannot identify a failed part.',
+        'turnCircuit turnLamp','Confirm turn and hazard operation at all four corners and check the front parking lights separately.'],
       ['Driveline ping or creak · 03-001/99','joint','Does the installed shaft have the Cab Plus coupling and center support described in the bulletin?','Have a driveline specialist match the original noise conditions and inspect coupling orientation and prior work against the full bulletin. A matching layout alone does not establish the cause.','Do not transfer the retaining bolt or nut values. Identify the shaft and applicable service information first.','joint rearGear','Have the technician verify orientation and recheck for noise or vibration under the documented conditions.'],
-      ["Fuel pointer response · Fig. 12", "sender", "Did the fuel pointer move at key-on, even if the reading was wrong?", "The chart moves to step 7. Request the specified gauge simulator check, including the one-minute settling interval. A 22 Ω test input should indicate empty. This is a test setting, not a sender specification.", "Step 2 checks other instruments and warnings. If those also fail, have the shop verify the fuse 7 supply before condemning the sender. Keep away from fuel and sparks.", "fuelChart", "Compare the service test result and a known tank level after the gauge settles."],
-      ["Temperature pointer and warning lamps", "cluster", "Is the temperature pointer completely motionless according to existing observations?", "Ask the technician to use temperature flowchart 3. Do not substitute the oil gauge test or the PCM coolant sensor value.", "For a moving pointer, chart 1 checks the other gauges and warnings. Chart 2 separates the fuse 7 feed from cluster power, damage and ground faults.", "tempChart fuelChart", "Establish actual cooling safety independently, then compare the gauge and other indicators."]
+      ["Fuel pointer response · Fig. 12", "sender", "Did the fuel pointer move at key-on, even if the reading was wrong?", "The chart moves to step 7. Request the specified gauge simulator check, including the one-minute settling interval. A 22 Ω test input should indicate empty. This is a test setting, not a sender specification.", "Step 2 separates a stationary pointer from a wider instrument failure. Review the other gauges and warning lights before drawing a conclusion about the sender. Keep away from fuel and sparks.", "fuelChart clusterEntry", "Compare the service test result and a known tank level after the gauge settles."],
+      ["Temperature pointer and warning lamps", "cluster", "Is the temperature pointer completely motionless according to existing observations?", "Ask the technician to use temperature flowchart 3. Do not substitute the oil gauge test or the PCM coolant sensor value.", "For a moving pointer, chart 1 checks the other gauges and warnings. Chart 2 separates the fuse 7 feed from cluster power, damage and ground faults.", "tempChart", "Establish actual cooling safety independently, then compare the gauge and other indicators."],
+      ['Stationary fuel pointer · cluster checks','cluster',
+        'Only if the fuel pointer stayed still at key-on, did the other gauges and warning lights work normally? Choose Unknown if the pointer moved or the observation is incomplete.',
+        'The chart goes directly to step 5. Have a technician confirm the cluster feed. Step 6 checks the ground only after the feed passes. A working warning lamp alone cannot clear the cluster.',
+        'Step 3 checks the load side of fuse 7. A passing result leads to the cluster feed at step 5. A failed result leads to the supply side at step 4. Ask a technician to follow the matching diagram.',
+        'clusterEntry clusterSupply','Confirm the fitted cluster type and compare all gauge and lamp observations again. No sender or cluster failure is established by this check alone.'],
+      ['Normal crank but no start','pcm','Did the engine crank at normal speed without starting, with fuel present, a normal battery and no preceding stall?',
+        'The chart starts with a key-on, engine-off self-test. Ask a technician to distinguish a pass from a fault code or no response using 1994-compatible equipment. No response alone cannot identify a failed diode or PCM.',
+        'Keep slow cranking, a preceding stall and unknown battery or fuel condition separate. Identify the symptom before selecting a chart.',
+        'crankChart','Have a technician confirm the original symptom and self-test result. Do not bypass starting or fuel controls.']
     ],
     jeep:[
       ['P0505 · immediate key-on','iac','Did the code return before the engine turned?','The owner reports an immediate return after valve replacements and continuity checks. Match the power-up monitor and IAC driver checks to the installed PCM. Continuity alone cannot exclude cross-shorts. Keep the engine off pending fire clearance.','A running-only return warrants airflow and idle passage review after the fire risk is cleared.','idleChart module power','Technician verifies key-on and safe idle behavior after leak repair.'],
@@ -132,8 +166,20 @@
   // An article on the case is context. Only these specific answers may
   // point to a section. Number, title, part, vehicle and source must agree.
   const branchSources={
+    "ford-f150-2005": {
+      "case-1": {"title":"Charging system message","part":"alternator","yes":["chargeMessage"],"no":["chargeMessage"]},
+      "case-2": {"title":"SecuriLock indicator","part":"cluster","yes":["theftLight"],"no":["theftLight"]}
+    },
     "mazda-b4000-1994": {
+      "case-5": {"title":"PCM power diode and starting","part":"pcm","yes":["starterChart","interlockStudy"],"no":[]},
+      "case-11": {"title":"Normal crank but no start","part":"pcm","yes":["crankChart"],"no":[]},
       "case-4": {"title":"Hard start or lost prime","part":"pump","yes":["pressureHold","pressureLine"],"no":[]},
+      "case-6": {
+        "title": "Passenger turn signal",
+        "part": "lamp",
+        "yes": ["turnLamp"],
+        "no": ["turnCircuit","turnLamp"]
+      },
       "case-7": {
         "title": "Driveline ping or creak · 03-001/99",
         "part": "joint",
@@ -144,13 +190,19 @@
         "title": "Fuel pointer response · Fig. 12",
         "part": "sender",
         "yes": ["fuelChart"],
-        "no": ["fuelChart"]
+        "no": ["clusterEntry"]
       },
       "case-9": {
         "title": "Temperature pointer and warning lamps",
         "part": "cluster",
         "yes": ["tempChart"],
         "no": ["tempChart"]
+      },
+      "case-10": {
+        "title": "Stationary fuel pointer · cluster checks",
+        "part": "cluster",
+        "yes": ["clusterEntry","clusterSupply"],
+        "no": ["clusterEntry","clusterSupply"]
       }
     },
     "jeep-grand-cherokee-2004": {
@@ -250,7 +302,7 @@
   // A follow-up opens a separate, unanswered question. Never infer an
   // observation from a route, or carry a previous answer to the next case.
   const followUps={
-    'mazda-b4000-1994':{1:[3,8],2:[9,0],3:[9,8]},
+    'mazda-b4000-1994':{1:[3,8],2:[9,0],3:[9,8],5:[0,11],8:[0,10]},
     'jeep-grand-cherokee-2004':{1:[6,0],2:[7,7]},
     'kia-sorento-2011':{1:[6,7]},
     'chevy-equinox-2012':{4:[6,0]},
@@ -290,9 +342,9 @@
     const fuses=inventory?.data?.fuses||[];
     const fuseKeys=make==='kia'?{interlock:['4WD'],brake:['22'],fuel:['8','R2'],charge:['33'],start:['R8','R13','R14'],engine:['1','9','12'],gear:['6'],ignition:['17','20']}:
       make==='dodge'?{start:['J17'],hvac:['J12','M11','M34'],fan:['J12','J19'],abs:['J6','J7','M37'],gear:['J18','M28'],brake:['M37','M1'],cluster:['M13','M15'],locks:['M38'],windows:['M26'],fuel:['M37','M25'],engine:['M33','M28']}:{};
-    const named={mazda:{cluster:'fuelChart',gauge:'fuelChart',temp:'tempChart',fuel:'fuel',engine:'control',ignition:'control'},jeep:{engine:'module',ignition:'rail',idle:'idleChart',heater:'heaterChart'},kia:{interlock:'shiftDiagram',brake:'brakeChart'},chevy:{fan:'fanOperation',ignition:'ign'},dodge:{start:'start',hvac:'blowerEnable',fan:'fuse',gear:'fuse',abs:'fuse',brake:'fuse'}}[make];
+    const named={ford:{ignition:'v8'},mazda:{start:'starterChart',cluster:'fuelChart',gauge:'fuelChart',temp:'tempChart',fuel:'fuel',engine:'control',ignition:'control'},jeep:{engine:'module',ignition:'rail',idle:'idleChart',heater:'heaterChart'},kia:{interlock:'shiftDiagram',brake:'brakeChart'},chevy:{fan:'fanOperation',ignition:'ign'},dodge:{start:'start',hvac:'blowerEnable',fan:'fuse',gear:'fuse',abs:'fuse',brake:'fuse'}}[make];
     const variants=config.cross?[['gear','Transmission control','pcm transmission'],['interlock','Shift interlock','brakeSwitch shiftLock']]:
-      make==='jeep'?[['idle','Idle control','pcm iac'],['heater','Oxygen heater 2/2','o2-4']]:[['gauge','Tank indication','cluster sender'],['temp','Coolant indication','cluster tempSender']];
+      make==='ford'?[]:make==='jeep'?[['idle','Idle control','pcm iac'],['heater','Oxygen heater 2/2','o2-4']]:[['gauge','Tank indication','cluster sender'],['temp','Coolant indication','cluster tempSender']];
     const circuits=[...paths,...variants,['temperature','Coolant input','ect pcm'],...(make==='kia'?[['pressure','Manifold pressure input','map pcm']]:[])].map(([key,name,links])=>{
       const nodes=['battery','distribution',...links.split(' '),'ground'];
       const protectedBy=(fuseKeys[key]||[]).map(c=>fuses.find(f=>f.cavity===c)).filter(Boolean);
@@ -303,7 +355,7 @@
       ['fuelFlow','Fuel delivery','tank pump injectors','Delivery from tank to metering point. No pressure, pump stages or return plumbing are specified.'],
       ['air','Intake air','throttle intake head','Air passes the throttle into a representative intake port.'],
       ['gas','Exhaust flow','head manifold cat-1 silencer','One representative exhaust path. Split banks and sensor order require the emissions diagram.'],
-      ['drive','Torque path',config.cross?'crank converter transmission diff cv-left front-left-wheel':make==='mazda'?'crank transmission coupling-tube joint rear-tube drive-pinion ring-gear carrier axle-left rear-left-wheel':'crank transmission shaft rearAxle rear-left-wheel','One driven wheel shown. No gear ratios, transfer option or rotation speed inferred.']
+      ['drive','Torque path',config.cross?'crank converter transmission diff cv-left front-left-wheel':make==='ford'?'crank converter transmission shaft diff rearAxle rear-left-wheel':make==='mazda'?'crank transmission coupling-tube joint rear-tube drive-pinion ring-gear carrier axle-left rear-left-wheel':'crank transmission shaft rearAxle rear-left-wheel','One driven wheel shown. No gear ratios, transfer option or rotation speed inferred.']
     ].map(([id,name,ids,description])=>({id,name,nodes:ids.split(' '),description}));
     return {id,make,...config,flows,grades,sources,cases,circuits,accessed:'2026-12-28',fuses,
       specifications:Object.fromEntries(config.specs.map(([id,label,value,ref,note])=>[id,{id,label,value,ref,note}]))};

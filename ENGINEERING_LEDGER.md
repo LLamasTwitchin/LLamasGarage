@@ -1,5 +1,59 @@
 # LLamasGarage engineering ledger
 
+## v58 review · 2026-12-31
+
+[Spring assembly before](docs/v58/spring-before.jpg) · [Separate pivot bolts and eye bushings](docs/v58/spring-after.jpg) · [Explore the left suspension](index.html#vehicle=mazda-b4000-1994&section=simulator&part=rear-left-leaf&mode=parts&isolate=rear-left-links&spread=45)
+
+The [1994 B4000 brake catalog](https://www.mazdapartsnow.com/parts-list/1994-mazda-b4000/brakes/rear-brakes) lists bearing and seal at 4 and 5. Their numbers match [rear axle](https://www.mazdapartsnow.com/parts-list/1994-mazda-b4000/driveline-axles/rear-axle) callouts 5 and 6. Both views now point to the corresponding parts on both sides. The 10 in drum and 9 in wheel cylinder belong to different candidate configurations. Confirm actual brake hardware before selecting parts.
+
+The [rear suspension catalog](https://www.mazdapartsnow.com/parts-list/1994-mazda-b4000/suspension/rear-suspension-components) adds six candidates for the leaf, front and rear bushings, shackle, plate and 2WD Cab Plus shock. Its combined diagram list repeats callout numbers. Callout 13 cannot assign a bolt to a specific pivot. Four bushings and six bolts are individually selectable. Keep spring support, unloading sequence, torque and reuse unresolved pending matching service information.
+
+Mazda now has 230 selectable nodes, 214 mesh components, 35 hardware records and 30 distinct catalog numbers. The six profiles contain 93 modeled hardware records. No additional installed part number, torque, location or dimension qualified for verification.
+
+The [2011 Sorento 2WD 2.4 L archive](https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/Transmission%20and%20Drivetrain/Automatic%20Transmission%2FTransaxle/Shift%20Interlock/Diagrams/Electrical%20Diagrams/) was accessible for this review. SD452-1 separates shift control, Park indication and key lock. SD452-2 places F06 cavities 10 and 11 together. The fitted connector face, key option and controller variant remain unconfirmed. All four terminal references remain conditional. The 3.5 L P0106 test remains excluded.
+
+All nine Node suites passed again, including three axle detail levels and catalog parity between the 3D and offline views. Equipment and release browser checks passed. A local v53 to v58 upgrade retained a synthetic equipment note and reopened the Mazda shock listing and Ford wheel reference offline at 390 px. The Ford directory artwork and search also worked offline.
+
+## v57 review · 2026-12-31
+
+[Garage before](docs/v57/garage-before.png) · [Garage after](docs/v57/garage-after.png) · [2005 Ford F-150](index.html#vehicle=ford-f150-2005)
+
+The supplied configuration is a Regular Cab, 4.6L V8, RWD. The [US guide, pp. 177 and 293–294](https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/05f12og4e.pdf#page=293) distinguishes the 126 in and 144.5 in wheelbases. This 6.5 ft Styleside study measures 126.0096 in between rendered axle centers. The [sales catalog, mechanical options, tires and dimensions](https://www.auto-brochures.com/makes/Ford/F-150/Ford_US%20F-150_2005.pdf#page=17) supplies a possible automatic, tire and bed. Its rounded overhangs sum with the wheelbase to 0.1 in above the published length. The rear drawing allowance is reduced by that amount. Confirm the actual market, build, equipment, bed and wheels.
+
+The explorer includes 193 selectable nodes, 46 assemblies, eight pistons on two banks and 24 wheel nuts. The dashboard counts 181 components with meshes, 32 documented identities and 181 estimated geometries. Six lugs per wheel illustrate one of the [two patterns in the guide, pp. 159–161](https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/05f12og4e.pdf#page=159). The single wheel torque entry is conditional on matching hardware. No wheel pattern, procedure or service value is verified for the installed truck.
+
+The 17 functional paths have no assigned fuse or terminal. The [charging message](https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/05f12og4e.pdf#page=78) and [SecuriLock indicator](https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/05f12og4e.pdf#page=95) cases apply only with the stated equipment. Fleet total is 40 cases with 40 conditional answers, 38 missing and 2 disputed.
+
+Nine Node suites and five Chromium suites passed, including six profiles, fifteen camera presets per profile, ray selection, grades, saved data isolation, reassembly and fallback. Chromium 156 on SwiftShader at 835 × 693 took 2,027 ms to open the Ford explorer and 5,556 ms for 12 slider frames. Two runs retained 400 geometries, 6 textures and 17 programs. These software rendering times do not measure a hardware GPU.
+
+## v56 review · 2026-12-31
+
+[Previous no-crank result](docs/v56/start-before.png) · [Starter check](docs/v56/start-after.png)
+
+Mazda case 5 keeps its question and separates the [starter chart’s relay states](https://workshop-manuals.com/mazda/b4000_2wd/v6-4.0l_ohv/starting_and_charging/starting_system/starter_motor/component_information/testing_and_inspection/symptom_related_diagnostic_procedures/) from engine management. [Figure 25](https://workshop-manuals.com/mazda/b4000_2wd/v6-4.0l_ohv/starting_and_charging/starting_system/starter_motor/component_information/testing_and_inspection/symptom_related_diagnostic_procedures/page_5298/) is a typical interlock drawing. It cannot select a transmission. Only No offers the new case 11. Only a normal-speed crank with the [symptom chart’s entry conditions](https://charm.li/Mazda/1994/B4000%202WD%20V6-4.0L%20OHV/Repair%20and%20Diagnosis/Powertrain%20Management/Computers%20and%20Control%20Systems/Testing%20and%20Inspection/Symptom%20Related%20Diagnostic%20Procedures/Symptom%20Charts/) leads to the self-test reference. A prior stall belongs on another path.
+
+The [relay panel location](https://workshop-manuals.com/mazda/b4000_2wd/v6-4.0l_ohv/starting_and_charging/power_and_ground_distribution/relay_box/component_information/locations/) and [engine bay drawing](https://workshop-manuals.com/mazda/b4000_2wd/v6-4.0l_ohv/starting_and_charging/power_and_ground_distribution/fuse/component_information/locations/) support moving the distribution box illustration to the left. Its coordinates remain estimated. The PCM power diode report lacks an applicable power schematic and installed box identification. No cavity, relay or bypass procedure is assigned. The 38 cases contain 36 conditionally supported answers, 38 missing and 2 disputed.
+
+## v55 review · 2026-12-30
+
+[Previous turn-signal result](docs/v55/lamp-before.png) · [One lamp](docs/v55/lamp-after.png) · [Multiple lamps](docs/v55/flasher-after.png)
+
+In **1994 Mazda B4000 → Diagnose → Passenger turn signal**, a single-lamp report opens the [right front lamp and bulb table, page 21](https://workshop-manuals.com/mazda/b4000_2wd/v6-4.0l_ohv/lighting_and_horns/hazard_warning_lamps/component_information/diagrams/diagram_information_and_instructions/page_6597/). The archive lists 3157 at the front park/turn position and 3156 at the rear turn position for the 2WD 4.0 OHV. The truck's actual bulb, connector and any replacement pigtail need separate confirmation. The reported colors remain a field observation.
+
+For multiple lamps, [page 20](https://workshop-manuals.com/mazda/b4000_2wd/v6-4.0l_ohv/lighting_and_horns/hazard_warning_lamps/component_information/diagrams/diagram_information_and_instructions/page_6596/) and page 21 show separate flashers and a combined switch. The two diagrams support comparing affected corners in turn and hazard modes. Neither sheet establishes a failed component, a terminal test or the installed wiring. The case ID and original question are unchanged.
+
+Across 37 cases, 34 answers have conditional support, 38 lack matching evidence and 2 have conflicting sources. No answer gained verified status.
+
+## v54 review · 2026-12-30
+
+[Previous pointer result](docs/v54/pointer-before.png) · [New cluster follow-up](docs/v54/cluster-after.png)
+
+For the 1994 Mazda B4000 2WD 4.0 OHV, open **Diagnose → Fuel pointer response**. Only **No** links to **Stationary fuel pointer · cluster checks**. Use **Unknown** for an incomplete observation. The additional case comes last so existing links and saved notes keep their original meaning.
+
+The archived fuel gauge chart, [Fig. 12, sheet 1](https://workshop-manuals.com/mazda/b4000_2wd/v6-4.0l_ohv/instrument_panel_gauges_and_warning_indicators/fuel_gauge/component_information/testing_and_inspection/), sends a moving pointer to step 7. With no movement, step 2 asks about the other gauges and lamps. Normal operation leads to step 5. Otherwise step 3 distinguishes the two paths to steps 4 and 5. [Sheet 2](https://workshop-manuals.com/mazda/b4000_2wd/v6-4.0l_ohv/instrument_panel_gauges_and_warning_indicators/fuel_gauge/component_information/testing_and_inspection/page_6191/) separates the supply check from the cluster feed and subsequent ground check. The installed cluster and connector layout remain unconfirmed.
+
+These pages support only the fuel indication path. The general cluster case still lacks a matching diagram, and the temperature chart conflict remains open. The diagnostic inventory now covers 37 cases and 74 answers. Of those answers, 32 have conditional support, 40 lack matching evidence and 2 have conflicting sources.
+
 ## v53 review · 2026-12-30
 
 [Before](docs/v53/conflicts-before.png) · [Axle comparison](docs/v53/conflicts-after.png) · [Gauge comparison](docs/v53/gauge-review.png)

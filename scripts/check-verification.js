@@ -24,8 +24,8 @@ for(const [id,p] of Object.entries(profiles)){
   }
   assert.equal(v.grade('piston-1'),'UNKNOWN','ideal cycle must not authenticate piston');
   assert.equal(v.grade('vehicle'),'UNKNOWN','no inherited evidence from body dimensions');
-  assert.equal(v.grade(cfg.demo,'specification'),'B');
-  assert.equal(v.grade(cfg.demo,'procedure'),'B');
+  assert.equal(v.grade(cfg.demo,'specification'),cfg.make==='ford'?'A':'B');
+  assert.equal(v.grade(cfg.demo,'procedure'),cfg.make==='ford'?'A':'B');
   assert.equal(v.grade('foreign-id'),'UNKNOWN');
   assert.equal(m.diagnostics,cfg.cases.length);
   assert.equal(m.circuits,cfg.circuits.length);
@@ -77,6 +77,20 @@ for(const [id,p] of Object.entries(profiles)){
       assert.equal(test.metrics.conflicts,m.conflicts);
     }
     const catalog=v.exportData().candidates;
+    const suspension=catalog.filter(c=>c.ref==='rear');
+    assert.equal(suspension.length,12);
+    assert.equal(new Set(suspension.map(c=>c.number)).size,6);
+    assert(!catalog.some(c=>['ZZMA28700B','1F75-28-700A','1F20-28-160'].includes(c.number)));
+    for(const side of ['left','right']){
+      for(const [number,part,a,b] of [['1F70-26-151','bearing',5,4],['ZZL2-26-157','seal',6,5]]){
+        const rows=catalog.filter(c=>c.number===number&&c.component==='axle-'+part+'-'+side);
+        assert.deepEqual(rows.map(c=>[c.ref,c.diagram]),[['rearGear',a],['rearBrake',b]]);
+      }
+      const end='rear-'+side+'-';
+      assert(suspension.some(c=>c.component===end+'damper'&&c.diagram===16&&c.number==='1F74-28-700A'));
+      assert(catalog.some(c=>c.component===end+'wheel-cylinder'&&c.label.includes('9 in brake')));
+      assert(catalog.some(c=>c.component===end+'drum'&&c.label.includes('10 in brake')));
+    }
     const axle=catalog.filter(c=>c.ref==='rearGear');
     assert.equal(new Set(axle.map(r=>r.number)).size,22);
     assert.equal(m.verifiedPartNumbers,0);
@@ -108,6 +122,7 @@ for(const [id,p] of Object.entries(profiles)){
     assert.equal(m.estimated,m.total);
   }
   const spans={
+    ford:{recorded:126,unit:'in',grade:'A',dimensions:1},
     mazda:{recorded:125,unit:'in',grade:'C',dimensions:1},
     jeep:{recorded:105.9,unit:'in',grade:'C',dimensions:7},
     kia:{recorded:106.3,unit:'in',grade:'C',dimensions:7},
@@ -185,7 +200,7 @@ for(const [id,p] of Object.entries(profiles)){
     assert.equal(index.circuitIndex.find(c=>c.id==='brake').terminals.length,0);
     assert.equal(v.search('CF11','Terminal')[0].route,'interlock');
   }
-  assert.equal(index.rotorChecks.length,cfg.make==='mazda'?0:8);
+  assert.equal(index.rotorChecks.length,['mazda','ford'].includes(cfg.make)?0:8);
   assert(index.rotorChecks.every(r=>r.withinTolerance&&r.unit==='mm'));
   if(cfg.make==='jeep'){
     const rotor=model.items.get(index.rotorChecks[0].id);

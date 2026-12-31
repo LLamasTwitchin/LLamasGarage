@@ -29,6 +29,19 @@ function inspect(quality){
   assert.deepEqual(model.path('ring-gear'),['vehicle','chassis','rearAxle','diff','carrier','ring-gear']);
   assert.deepEqual(model.path('joint-bolt-1'),['vehicle','power','shaft','joint','joint-bolt-1']);
   assert.equal(all.filter(n=>n.fastener).length,5);
+  for(const side of ['left','right']){
+    const tag='rear-'+side;
+    for(const [key,eye] of [['front','front'],['lower','rear'],['upper',null]]){
+      const id=tag+'-pivot-'+key,n=items.get(id);
+      assert(n.hardware&&n.access.includes('Stored spring energy')&&!n.refs.length);
+      assert.equal(Math.sign(n.move.x),side==='left'?-1:1);
+      if(eye){
+        const sleeve=tag+'-bushing-'+eye;
+        assert(n.mates.includes(sleeve));
+        close(world.get(id).distanceTo(world.get(sleeve)),0,'Pivot centered in eye');
+      }else assert(n.mates.includes('rails'));
+    }
+  }
   assert.equal(all.filter(n=>n.specs.includes('joint')).length,4);
   assert.equal(all.filter(n=>n.specs.includes('yoke')).length,1);
   for(const n of all.filter(n=>n.fastener)){

@@ -14,7 +14,68 @@
   function bayFuse(n,amp,name,extra){
     return Object.assign({n:n,amp:amp,name:name,group:'Powertrain',cavity:String(n),panel:'Engine compartment',limit:sorentoLimit},extra||{});
   }
+  const fordGuide='https://www.fordservicecontent.com/Ford_Content/catalog/owner_guides/05f12og4e.pdf';
+  const fordCatalog='https://www.auto-brochures.com/makes/Ford/F-150/Ford_US%20F-150_2005.pdf';
+  // Regular Cab 4x2, illustrative 6.5 ft Styleside. Close the rounded
+  // overhangs to the guide length by subtracting 0.1 in at the rear.
+  const f150In={length:211.2,width:78.9,height:73.7,wheelbase:126,frontOverhang:36.9,rearOverhang:48.3,
+    trackFront:67,trackRear:67,groundClearance:8.3,tire:[255,65,17],bedFloor:78.8,bedFloorIn:33.1,bedSide:22.3};
   window.extraVehicleProfiles={
+    'ford-f150-2005':{
+      schemaVersion:1,id:'ford-f150-2005',
+      identity:{year:2005,make:'Ford',model:'F-150',market:null,trim:null,cab:'Regular Cab',powertrain:'4.6L V8 · RWD'},
+      coverage:{ownerGuide:'2005 Ford F-150 US Owner’s Guide (05f12og4e)',userFuseImages:false,serviceManual:false,trimVerified:false,
+        options:'Confirm market, build, transmission, axle, wheel hardware, bed length and style. No fuse chart assigned.'},
+      model:{
+        kind:'three-webgl-procedural',bodyStyle:'pickup',mark:'F-150',bodyIn:f150In,...lay(f150In),
+        geometry:'Regular Cab 4x2 drawing example only. The 6.5 ft Styleside uses a 126 in wheelbase, 211.2 in length, 78.9 in width, 73.7 in height and 67 in tracks. The 8 ft box has a different wheelbase. Bed, tires, paint, wheel pattern and trim are unconfirmed. Surfaces and component positions are estimates.',
+        palette:{body:'#33668e',wheel:'#aeb6bd',interior:'#373d42'},
+        cameraViews:{
+          exterior:{position:[4.9,2.7,-5.6],target:[0,.9,0]},
+          underhood:{position:[1.7,2.6,-3.8],target:[0,.8,-1]},
+          underside:{position:[.4,-3.8,.8],target:[0,.34,.2]}
+        },scenes:['exterior','underhood','underside','exploded']
+      },
+      data:{
+        fuses:[],groupInfo:{},
+        guides:[
+          {title:'Charging warning',reason:'The charge warning concerns system voltage. It cannot identify a failed alternator.',
+            checks:['Record whether it appeared only at key-on, at low idle with accessories, or while running normally.','If equipped, copy the exact message center wording.'],
+            meaning:'Separate the lamp check from an active warning with the engine running.',
+            branch:'For a persistent warning or one at normal engine speed, arrange prompt electrical service. See pages 13 and 78.',
+            stop:'Stop safely if lights fade, the engine falters or you smell burning. Never disconnect a battery with the engine running.',refs:[]},
+          {title:'Oil pressure gauge',reason:'The gauge indicates pressure. Check oil level separately.',
+            checks:['If the gauge drops below the normal range, stop safely and shut off the engine.','Follow the oil level check in the guide.'],
+            meaning:'A correct oil level cannot rule out low pressure.',
+            branch:'If the level is correct, have a qualified technician investigate. See pages 17 and 78.',
+            stop:'Keep the engine off with a pressure warning. Arrange assistance.',refs:[]}
+        ],
+        components:{
+          engine:{label:'4.6L V8',zone:'bay',pos:[0,-1.08,.79],role:'Longitudinal engine study. Exact mounting points are unknown.',refs:['Ford guide p. 293'],color:'#648994'},
+          battery:{label:'Battery',zone:'bay',pos:[-.48,-1.48,.75],role:'Electrical storage. Position and cable routing are illustrative.',refs:['Confirm fitted battery and polarity.'],color:'#c99942'},
+          alternator:{label:'Charging system',zone:'bay',pos:[.23,-1.44,.95],role:'Generates electrical power with the engine running. A warning does not identify the cause.',refs:['Ford guide pp. 13, 78'],color:'#dd8155'},
+          radiator:{label:'Radiator',zone:'bay',pos:[0,-1.94,.7],role:'Transfers heat to air. Never open a hot cooling system.',refs:['Approximate location'],color:'#52999b'},
+          fuelTank:{label:'Fuel tank',zone:'under',pos:[-.28,.47,.34],role:'Fuel storage envelope only. Capacity and routing unconfirmed.',refs:['Keep away from heat and sparks.'],color:'#bf994c'}
+        },
+        scenarios:{charging:{
+          needs:['state','warning'],name:'Charging warning',level:'SYNTHETIC PRACTICE',
+          copy:'Practice distinguishing a lamp check from a persistent warning. All observations are simulated.',
+          target:'alternator',symptom:'Charge warning stays on',cause:'a simulated charging warning with the cause still open',
+          interrupt:'NO COMPONENT DIAGNOSIS',tests:[
+            ['state','Engine state','RUNNING','The simulated engine is operating at normal speed.'],
+            ['warning','Message center','WARNING','The example warning persists beyond the initial lamp check.']
+          ],hint:'Compare engine state and warning duration.',code:{},repair:'Record the warning (practice)',
+          done:'Arrange professional charging-system testing. No repair is implied.',path:['Battery','Charging system','Warning display']
+        }}
+      },
+      caseLog:{kicker:'REGULAR CAB · RWD',title:'2005 Ford F-150',lede:'4.6L V8 · Regular Cab · rear-wheel drive. The drawing uses one possible bed and wheel configuration.',
+        blocks:[
+          {h:'Identify the bed',p:['Ford lists a 126 in wheelbase for the 6.5 ft Styleside and Flareside. The 8 ft Styleside uses 144.5 in. This model shows the shorter Styleside as an example.']},
+          {h:'Confirm the equipment',p:['Check the labels and build record before using a wheel or axle reference. Save observations privately in Verify → Installed equipment. The guide covers multiple options.']}
+        ],links:[{label:'Ford owner’s guide · Regular Cab',href:fordGuide+'#page=293'},{label:'Ford sales catalog · dimensions',href:fordCatalog+'#page=17'}]},
+      provenance:{manual:fordGuide,dimensions:fordCatalog,report:'Year, model, cab, engine and rear-wheel drive supplied for this profile.'},
+      trainingDataSynthetic:true
+    },
     'jeep-grand-cherokee-2004':{
       schemaVersion:1,
       id:'jeep-grand-cherokee-2004',

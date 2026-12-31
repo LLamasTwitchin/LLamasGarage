@@ -16,6 +16,30 @@ const unit=B.STAGE/1000,near=(a,b)=>assert(Math.abs(a-b)<1e-4,a+' != '+b);
 const report=[];
 for(const [id,p] of Object.entries(profiles)){
   const cfg=D.catalog(id,p),make=cfg.make;
+  if(make==='ford'){
+    assert.equal(cfg.cyl,8);assert.equal(cfg.banks,2);assert(!cfg.cross);
+    assert(!cfg.sources.rotor&&!cfg.sources.joint&&!cfg.specifications.guidePin);
+    assert.equal(cfg.specifications.lug.value,'200 N·m');
+    const m=M.build(T,B,p,cfg);
+    assert(m.items.has('shaft')&&!m.items.has('cv-left')&&!m.items.has('coupling-tube'));
+    assert.equal([...m.items.values()].filter(t=>t.fastener).length,24);
+    for(const side of ['left','right'])for(const end of ['front','rear']){
+      const id=end+'-'+side,wheel=id+'-wheel';
+      const seats=m.dimensions.lugSeats;
+      assert.equal(seats.length,6);
+      assert.equal(new Set(seats.map(v=>v.join(','))).size,6);
+      for(const [i,[x,y,z]] of seats.entries()){
+        const k=id+'-'+(i+1)+'-nut',nut=m.items.get(k);
+        assert.deepEqual(nut.mates,[wheel,id+'-end']);
+        assert.deepEqual(nut.specs,['lug']);
+        const actual=m.world.get(k).clone().sub(m.world.get(wheel));
+        near(actual.x,side==='left'?-x:x);near(actual.y,y);near(actual.z,z);
+      }
+    }
+    const long={...cfg,config:cfg.config.replace('6.5 ft','8 ft')};
+    assert.equal(B.wheelbaseClaims(p,long)[0].applicable,false);
+    continue;
+  }
   if(make==='mazda'){
     assert(!cfg.sources.rotor&&!cfg.specifications.guidePin);
     continue;
