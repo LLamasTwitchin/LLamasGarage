@@ -155,6 +155,8 @@
     const cells=layout.map(n=>!n?'<span class="ws-latch">LATCH</span>':n==='*'?'<span>∗</span>':
       '<button type="button" aria-label="F06 cavity '+n+'" aria-pressed="'+(n==='11')+'" data-cavity="'+n+'">'+n+'</button>').join('');
     return '<div class="ws-face"><b>F06 · selector connector</b><small>SD452-2 · KET_090II_11F_W</small>'+
+      '<div class="ws-source"><a href="https://static.nhtsa.gov/odi/rcl/2015/RCRIT-15V626-8157.pdf#page=5" target="_blank" rel="noopener noreferrer">Kia SC124 · page 5 ↗</a>'+
+      '<p>F06 location unconfirmed. Kia shows connector L on the right of the shifter. The photo does not identify it as F06. Do not use the model to choose a side.</p></div>'+
       '<div class="ws-pin-grid" role="group" aria-label="F06 drawing labels">'+cells+'</div>'+
       '<div aria-live="polite">'+pins.map(t=>'<div data-pin-note="'+t.cavity+'"'+(t.cavity==='11'?'':' hidden')+'><b>F06 · '+t.cavity+'</b><p>'+esc(t.description)+'</p>'+
         '<button type="button" data-hw-pick="'+targets[t.cavity]+'">Inspect '+(targets[t.cavity]==='shiftLock'?'shift lock':targets[t.cavity]==='parkSwitch'?'Park switch':'sport switch')+' ›</button></div>').join('')+

@@ -82,6 +82,18 @@ function run(){
   const baseline=JSON.parse(fs.readFileSync(path.join(__dirname,'selector-baseline.json'),'utf8'));
   const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
   const sheet=read('selector-review.html');
+  const ui=read('assets/workshop.js');
+  const render=ui.slice(ui.indexOf('function selectorFace('),ui.indexOf('function bindSelectorFace('));
+  function face(vehicle,conflict=false){
+    const row={id:'interlock',source:'shiftDiagram',conflict,
+      terminals:['3','4','5','6','7','9','10','11'].map(cavity=>({connector:'F06',cavity,description:'test'}))};
+    return vm.runInNewContext(render+';selectorFace(row)',{row,cfg:{id:vehicle},esc:String});
+  }
+  const card=face(id);
+  assert(card.includes('RCRIT-15V626-8157.pdf#page=5')&&card.includes('F06 location unconfirmed'));
+  assert.equal((card.match(/data-cavity=/g)||[]).length,8);
+  assert.equal(face('mazda-b4000-1994'),'');
+  assert.equal(face(id,true),'');
   assert.deepEqual(Array.from(sheet.matchAll(/data-mm="([0-9.]+)"/g),m=>Number(m[1])),Object.values(baseline.spans).map(s=>s.modelMm));
   assert(sheet.includes('The model is illustrative')&&read('sw.js').includes('./selector-review.html')&&read('assets/workshop.js').includes('./selector-review.html'));
   for(const level of ['low','high','ultra']){
