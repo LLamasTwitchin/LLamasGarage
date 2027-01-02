@@ -316,7 +316,9 @@
       '<label><span>Max error</span><input type="number" min="0" step="any" autocomplete="off" aria-label="Maximum error per reading in mm" placeholder="± mm" data-bound value="'+esc(readings.get(cfg.id+'/shaft/error')||'')+'"><span>± mm</span></label>'+
       '<p role="status"></p></section>':'';
     const reference=!drive&&!rotor&&cfg.id==='mazda-b4000-1994'?
-      '<div class="ws-source"><a target="_blank" rel="noopener noreferrer" href="https://www.autodetective.com/directory/1994/mazda/b-series/trim/b4000-le-cab-plus-2wd/">1994 B4000 LE Cab Plus 2WD · AutoDetective ↗</a>'+
+      '<div class="ws-source"><a target="_blank" rel="noopener noreferrer" href="https://importarchive.com/brochures/mazda/mazdatruck1994_02/mazdatruck1994_02_022.jpg">1994 Mazda Truck · Dimensions table ↗</a>'+
+      '<p>Use Cab Plus 4x2. The 114 in Long Bed wheelbase is a different body.</p>'+
+      '<a target="_blank" rel="noopener noreferrer" href="https://www.autodetective.com/directory/1994/mazda/b-series/trim/b4000-le-cab-plus-2wd/">1994 B4000 LE Cab Plus 2WD · AutoDetective ↗</a>'+
       '<p>Vehicle Specifications lists a 125 in wheelbase, 56.7 in front track and 57.3 in rear track. These nominal values match the model. Check cab and trim before comparing.</p></div>':'';
     return '<details class="ws-measure"><summary>'+title+'</summary><p>'+note+'</p><small>'+esc(cfg.config)+'</small>'+(study?study.diagram:'')+reference+
       '<p>Enter measured mm. Difference = measured minus model. Readings stay here until reload.</p>'+

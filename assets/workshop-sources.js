@@ -350,7 +350,7 @@
       "accessed": "2026-12-29",
       "status": "Secondary published span. Installed axle unconfirmed.",
       "url": "https://www.kbb.com/mazda/b-series-cab-plus/1994/specs/",
-      "research": "Rear track 57.3 in remains a separate 1996 body-decode figure and does not grade this axle. KBB lists 6.6 in minimum ground clearance on the B4000 LE column. The shell still uses the recorded 6.7 in Ranger-table rocker and says so.",
+      "research": "The 1994 Mazda Truck brochure Dimensions table lists 125 in for Cab Plus and 56.7 / 57.3 in front / rear track for 4x2. These values do not identify the installed axle. The 6.7 in model rocker clearance remains a Ranger-based estimate.",
       "claims": [
         {
           "kind": "dimension",
@@ -368,7 +368,7 @@
           "to": "Rear axle centerline",
           "numericalToleranceIn": 0.05,
           "verified": false,
-          "description": "KBB lists Wheel Base 125 inches on every 1994 B-Series Cab Plus column, including 2WD B4000 LE and the 4WD columns. Overall length on that table is 202.7 inches. Accessed 2026-12-29. CarsDirect's 1994 B4000 specs page, on the SE 4x2 Long Bed trim, lists wheelbase 114 inches and length 197.5 inches. That long-bed body is not bound. The compared distance is only the span between the modeled axle centerlines. It does not locate the housing, spring pads, pinion, track or installed axle."
+          "description": "KBB lists a 125 in Cab Plus wheelbase. The 1994 Mazda truck brochure agrees in the Cab Plus column. The Long Bed column lists 114 in. Only axle-center spacing is compared here. The axle housing, spring pads and pinion are unverified."
         }
       ]
     },

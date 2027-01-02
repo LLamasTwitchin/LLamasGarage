@@ -35,6 +35,7 @@ for(const [id,p] of Object.entries(profiles)){
     const nominal=[spec.trackFront,spec.trackRear,spec.wheelbase,spec.wheelbase];
     v.forEach((mm,i)=>assert(Math.abs(mm-nominal[i]*25.4)<1e-6,id+' wheel center error '+i));
     assert.equal(initial.includes('autodetective.com'),cfg.make==='mazda');
+    assert.equal(initial.includes('mazdatruck1994_02_022.jpg'),cfg.make==='mazda');
     if(cfg.make==='mazda'){
       assert.deepEqual(nominal,[56.7,57.3,125,125]);
       assert(initial.includes('3175.0 mm'));
