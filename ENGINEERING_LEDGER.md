@@ -1,5 +1,11 @@
 # LLamasGarage engineering ledger
 
+## v69 review · 2027-01-02
+
+The [2011 Sorento 2WD 2.4 L brake system specifications](https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/Specifications/Mechanical%20Specifications/Brakes%20and%20Traction%20Control/System%20Specifications/) list a 300 mm (11.81 in) ventilated front disc, 28 mm thick, and a 302 mm (11.89 in) solid rear disc, 11 mm thick. The [US brochure, p. 22](https://www.auto-brochures.com/makes/Kia/Sorento/Kia_US%20Sorento_2011-2.pdf#page=22) rounds those diameters to 11.8 in and 11.9 in. The front mesh keeps the catalog example at 300 × 28 mm. Hat height, bore and PCD remain catalog-only. Rear corners now have selectable solid-rotor nodes sized to the archive diameter and thickness. Hat and parking-drum geometry stay estimated.
+
+The [front rotor archive page](https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/Specifications/Mechanical%20Specifications/Brakes%20and%20Traction%20Control/Brake%20Rotor%2FDisc/Front/) lists a 26.4 mm service limit. An [XM inspection page](https://xm.ksmanual.com/front_disc_brake_inspection-921.html) lists 26 mm. That front wear limit stays unresolved. The [rear rotor archive page](https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/Specifications/Mechanical%20Specifications/Brakes%20and%20Traction%20Control/Brake%20Rotor%2FDisc/Rear/) lists 9.4 mm. A 320 mm front diameter appeared only on a secondary table and was not on the opened archive pages. A 325 mm / 16-inch-wheel table is a different equipment row. Installed equipment remains unconfirmed. Offline cache `llamasgarage-v69`.
+
 ## v59 review · 2026-12-31
 
 [Earlier key-on check](docs/v59/map-before.png) · [Monitor status](docs/v59/map-status.png) · [Signal comparison](docs/v59/map-response.png) · [Open the Sorento monitor check](index.html#vehicle=kia-sorento-2011&section=simulator&part=map&mode=diagnose&case=case-8)

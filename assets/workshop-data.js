@@ -47,6 +47,8 @@
         ['cableAdjust','Transaxle cable adjusting nut','7.8–11.8 N·m','selectorService','Adjustment step 3(2), nut B only. Requires both levers in Neutral and the specified free-play procedure. Confirm correspondence at every range afterward.'],
         ["guidePin", "Front guide rod bolt B", "21.6–31.4 N·m", "frontBrake", "Front pad replacement step 1, lower guide bolt B in the illustration only. Confirm the callout on the vehicle. Excludes mounting bolts C and hose eyebolt."],
         ["guidePart", "Guide rod bolt · catalog listing", "5816333000", "brakeCatalog", "Front pair of calipers, four listed in total. Check production date and supersession."],
+        ["frontDisc", "Front disc · archive", "300 mm × 28 mm ventilated", "brakeSystem", "2011 2WD 2.4 L archive. Brochure lists 11.8 in. Hat, bore and PCD remain catalog-only. Front wear limit unresolved."],
+        ["rearDisc", "Rear disc · archive", "302 mm × 11 mm solid", "brakeSystem", "2011 2WD 2.4 L archive. Brochure lists 11.9 in. Rear wear limit 9.4 mm is archive-only. Installed equipment unconfirmed."],
         ['mount','Transaxle mount through-bolt A','78.5–107.9 N·m','mount','Step 21 only. Separate from the engine bracket in step 20. Powertrain support and the full removal procedure are mandatory.'],
         ['sub','Front subframe mounting bolts','137.3–156.9 N·m','mount','Step 19 only. Confirm the callout. Support the subframe with approved equipment.'],
         ['drain','Oil pan drain bolt','34.3–44.1 N·m','oil','New gasket required. Use the engine oil pan reference only.'],

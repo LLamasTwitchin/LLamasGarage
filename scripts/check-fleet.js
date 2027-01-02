@@ -47,6 +47,12 @@ for(const [id,p] of Object.entries(profiles)){
   const [sample,d,t,h,bore,pcd,hole,torque]=expected[make];
   assert(cfg.sources.rotor.title.includes(sample));
   assert.equal(cfg.specifications.guidePin.value,torque);
+  if(make==='kia'){
+    assert.equal(cfg.specifications.frontDisc.value,'300 mm × 28 mm ventilated');
+    assert.equal(cfg.specifications.rearDisc.value,'302 mm × 11 mm solid');
+    assert.match(cfg.sources.brakeSystem.scope,/300 mm/);
+    assert.match(cfg.sources.frontRotorSpec.conflict,/26\.4 mm/);
+  }
   for(const quality of ['low','high']){
     const model=M.build(T,B,p,cfg,quality);
     const pos=id=>model.items.get(id).group.getWorldPosition(new T.Vector3()).multiplyScalar(1/unit);

@@ -23,7 +23,7 @@
     const calRef='frontBrake'+catalog+(gm||van?' brakePiston':'');
     mounted.name=pos+' disc brake';
     mounted.role=note+'Floating caliper and vented disc study. Keep the vehicle secured. Separation shows relationships only.';
-    mounted.refs=['frontBrake','rotor'];mounted.identityGrade='B';
+    mounted.refs=kia?['frontBrake','rotor','brakeSystem','brakeSpec']:['frontBrake','rotor'];mounted.identityGrade='B';
     mounted.base.x=s*(40-deck)*U;
     mounted.group.position.copy(mounted.base);mounted.group.scale.x=s;
     const vector=(x,y=0,z=0)=>[x*U,y*U,z*U];
@@ -56,9 +56,12 @@
     const cutIron=M('#acb5ba',.78,.28),casting=M('#646d70',.53,.58),lining=M('#383633',.08,.86);
     const bridge=M('#4f6575',.54,.42);
     part(brake,disc,'Vented rotor',vector(0),vector(62),
+      kia?note+'Archive disc 300 × 28 mm ventilated. Brochure lists 11.8 in. Mesh uses the DuraGo '+listing+' example at '+diameter+' × '+thickness+
+      ' mm. Overall height '+height+' mm, bore '+bore+' mm, five '+lugDiameter+' mm holes on '+pcd+' mm PCD remain catalog-only. Hat profile and cooling vanes estimated. Front wear limit unresolved.':
       note+'DuraGo '+listing+' catalog example, '+diameter+' × '+thickness+' mm. Overall height '+height+
       ' mm, bore '+bore+' mm, five '+lugDiameter+' mm holes on '+pcd+' mm PCD. Hat profile and cooling vanes estimated. No wear limit inferred.',
-      'rotor','C');
+      kia?'rotor brakeSystem brakeSpec frontRotorSpec':'rotor','C');
+    if(kia)items.get(disc).specs=['frontDisc'];
     // Lift the sliding body before moving the pads and extracting the disc.
     // The carrier moves radially clear of the friction annulus. Pin withdrawal
     // is axial and remains local to the carrier even in isolated group views.

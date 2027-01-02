@@ -555,6 +555,20 @@
         if(front&&!pickup){
           const fleet=typeof module!=='undefined'?require('./fleet-assemblies.js'):root.FleetAssemblies;
           fleet.frontBrake({T,B,cfg,quality,items,add,artist,block,cyl,torus,pipe,bolt,M,iron,steel,chrome,black,rubber,gold,caseMetal,fine,tag,pos,s,r,brake,zero});
+        }else if(kia&&!front){
+          const disc=tag+'-rotor';
+          items.get(brake).refs=['brakeSystem','brakeSpec','rearRotorSpec'];
+          items.get(brake).role='Rear solid disc and drum-in-hat parking brake. Archive disc 302 × 11 mm. Confirm installed hardware.';
+          add(brake,disc,pos+' · Solid rotor',[0,0,0],[s*.062,0,0],
+            'Archive rear disc 302 mm outer diameter, 11 mm thick, solid. Brochure lists 11.9 in. Hat, bore and parking-drum geometry estimated. Illustrative mesh follows the archive diameter and thickness.','brakeSystem brakeSpec rearRotorSpec','rearDisc');
+          items.get(disc).identityGrade='B';
+          items.get(disc).rotorDimensions={diameter:302,thickness:11};
+          cyl(disc,steel,zero,.151*B.STAGE,.011*B.STAGE,'x');
+          cyl(disc,iron,[s*.018,0,0],.078*B.STAGE,.042*B.STAGE,'x');
+          const cal=tag+'-caliper';
+          add(brake,cal,pos+' caliper',[0,.025,.132],[0,.145,.117],'Pads clamp the rotor. No hydraulic service steps are implied.');
+          block(cal,caseMetal,zero,.096,.156,.083,.028);
+          for(const b of [-1,1])block(cal,rubber,[b*.023,0,-.029],.016,.129,.061);
         }else{
           cyl(brake,steel,zero,r*.527,.024,'x');cyl(brake,iron,[s*.023,0,0],r*.25,.071,'x');
           torus(brake,chrome,zero,r*.486,.008,'x');

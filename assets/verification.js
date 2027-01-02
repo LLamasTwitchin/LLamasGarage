@@ -68,7 +68,7 @@
     if(!checks.length)return '';
     const groups=Array.from(new Set(checks.map(c=>c.id)));
     const labels={diameter:'Diameter',height:'Height',thickness:'Thickness',bore:'Center bore'};
-    return '<details class="wv-rotors"><summary>Front rotor check · '+checks.filter(c=>c.withinTolerance).length+'/'+checks.length+' match</summary>'+
+    return '<details class="wv-rotors"><summary>Rotor check · '+checks.filter(c=>c.withinTolerance).length+'/'+checks.length+' match</summary>'+
       '<p>These are measurements of the assembled mesh in mm. The 0.05 mm comparison allowance is for rendering only. It cannot confirm installed fitment or wear limits.</p>'+
       groups.map(id=>'<table><caption>'+esc(items.get(id).name)+'</caption><thead><tr><th>Size</th><th>Catalog</th><th>Model</th></tr></thead><tbody>'+
         checks.filter(c=>c.id===id).map(c=>'<tr><th scope="row">'+esc(labels[c.field])+'</th><td>'+esc(c.catalog)+'</td><td>'+esc(c.rendered)+(c.withinTolerance?'':' · mismatch')+'</td></tr>').join('')+

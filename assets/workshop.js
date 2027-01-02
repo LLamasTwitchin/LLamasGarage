@@ -294,16 +294,19 @@
     const drive=cfg.id==='mazda-b4000-1994'&&['shaft','front-joint','coupling-tube','bearing','joint','joint-cross','rear-tube','rear-joint','pinion-flange'].includes(p.id);
     const study=drive?shaftStudy(model.world,VehicleBodies.STAGE):null;
     if(drive&&!study)return '';
-    const rotor=/^front-(left|right)-rotor$/.test(p.id);
+    const rotor=/^(front|rear)-(left|right)-rotor$/.test(p.id);
     if(!drive&&!rotor&&!['vehicle','rolling','frontAxle','rearAxle'].includes(p.id)&&
        !/^(front|rear)-(left|right)-(wheel|end)$/.test(p.id))return '';
     const r=p.renderedRotor;
-    const rows=drive?study.rows:rotor?(r&&p.rotorDimensions&&p.refs.includes('rotor')?
-      [['Outer diameter',r.diameter],['Disc thickness',r.thickness],['Overall height',r.height],['Center bore',r.bore]]:[]):centerSpans(model.world,VehicleBodies.STAGE);
+    const kiaRear=cfg.id==='kia-sorento-2011'&&/^rear-(left|right)-rotor$/.test(p.id);
+    const rows=drive?study.rows:rotor?(r&&p.rotorDimensions&&(p.refs.includes('rotor')||kiaRear)?
+      (kiaRear?[['Outer diameter',r.diameter],['Disc thickness',r.thickness]]:
+      [['Outer diameter',r.diameter],['Disc thickness',r.thickness],['Overall height',r.height],['Center bore',r.bore]]):[]):centerSpans(model.world,VehicleBodies.STAGE);
     if(!rows.length||rows.some(([,v])=>!Number.isFinite(v)||v<=0))return '';
-    const title=drive?'Driveline center distances':rotor?'Front rotor comparison':'Wheel center comparison';
+    const title=drive?'Driveline center distances':kiaRear?'Rear rotor comparison':rotor?'Front rotor comparison':'Wheel center comparison';
     const note=drive?'Two-piece Cab Plus illustration. The model places the coupling halfway between the end joints. Actual layout and lengths are unknown. Compare centers only. Do not order parts from these values.':
-      rotor?'Assembled mesh, catalog example only. Fitment and service limits unverified.':'Assembled model. Track is lateral wheel-center spacing. Wheelbase is longitudinal spacing on each side. Installed dimensions unverified.';
+      kiaRear?'Assembled mesh follows the 302 mm by 11 mm archive disc. Hat and parking-drum geometry are estimated. Fitment unverified.':
+      rotor?(cfg.id==='kia-sorento-2011'?'Assembled mesh uses the catalog example. Archive diameter and thickness are 300 mm and 28 mm. Hat, bore and PCD remain catalog-only. Front wear limit unresolved.':'Assembled mesh, catalog example only. Fitment and service limits unverified.'):'Assembled model. Track is lateral wheel-center spacing. Wheelbase is longitudinal spacing on each side. Installed dimensions unverified.';
     const body=rows.map(([label,value],i)=>{
       const mm=Number(value.toFixed(1)),key=cfg.id+'/'+(drive?'shaft':rotor?p.id:'wheels')+'/'+i;
       const raw=readings.get(key)||'';
@@ -320,6 +323,11 @@
       '<p>Kia lists 1618 mm front track, 1621 mm rear track and a 2700 mm wheelbase. The model uses the metric values. Kia rounds inches to one decimal.</p>'+
       '<a target="_blank" rel="noopener noreferrer" href="https://www.auto-brochures.com/makes/Kia/Sorento/Kia_US%20Sorento_2011-2.pdf#page=21">US brochure · Wheels by trim, pp. 21–22 ↗</a>'+
       '<p>The model shows the LX example (P235/65R17 on 7.0J×17). The EX example uses P235/60R18 on 7.0J×18. Kia gives one track pair without a wheel-size breakdown. Check the vehicle label and fitted wheels before comparing.</p></div>':
+      rotor&&cfg.id==='kia-sorento-2011'?
+      '<div class="ws-source"><a target="_blank" rel="noopener noreferrer" href="https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/Specifications/Mechanical%20Specifications/Brakes%20and%20Traction%20Control/System%20Specifications/">2011 Sorento 2WD 2.4 L brake specifications ↗</a>'+
+      '<p>'+(kiaRear?'Archive rear disc: 302 mm (11.89 in) solid, 11 mm thick. Rear service limit 9.4 mm is archive-only.':'Archive front disc: 300 mm (11.81 in) ventilated, 28 mm thick. Front wear limit is unresolved: one archive lists 26.4 mm and another XM page lists 26 mm.')+'</p>'+
+      '<a target="_blank" rel="noopener noreferrer" href="https://www.auto-brochures.com/makes/Kia/Sorento/Kia_US%20Sorento_2011-2.pdf#page=22">US brochure · BRAKES, p. 22 ↗</a>'+
+      '<p>The brochure lists 11.8 in ventilated front discs and 11.9 in solid rear discs. Those inch rows are rounded. A 320 mm front figure from a secondary table was not on the opened archive pages.</p></div>':
       !drive&&!rotor&&cfg.id==='mazda-b4000-1994'?
       '<div class="ws-source"><a target="_blank" rel="noopener noreferrer" href="https://importarchive.com/brochures/mazda/mazdatruck1994_02/mazdatruck1994_02_022.jpg">1994 Mazda Truck · Dimensions table ↗</a>'+
       '<p>Use Cab Plus 4x2. The 114 in Long Bed wheelbase is a different body.</p>'+

@@ -956,12 +956,57 @@
       "title": "DuraGo BR900892 · AutoPartsPrime listing",
       "parts": [{"number":"BR900892","description":"DuraGo replacement rotor example · installed fit unknown","component":"front-left-rotor"}],
       "section": "Vented front rotor • product specifications",
-      "scope": "2011 kia sorento. Aftermarket sample only. Model dimensions do not establish OE fit or wear limits.",
+      "scope": "2011 kia sorento. Aftermarket sample for hat height, bore, PCD and lug holes. Disc diameter and thickness are compared separately with the 2WD 2.4 L archive. Installed fit and wear limits remain unconfirmed.",
       "grade": "C",
       "url": "https://www.autopartsprime.com/sc/2011-kia-sorento-brake-pads-discs-calipers",
       "date": "Unknown",
       "revision": "Unknown",
-      "accessed": "2026-12-28"
+      "accessed": "2027-01-02"
+    },
+    "brakeSystem": {
+      "title": "Service archive · Sorento 2WD 2.4 L brake system specifications",
+      "section": "Mechanical Specifications · System Specifications · Front Disc brake and Rear brake",
+      "scope": "2011 Sorento 2WD 2.4 L archive. Front ventilated disc O.D. 300 mm (11.81 in), thickness 28 mm. Rear solid disc O.D. 302 mm (11.89 in), thickness 11 mm. Installed equipment unconfirmed.",
+      "grade": "B",
+      "url": "https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/Specifications/Mechanical%20Specifications/Brakes%20and%20Traction%20Control/System%20Specifications/",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2027-01-02",
+      "status": "Archive table reviewed · installed equipment unconfirmed"
+    },
+    "brakeSpec": {
+      "title": "Kia Motors America · 2011 Sorento US brochure",
+      "section": "Specifications · BRAKES · PDF page 22",
+      "scope": "2011 US Sorento, 2.4 L I4 and 3.5 L V6 rows. Front 11.8 in ventilated discs. Rear 11.9 in solid discs. Brochure inches are rounded. No 2WD/AWD split on this row.",
+      "grade": "B",
+      "url": "https://www.auto-brochures.com/makes/Kia/Sorento/Kia_US%20Sorento_2011-2.pdf#page=22",
+      "date": "Unknown",
+      "revision": "UK110 PM001A",
+      "accessed": "2027-01-02",
+      "status": "Published brochure reference · installed equipment unconfirmed"
+    },
+    "frontRotorSpec": {
+      "title": "Service archive · Sorento 2WD 2.4 L front rotor",
+      "section": "Brake Rotor/Disc · Front · thickness and runout",
+      "scope": "2011 Sorento 2WD 2.4 L archive. Standard thickness 28 mm. This page lists a 26.4 mm service limit. Another XM archive lists 26 mm. Do not use either front wear limit until the conflict is resolved.",
+      "grade": "B",
+      "url": "https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/Specifications/Mechanical%20Specifications/Brakes%20and%20Traction%20Control/Brake%20Rotor%2FDisc/Front/",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2027-01-02",
+      "status": "Thickness reviewed · front wear limit unresolved",
+      "conflict": "Front disc service limit is 26.4 mm on this 2011 2WD 2.4 L page and 26 mm on an XM 2011-2015 inspection page."
+    },
+    "rearRotorSpec": {
+      "title": "Service archive · Sorento 2WD 2.4 L rear rotor",
+      "section": "Brake Rotor/Disc · Rear · thickness and runout",
+      "scope": "2011 Sorento 2WD 2.4 L archive. Standard thickness 11 mm. Service limit 9.4 mm. Runout limit 0.03 mm. Installed equipment unconfirmed.",
+      "grade": "B",
+      "url": "https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/Specifications/Mechanical%20Specifications/Brakes%20and%20Traction%20Control/Brake%20Rotor%2FDisc/Rear/",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2027-01-02",
+      "status": "Archive table reviewed · installed equipment unconfirmed"
     },
     "span": {
       "title": "Kia Motors America · 2011 Sorento US owner’s manual (hosted copy)",

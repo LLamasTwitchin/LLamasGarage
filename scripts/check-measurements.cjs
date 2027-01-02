@@ -43,6 +43,11 @@ for(const [id,p] of Object.entries(profiles)){
       assert.deepEqual(Array.from(spec.tire),[235,65,17]);
       assert.match(initial,/P235\/65R17 on 7.0J×17.*P235\/60R18 on 7.0J×18/);
       assert(!card('front-left-rotor').includes('2011-sorento.pdf'));
+      assert.match(card('front-left-rotor'),/300 mm \(11\.81 in\) ventilated, 28 mm thick/);
+      assert.match(card('front-left-rotor'),/26\.4 mm.*26 mm/);
+      assert.match(card('rear-left-rotor'),/302 mm \(11\.89 in\) solid, 11 mm thick/);
+      assert.match(card('rear-left-rotor'),/11\.8 in ventilated front discs and 11\.9 in solid rear discs/);
+      assert(card('rear-left-rotor').includes('Outer diameter'));
     }
     if(cfg.make==='mazda'){
       assert.deepEqual(nominal,[56.7,57.3,125,125]);
