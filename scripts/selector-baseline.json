@@ -1,0 +1,180 @@
+{
+  "vehicleId": "kia-sorento-2011",
+  "profile": {
+    "year": 2011,
+    "make": "Kia",
+    "model": "Sorento",
+    "generation": "II (XM)",
+    "market": "US",
+    "trim": null,
+    "powertrain": "2.4L gasoline, FWD, automatic"
+  },
+  "baseline": "62e4cb1fe619e35d0bb4d7b103a477843c140503",
+  "pose": "assembled",
+  "stagePerMetre": 0.8542030673655602,
+  "datum": "selectorBase group origin at plate midplane. World axes +X right, +Y up, +Z rear. Bolt axes projected onto XZ at datum height.",
+  "precision": "Rounded to 0.01 mm for software comparisons only. Physical accuracy unknown.",
+  "modelOnlyMm": {
+    "baseWorld": [
+      0,
+      525.64,
+      18.73
+    ],
+    "boltCenters": [
+      [
+        -90.14,
+        0,
+        -98.34
+      ],
+      [
+        90.14,
+        0,
+        -98.34
+      ],
+      [
+        -90.14,
+        0,
+        98.34
+      ],
+      [
+        90.14,
+        0,
+        98.34
+      ]
+    ],
+    "shaftCenter": [
+      0,
+      51.51,
+      0
+    ],
+    "shaftBarAxialLength": 166.24,
+    "linkPinCenter": [
+      -80.78,
+      93.65,
+      0
+    ],
+    "groupOrigins": {
+      "selector": [
+        0,
+        72.58,
+        0
+      ],
+      "selectorBase": [
+        0,
+        0,
+        0
+      ],
+      "selector-bolt-1": [
+        -90.14,
+        9.37,
+        -98.34
+      ],
+      "selector-bolt-2": [
+        90.14,
+        9.37,
+        -98.34
+      ],
+      "selector-bolt-3": [
+        -90.14,
+        9.37,
+        98.34
+      ],
+      "selector-bolt-4": [
+        90.14,
+        9.37,
+        98.34
+      ],
+      "selectorRod": [
+        0,
+        51.51,
+        0
+      ],
+      "selectorShaft": [
+        0,
+        51.51,
+        0
+      ],
+      "selectorLink": [
+        -66.73,
+        51.51,
+        0
+      ],
+      "selectorClip": [
+        -79.61,
+        93.65,
+        0
+      ],
+      "cableClamp": [
+        -79.61,
+        93.65,
+        -126.43
+      ],
+      "shiftLock": [
+        7.02,
+        60.88,
+        -110.04
+      ],
+      "shiftConnector": [
+        -69.07,
+        88.97,
+        55.02
+      ]
+    }
+  },
+  "spans": {
+    "front": {
+      "from": "selector-bolt-1",
+      "to": "selector-bolt-2",
+      "modelMm": 180.28,
+      "physicalMm": null,
+      "uncertaintyMm": null,
+      "source": null,
+      "status": "unknown"
+    },
+    "rear": {
+      "from": "selector-bolt-3",
+      "to": "selector-bolt-4",
+      "modelMm": 180.28,
+      "physicalMm": null,
+      "uncertaintyMm": null,
+      "source": null,
+      "status": "unknown"
+    },
+    "left": {
+      "from": "selector-bolt-1",
+      "to": "selector-bolt-3",
+      "modelMm": 196.67,
+      "physicalMm": null,
+      "uncertaintyMm": null,
+      "source": null,
+      "status": "unknown"
+    },
+    "right": {
+      "from": "selector-bolt-2",
+      "to": "selector-bolt-4",
+      "modelMm": 196.67,
+      "physicalMm": null,
+      "uncertaintyMm": null,
+      "source": null,
+      "status": "unknown"
+    },
+    "FL_RR": {
+      "from": "selector-bolt-1",
+      "to": "selector-bolt-4",
+      "modelMm": 266.8,
+      "physicalMm": null,
+      "uncertaintyMm": null,
+      "source": null,
+      "status": "unknown"
+    },
+    "FR_RL": {
+      "from": "selector-bolt-2",
+      "to": "selector-bolt-3",
+      "modelMm": 266.8,
+      "physicalMm": null,
+      "uncertaintyMm": null,
+      "source": null,
+      "status": "unknown"
+    }
+  }
+}

@@ -175,11 +175,13 @@
       manualLever:['adjust-nut','cable'],shiftLock:['shiftConnector','lockCam','cable'],
       parkSwitch:['shiftConnector','shiftLock'],sportSwitch:['shiftConnector'],shiftConnector:['selector']
     }[id];
-    if(!links)return '';
+    const measure=(id==='selector'||id==='selectorBase'||/^selector-bolt-[1-4]$/.test(id))
+      ? '<div class="ws-source"><a href="./selector-review.html" target="_blank" rel="noopener">Compare selector bolt spacing ↗</a><small>Six model distances · physical dimensions unverified</small></div>' : '';
+    if(!links)return measure;
     const row=book.circuitIndex.find(r=>r.id==='interlock');
     const names={cable:'Shift cable',selector:'Cabin selector',shiftConnector:'F06 connector guide',shiftLock:'Shift lock',
       cablePlate:'Cable retainer',manualLever:'Transaxle lever','adjust-nut':'Adjusting nut',lockCam:'Lock cam'};
-    return (id==='shiftConnector'?selectorFace(row):'')+'<div class="ws-hw-list">'+
+    return measure+(id==='shiftConnector'?selectorFace(row):'')+'<div class="ws-hw-list">'+
       links.map(k=>'<button type="button" data-hw-pick="'+k+'">'+names[k]+' ›</button>').join('')+'</div>';
   }
   function chartDetails(book,path){

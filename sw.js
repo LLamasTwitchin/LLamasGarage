@@ -1,6 +1,7 @@
 /* Offline cache for the guide. Relative paths keep GitHub Pages and a local server in the same scope. */
-const CACHE='llamasgarage-v60';
+const CACHE='llamasgarage-v61';
 const FILES=[
+  './selector-review.html',
   './assets/workshop-sources.js',
   './assets/workshop-data.js',
   './assets/mazda-axle.js',
