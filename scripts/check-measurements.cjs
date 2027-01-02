@@ -28,6 +28,29 @@ for(const [id,p] of Object.entries(profiles)){
       if(cfg.sources.rotor)assert(card(key).includes('Outer diameter'),id);
       else if(m.items.has(key))assert.equal(card(key),'');
     }
+    if(cfg.make==='mazda'){
+      const shaft=card('shaft');
+      assert(shaft.includes('halfway')&&shaft.includes('Actual layout and lengths are unknown'));
+      for(const key of ['bearing','joint','rear-joint','front-joint']){
+        assert(shaft.includes('data-hw-pick="'+key+'"'));
+        assert.equal(card(key),shaft);
+      }
+      const values=Array.from(shaft.matchAll(/data-model="([\d.]+)"/g),v=>Number(v[1]));
+      assert.equal(values.length,4);
+      const xyz=k=>m.items.get(k).group.getWorldPosition(new T.Vector3());
+      const pairs=[['front-joint','joint'],['joint','rear-joint'],['bearing','joint'],['front-joint','rear-joint']];
+      pairs.forEach(([a,b],i)=>assert(Math.abs(xyz(a).distanceTo(xyz(b))*1000/B.STAGE-values[i])<=.051));
+      assert.equal(values[0],values[1]);
+      const original=m.world.get('bearing');
+      m.world.delete('bearing');assert.equal(card('shaft'),'');
+      m.world.set('bearing',m.world.get('rear-joint'));assert.equal(card('shaft'),'');
+      m.world.set('bearing',original.clone().add(new T.Vector3(.001,0,0)));assert.equal(card('shaft'),'');
+      m.world.set('bearing',original);
+      for(const fraction of [.5,1,0]){
+        m.spread(fraction,10,'vehicle');assert.equal(card('shaft'),shaft);
+      }
+      if(quality==='high')console.log('Mazda assembled spans',values);
+    }else if(m.items.has('shaft'))assert.equal(card('shaft'),'');
     m.spread(1,10,'vehicle');assert.equal(card('vehicle'),initial);
     m.spread(0,10,'vehicle');assert.equal(card('vehicle'),initial);
     const bad=new Map(m.world);bad.delete('rear-left-wheel');

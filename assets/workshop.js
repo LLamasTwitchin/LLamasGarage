@@ -249,24 +249,51 @@
     const diff=Math.round((x-mm)*10)/10;
     return (diff>0?'+':'')+diff.toFixed(1);
   }
+  function shaftStudy(world,stage){
+    const ids=['front-joint','bearing','joint','rear-joint'];
+    const points=ids.map(k=>world.get(k));
+    if(!Number.isFinite(stage)||stage<=0||points.some(p=>!p||![p.x,p.y,p.z].every(Number.isFinite)))return null;
+    const [front,support,center,rear]=points;
+    const axis=rear.clone().sub(front).normalize(),mm=1000/stage;
+    const pos=points.map(p=>p.clone().sub(front).dot(axis)*mm);
+    // The current drawing is straight. Suppress the linear diagram if that changes.
+    if(axis.z<=0||!(0<pos[1]&&pos[1]<pos[2]&&pos[2]<pos[3])||
+       points.some(p=>p.clone().sub(front).cross(axis).length()*mm>0.001))return null;
+    const rows=[['A–C · Front to center',front.distanceTo(center)*mm],
+      ['C–D · Center to rear',center.distanceTo(rear)*mm],
+      ['B–C · Support to center',support.distanceTo(center)*mm],
+      ['A–D · Full span',front.distanceTo(rear)*mm]];
+    const names=['Front joint','Center support','Coupling joint','Rear joint'];
+    const marks=pos.map((v,i)=>{
+      const x=16+248*v/pos[3],y=i===1?54:16;
+      return '<circle cx="'+x+'" cy="33" r="5" fill="currentColor"/><text text-anchor="middle" x="'+x+'" y="'+y+'" fill="currentColor">'+('ABCD'[i])+'</text>';
+    }).join('');
+    const diagram='<svg width="100%" viewBox="0 0 280 62" role="img" aria-label="Front to rear, assembled shaft centerline. A front joint, B center support, C coupling joint, D rear joint."><path d="M16 33H264" stroke="currentColor" stroke-width="3"/>'+marks+'</svg>'+
+      '<div class="ws-hw-list">'+ids.map((k,i)=>'<button type="button" data-hw-pick="'+k+'">'+('ABCD'[i])+' · '+names[i]+' ›</button>').join('')+'</div>';
+    return {rows,diagram};
+  }
   function measurementCard(p){
+    const drive=cfg.id==='mazda-b4000-1994'&&['shaft','front-joint','coupling-tube','bearing','joint','joint-cross','rear-tube','rear-joint','pinion-flange'].includes(p.id);
+    const study=drive?shaftStudy(model.world,VehicleBodies.STAGE):null;
+    if(drive&&!study)return '';
     const rotor=/^front-(left|right)-rotor$/.test(p.id);
-    if(!rotor&&!['vehicle','rolling','frontAxle','rearAxle'].includes(p.id)&&
+    if(!drive&&!rotor&&!['vehicle','rolling','frontAxle','rearAxle'].includes(p.id)&&
        !/^(front|rear)-(left|right)-(wheel|end)$/.test(p.id))return '';
     const r=p.renderedRotor;
-    const rows=rotor?(r&&p.rotorDimensions&&p.refs.includes('rotor')?
+    const rows=drive?study.rows:rotor?(r&&p.rotorDimensions&&p.refs.includes('rotor')?
       [['Outer diameter',r.diameter],['Disc thickness',r.thickness],['Overall height',r.height],['Center bore',r.bore]]:[]):centerSpans(model.world,VehicleBodies.STAGE);
     if(!rows.length||rows.some(([,v])=>!Number.isFinite(v)||v<=0))return '';
-    const title=rotor?'Front rotor comparison':'Wheel center comparison';
-    const note=rotor?'Assembled mesh, catalog example only. Fitment and service limits unverified.':'Assembled model. Track is lateral wheel-center spacing. Wheelbase is longitudinal spacing on each side. Installed dimensions unverified.';
+    const title=drive?'Driveline center distances':rotor?'Front rotor comparison':'Wheel center comparison';
+    const note=drive?'Two-piece Cab Plus illustration. The model places the coupling halfway between the end joints. Actual layout and lengths are unknown. Compare centers only. Do not order parts from these values.':
+      rotor?'Assembled mesh, catalog example only. Fitment and service limits unverified.':'Assembled model. Track is lateral wheel-center spacing. Wheelbase is longitudinal spacing on each side. Installed dimensions unverified.';
     const body=rows.map(([label,value],i)=>{
-      const mm=Number(value.toFixed(1)),key=cfg.id+'/'+(rotor?p.id:'wheels')+'/'+i;
+      const mm=Number(value.toFixed(1)),key=cfg.id+'/'+(drive?'shaft':rotor?p.id:'wheels')+'/'+i;
       const raw=readings.get(key)||'';
       return '<label><span>'+label+'<b>'+mm.toFixed(1)+' mm</b></span>'+
         '<input aria-label="'+label+' measured mm" type="number" step="any" min="0" placeholder="mm" autocomplete="off" data-distance="'+esc(key)+'" data-model="'+mm+'" value="'+esc(raw)+'">'+
         '<output aria-live="polite">'+difference(raw,mm)+'</output></label>';
     }).join('');
-    return '<details class="ws-measure"><summary>'+title+'</summary><p>'+note+'</p><small>'+esc(cfg.config)+'</small>'+
+    return '<details class="ws-measure"><summary>'+title+'</summary><p>'+note+'</p><small>'+esc(cfg.config)+'</small>'+(study?study.diagram:'')+
       '<p>Enter measured mm. Difference = measured minus model. Readings stay here until reload.</p>'+
       '<div><b>Model</b><b>Measured</b><b>Diff. mm</b></div>'+body+'<button type="button" data-reset-distances>Clear readings</button></details>';
   }
