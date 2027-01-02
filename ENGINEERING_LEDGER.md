@@ -1,5 +1,9 @@
 # LLamasGarage engineering ledger
 
+## v70 review · 2027-01-02
+
+The [2011 Sorento owner manual, p. 5-18](https://cdn.dealereprocess.com/cdn/servicemanuals/kia/2011-sorento.pdf#page=232) requires the brake pedal, plus ignition ON or a running engine, before the lever can move from Park or Neutral into Reverse. [NHTSA 13V-114](https://static.nhtsa.gov/odi/rcl/2013/RCAK-13V114-9657.PDF) states that a malfunctioning stop lamp switch may keep the shifter from leaving Park. The [SD927-1 stop-lamp sheet](https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/Diagrams/Electrical%20Diagrams/Diagrams%20By%20Number/Diagram%20Set%20SD927%20%28Stop%20Lamps%29/) draws that switch with PCM and ABS branches. The Kia interlock path now includes the brake switch as a functional node. SD452 still does not draw the switch. Connector cavities, wire colors and G4KE versus G4KD pin mapping stay unresolved. SC098 VIN applicability remains unknown. No override or bypass steps were added. Offline cache `llamasgarage-v70`.
+
 ## v69 review · 2027-01-02
 
 The [2011 Sorento 2WD 2.4 L brake system specifications](https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/Specifications/Mechanical%20Specifications/Brakes%20and%20Traction%20Control/System%20Specifications/) list a 300 mm (11.81 in) ventilated front disc, 28 mm thick, and a 302 mm (11.89 in) solid rear disc, 11 mm thick. The [US brochure, p. 22](https://www.auto-brochures.com/makes/Kia/Sorento/Kia_US%20Sorento_2011-2.pdf#page=22) rounds those diameters to 11.8 in and 11.9 in. The front mesh keeps the catalog example at 300 × 28 mm. Hat height, bore and PCD remain catalog-only. Rear corners now have selectable solid-rotor nodes sized to the archive diameter and thickness. Hat and parking-drum geometry stay estimated.

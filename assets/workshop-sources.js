@@ -859,6 +859,14 @@
           "verified": false
         },
         {
+          "kind": "circuit",
+          "vehicle": "kia-sorento-2011",
+          "key": "interlock",
+          "component": "brakeSwitch",
+          "description": "The reviewed SD452-1 and SD452-2 sheets draw the shift solenoid, Park switch and PCM control. They do not draw the stop lamp switch. Brake-dependent release is recorded from the owner manual and campaign documents.",
+          "verified": false
+        },
+        {
           "kind": "terminal",
           "vehicle": "kia-sorento-2011",
           "circuit": "interlock",
@@ -1089,22 +1097,96 @@
     },
     "shift": {
       "title": "Kia owner manual · shift lock",
-      "section": "5-18 • interior fuse list 7-55",
-      "scope": "2011 Sorento • existing manual link, recheck cover",
-      "grade": "C",
+      "section": "5-18 · shift lock system",
+      "scope": "2011 Sorento owner manual. Brake pedal must be depressed to move from Park or Neutral into Reverse. Ignition ON or engine running is also required. VIN, trim and installed selector remain unconfirmed.",
+      "grade": "B",
       "date": "Unknown",
-      "url": "https://cdn.dealereprocess.com/cdn/servicemanuals/kia/2011-sorento.pdf#page=232"
+      "revision": "Unknown",
+      "accessed": "2027-01-02",
+      "status": "Owner procedure reviewed · VIN and equipment unconfirmed",
+      "url": "https://cdn.dealereprocess.com/cdn/servicemanuals/kia/2011-sorento.pdf#page=232",
+      "claims": [
+        {
+          "kind": "circuit",
+          "vehicle": "kia-sorento-2011",
+          "key": "interlock",
+          "component": "brakeSwitch",
+          "description": "The owner manual requires the brake pedal to be depressed before the lever can move from Park or Neutral into Reverse. The ignition must be ON or the engine running.",
+          "verified": false
+        }
+      ]
     },
     "signals": {
       "title": "Kia service archive · P0504",
       "section": "General information · brake test and lamp switch correlation",
       "scope": "2011 Sorento 2WD 2.4 L. PCM correlation only. Confirm fitted switch and production revision.",
       "grade": "B",
-      "accessed": "2026-12-29",
+      "accessed": "2027-01-02",
       "revision": "Unknown",
       "status": "Chart reviewed · installed equipment unconfirmed",
       "date": "Unknown",
-      "url": "https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/A%20L%20L%20%20Diagnostic%20Trouble%20Codes%20%28%20DTC%20%29/Testing%20and%20Inspection/P%20Code%20Charts/P0504/General%20Information/"
+      "url": "https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/A%20L%20L%20%20Diagnostic%20Trouble%20Codes%20%28%20DTC%20%29/Testing%20and%20Inspection/P%20Code%20Charts/P0504/General%20Information/",
+      "claims": [
+        {
+          "kind": "circuit",
+          "vehicle": "kia-sorento-2011",
+          "key": "interlock",
+          "component": "pcm",
+          "description": "P0504 is set when the PCM brake-warning and brake-switch signals do not correlate. The stop lamp switch is described as a duplex brake-test and brake-light system. This chart does not assign connector cavities.",
+          "verified": false
+        }
+      ]
+    },
+    "stopLampDiagram": {
+      "title": "Service archive · Sorento stop lamps",
+      "section": "SD927-1 · stop lamp switch, PCM, ABS module and stop-lamp relay",
+      "scope": "2011 Sorento 2WD 2.4 L. Confirm engine code before using G4KE or G4KD labels. Connector cavities, wire colors and the fitted switch remain unconfirmed.",
+      "grade": "B",
+      "date": "Unknown",
+      "revision": "Unknown",
+      "accessed": "2027-01-02",
+      "status": "Sheet reviewed · engine-code pin mapping unresolved",
+      "url": "https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/Diagrams/Electrical%20Diagrams/Diagrams%20By%20Number/Diagram%20Set%20SD927%20%28Stop%20Lamps%29/",
+      "claims": [
+        {
+          "kind": "circuit",
+          "vehicle": "kia-sorento-2011",
+          "key": "brake",
+          "component": "brakeSwitch",
+          "description": "SD927-1 draws a four-terminal stop lamp switch with two contacts that close when the brake pedal is depressed. Stop lamps are fed through a separate relay branch.",
+          "verified": false
+        },
+        {
+          "kind": "circuit",
+          "vehicle": "kia-sorento-2011",
+          "key": "interlock",
+          "component": "brakeSwitch",
+          "description": "SD927-1 shows stop-lamp-switch branches to the PCM and the ABS control module. The sheet labels both G4KE and G4KD. Cavity numbers stay unassigned until the engine code is confirmed.",
+          "verified": false
+        }
+      ],
+      "research": "The opened SD927-1 image is labeled for both G4KE and G4KD. Do not copy either cavity set onto this vehicle until the engine code is identified. SD452 remains the shift-lock solenoid sheet."
+    },
+    "sc098": {
+      "title": "NHTSA 13V-114 · Kia SC098",
+      "section": "Acknowledgment · stop lamp switch and brake-transmission shift interlock",
+      "scope": "Certain 2007-2011 Sorento vehicles. A 2011 XM may fall inside the SC098 production window of 24 October 2009 through 24 June 2011. VIN and campaign completion remain unknown.",
+      "grade": "A",
+      "date": "2013-04-03",
+      "revision": "Unknown",
+      "accessed": "2027-01-02",
+      "status": "Campaign text reviewed · VIN applicability unconfirmed",
+      "url": "https://static.nhtsa.gov/odi/rcl/2013/RCAK-13V114-9657.PDF",
+      "claims": [
+        {
+          "kind": "circuit",
+          "vehicle": "kia-sorento-2011",
+          "key": "interlock",
+          "component": "brakeSwitch",
+          "description": "NHTSA 13V-114 states that a malfunctioning stop lamp switch may prevent the shifter from being moved out of Park. Campaign eligibility still depends on VIN and production date.",
+          "verified": false
+        }
+      ]
     }
   },
   "chevy": {

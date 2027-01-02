@@ -174,15 +174,17 @@
     if(cfg.id!=='kia-sorento-2011')return '';
     const links={
       selector:['cable','shiftConnector','shiftLock'],cable:['selector','cablePlate','manualLever'],
-      manualLever:['adjust-nut','cable'],shiftLock:['shiftConnector','lockCam','cable'],
-      parkSwitch:['shiftConnector','shiftLock'],sportSwitch:['shiftConnector'],shiftConnector:['selector']
+      manualLever:['adjust-nut','cable'],shiftLock:['brakeSwitch','pcm','shiftConnector','lockCam','cable'],
+      parkSwitch:['shiftConnector','shiftLock'],sportSwitch:['shiftConnector'],shiftConnector:['selector'],
+      brakeSwitch:['shiftLock','pcm','stopLamp']
     }[id];
     const measure=(id==='selector'||id==='selectorBase'||/^selector-bolt-[1-4]$/.test(id))
       ? '<div class="ws-source"><a href="./selector-review.html" target="_blank" rel="noopener">Compare selector bolt spacing ↗</a><small>Six model distances · physical dimensions unverified</small></div>' : '';
     if(!links)return measure;
     const row=book.circuitIndex.find(r=>r.id==='interlock');
     const names={cable:'Shift cable',selector:'Cabin selector',shiftConnector:'F06 connector guide',shiftLock:'Shift lock',
-      cablePlate:'Cable retainer',manualLever:'Transaxle lever','adjust-nut':'Adjusting nut',lockCam:'Lock cam'};
+      cablePlate:'Cable retainer',manualLever:'Transaxle lever','adjust-nut':'Adjusting nut',lockCam:'Lock cam',
+      brakeSwitch:'Brake pedal switch',pcm:'PCM',stopLamp:'Rear stop lamp'};
     return measure+(id==='shiftConnector'?selectorFace(row):'')+'<div class="ws-hw-list">'+
       links.map(k=>'<button type="button" data-hw-pick="'+k+'">'+names[k]+' ›</button>').join('')+'</div>';
   }
@@ -527,7 +529,7 @@
   function sources(keys){
     return Array.from(new Set(keys)).map(key=>{
       const r=cfg.sources[key];if(!r||r.vehicle&&r.vehicle!==cfg.id||!/^https:\/\//.test(r.url))return '';
-      return '<div class="ws-source"><a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.title)+' ↗</a><div>'+esc(r.section)+'</div><small>'+esc(r.grade+' · '+cfg.grades[r.grade]+' · '+r.scope)+'</small><small>Edition '+esc(r.date)+(key==='shift'?' · inherited link, access unconfirmed':' · reviewed '+esc(r.accessed||cfg.accessed))+'</small></div>';
+      return '<div class="ws-source"><a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.title)+' ↗</a><div>'+esc(r.section)+'</div><small>'+esc(r.grade+' · '+cfg.grades[r.grade]+' · '+r.scope)+'</small><small>Edition '+esc(r.date)+' · reviewed '+esc(r.accessed||cfg.accessed)+'</small></div>';
     }).join('');
   }
   const relatedCases=id=>cfg.cases.filter(v=>v.part===id||model.within(v.part,id)||model.within(id,v.part));
@@ -583,13 +585,16 @@
       const c=state.circuit;
       html+='<div class="ws-warn">'+esc(cfg.danger)+'</div>';
       html+=chartDetails(register,c);
+      html+=selectorLinks(id,register);
       html+=bench();
       html+=header('Functional path · E','<p>Orange traces supply or control and blue traces return. Red marks the exercise fault. The highlighted segment illustrates the fault type only. Use the matching diagram for actual wiring.</p>');
       html+=header('Protected functions',c.protectedBy.map(f=>'<div class="ws-fuse">'+button('fuse',(cfg.make==='dodge'?'Cavity ':'Label / row ')+f.cavity+' · '+(f.amp?f.amp+' A':'relay'),f.cavity)+'<p>'+esc(f.name)+'</p><small>'+esc(f.limit||('Screenshot '+(f.n?'#'+f.n:'index unavailable')+' · check TIPM lid'))+'</small></div>').join('')||'<p>Exact fuse and relay assignment unknown.</p>');
       const others=relatedPaths(id).filter(path=>path!==c);
       if(others.length)html+=header('Also uses '+p.name,others.map(path=>button('circuit',path.name,path.id,'ws-related')).join(''));
+      const cases=relatedCases(id);
+      if(cases.length)html+=header('Symptoms and checks',cases.map(c=>button('case',c.title,c.id,'ws-related')).join(''));
 
-      html+=header('Evidence',sources([c.source])||'<p>No verified end-to-end diagram. No pin or wire-color data shown.</p>');
+      html+=header('Evidence',sources([...new Set([c.source,...keys].filter(Boolean))])||'<p>No verified end-to-end diagram. No pin or wire-color data shown.</p>');
     }else if(state.mode==='flow'){
       html+=header(state.flow.name+' · illustrative','<p>'+esc(state.flow.description)+'</p><p>Arrows show functional direction. Paths and speeds are schematic. Use the part buttons to locate each stage.</p>');
       html+=header('Selected stage','<p>'+esc(p.role)+'</p>'+button('pick','Inspect part',id)+sources(keys));

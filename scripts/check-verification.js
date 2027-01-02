@@ -199,8 +199,9 @@ for(const [id,p] of Object.entries(profiles)){
     assert.equal(pins.length,10);
     assert.equal(pins.filter(t=>t.connector==='F06').length,8);
     const interlock=cfg.circuits.find(c=>c.id==='interlock');
-    assert.deepEqual(interlock.nodes,['battery','distribution','shiftConnector','shiftLock','pcm','ground']);
-    assert(!interlock.nodes.includes('brakeSwitch'));
+    assert.deepEqual(interlock.nodes,['battery','distribution','brakeSwitch','pcm','shiftConnector','shiftLock','ground']);
+    assert(interlock.nodes.includes('brakeSwitch'));
+    assert(index.circuitIndex.find(c=>c.id==='interlock').statements.some(s=>/do not draw the stop lamp switch/.test(s)));
     assert.equal(v.grade('selector','identity'),'B');
     assert.equal(v.grade('selectorBase','identity'),'C');
     assert.equal(v.grade('shiftLock','specification'),'UNKNOWN');

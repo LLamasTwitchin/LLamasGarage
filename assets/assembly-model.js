@@ -655,7 +655,7 @@
     unit('cabin','cluster','Instrument cluster',[-.326,.916,dash],[-.17,.34,-.335],'Indication, power and return paths. Use a matching cluster diagram.','',[.329,.115,.101]);
     for(let j=0;j<3;j++)torus('cluster',chrome,[(j-1)*.094,0,.055],.039,.004,'z');
     unit('cabin','ignition','Start request',[-.267,.731,dash+.08],[-.113,.077,-.266],'Request or authorization function. Hardware depends on installed options.','',[.066,.067,.056]);
-    unit('cabin','brakeSwitch','Brake pedal switch',[-.314,.559,dash],[-.25,-.157,-.116],'Brake pedal input. Lamp operation alone cannot confirm every channel.',kia?'signals stop':'',[.055,.064,.051]);
+    unit('cabin','brakeSwitch','Brake pedal switch',[-.314,.559,dash],[-.25,-.157,-.116],'Brake pedal input. Lamp operation alone cannot confirm every channel. Shift-lock release also depends on this input.',kia?'signals stop shift sc098 stopLampDiagram shiftDiagram':'',[.055,.064,.051]);
     pipe('brakeSwitch',iron,.013,zero,[0,-.111,.061],[0,-.147,.142]);block('brakeSwitch',black,[0,-.147,.142],.098,.021,.054);
     unit('cabin','blower',van?'Rear blower':'HVAC blower',[.442,.631,van?R:dash],[.221,-.151,0],'Motor and housing study.',van?'fuse':'');
     cyl('blower',black,[0,.076,0],.099,.108);
@@ -711,7 +711,7 @@
       detail('cableClamp','Shift cable clamp',[-.068,.018,-.108],[-.147,0,-.134],'Retains the cable casing at the selector. See clamp B in step 5.','selectorService');
       block('cableClamp',iron,[.01,-.029,0],.026,.045,.018);torus('cableClamp',steel,zero,.014,.005,'z');
       for(const id of ['selectorClip','cableClamp'])Object.assign(items.get(id),{hardware:true,mates:['cable',id==='selectorClip'?'selectorLink':'selectorBase'],access:'Have a technician secure the vehicle and identify cabin cable retention after console access. No bypass or forced travel.'});
-      detail('shiftLock','Shift-lock actuator',[.006,-.01,-.094],[0,.049,-.195],'Solenoid for Park release. Separate from the key solenoid. Never bypass or force it.','shiftDiagram selectorCatalog shift signals');
+      detail('shiftLock','Shift-lock actuator',[.006,-.01,-.094],[0,.049,-.195],'Solenoid for Park release. Separate from the key solenoid. Brake-pedal input is required before release. Never bypass or force it.','shiftDiagram selectorCatalog shift signals stop sc098 stopLampDiagram');
       cyl('shiftLock',steel,zero,.016,.052);cyl('shiftLock',gold,[0,.034,0],.006,.03);
       for(const y of [-.022,.022])cyl('shiftLock',black,[0,y,0],.017,.006);
       detail('lockHolder','Solenoid holder',[.006,-.026,-.094],[.115,-.07,-.12],'Retains the shift-lock actuator.');
