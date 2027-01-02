@@ -1,5 +1,5 @@
 /* Offline cache for the guide. Relative paths keep GitHub Pages and a local server in the same scope. */
-const CACHE='llamasgarage-v70';
+const CACHE='llamasgarage-v71';
 const FILES=[
   './selector-review.html',
   './assets/workshop-sources.js',
@@ -12,6 +12,9 @@ const FILES=[
   './assets/assembly-model.js',
   './assets/workshop-index.js',
   './assets/workshop-view.js',
+  './assets/GLTFLoader-r145.js',
+  './assets/sorento-shifter.js',
+  './assets/models/sorento-shifter.glb',
   './assets/workshop.js',
   './assets/workshop.css',
   './tools.html',

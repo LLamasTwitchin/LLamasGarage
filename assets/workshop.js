@@ -170,6 +170,12 @@
       for(const note of face.querySelectorAll('[data-pin-note]'))note.hidden=note.dataset.pinNote!==b.dataset.cavity;
     };
   }
+  function shifterStudy(id){
+    if(cfg.id!=='kia-sorento-2011'||!model.within(id,'selector'))return '';
+    const loaded=!!model.selectorAsset?.loaded;
+    return '<div class="ws-source"><b>Illustrative shifter study</b><small>'+(loaded?'Original GLB overlay.':'Procedural placeholder until the GLB loads.')+' Geometry is not dimensionally verified.</small></div>'+
+      '<div class="ws-inline">'+button('housing',state.housingClear?'Show housing':'Transparent housing')+button('brake',state.brake?'Release brake':'Apply brake')+button('parkdemo',state.parkDemo?'Stop Park-lock demo':'Park-lock demo')+'</div>';
+  }
   function selectorLinks(id,book){
     if(cfg.id!=='kia-sorento-2011')return '';
     const links={
@@ -609,7 +615,7 @@
     }else{
       if(aliases[id])html+='<small>Also indexed under '+esc(aliases[id])+'</small>';
       html+='<p>'+esc(p.role)+'</p><div class="ws-inline">'+button('focus','Focus')+button('isolate',state.isolated===id?'Show all':'Isolate')+button('sub','Explode group')+button('hide',state.hidden.has(id)?'Show':'Hide',id)+'</div>';
-      html+=selectorLinks(id,register)+measurementCard(p)+inspection(p);
+      html+=shifterStudy(id)+selectorLinks(id,register)+measurementCard(p)+inspection(p);
       html+=catalogCard(id,register);
       if(p.specs.length)for(const k of p.specs){
         html+=specCard(p,k,register);
@@ -779,7 +785,10 @@
   function reset(){
     state.amounts={};state.fasteners=true;state.ghost=false;state.trails=true;state.labels=true;
     state.depth=0;$('#ws-depth').value='0';$('#ws-camera').value='quarter';
-    mode('parts');$('#ws-camera').value='quarter';engine.spread(0,true,false);engine.angle('quarter');refresh();
+    mode('parts');$('#ws-camera').value='quarter';engine.spread(0,true,false);engine.angle('quarter');
+    state.housingClear=false;state.brake=false;state.parkDemo=false;state.parkT=0;
+    if(window.SorentoShifter){SorentoShifter.resetPose(model);SorentoShifter.setHousingTransparent(model,false);}
+    refresh();
   }
   function showWheelbase(key='wheelbase'){
     if(!register.exportData().measurements.some(m=>m.applicable&&m.key===key))return;
@@ -885,6 +894,14 @@
           if(!$('#ws-spread'))return;$('[data-act=spread]').textContent=e.detail>.95?'Reassemble':'Expand';$('#ws-spread').value=Math.round(e.detail*100);$('.ws-spread output').textContent=Math.round(e.detail*100)+'%';
         });
         $('.ws-stage').addEventListener('stroke',e=>cycleReadout(e.detail));
+        if(cfg.id==='kia-sorento-2011'&&window.SorentoShifter){
+          SorentoShifter.apply(THREE,model).then(ok=>{
+            if(!ok||!engine)return;
+            engine.adopt(model.parts.filter(m=>m.userData.glbSelector));
+            if(state.isolated==='selector'||model.within(state.selected,'selector'))engine.fit(state.isolated||'selector');
+            refresh();
+          });
+        }
       }
       engine.show();
       if(initial){state.selected='power';mode('parts');}
@@ -975,6 +992,19 @@
       }
       case 'spread':state.wheelbase=false;engine.spread(state.fraction>.95?0:1);break;
       case 'restore':reset();return;
+      case 'housing':
+        state.housingClear=!state.housingClear;
+        if(window.SorentoShifter)SorentoShifter.setHousingTransparent(model,state.housingClear);
+        engine.refresh();refresh();return;
+      case 'brake':
+        state.brake=!state.brake;
+        if(window.SorentoShifter)SorentoShifter.pose(model,state.brake?0.2:0,state.brake);
+        engine.refresh();refresh();return;
+      case 'parkdemo':
+        state.parkDemo=!state.parkDemo;state.parkT=0;
+        if(!state.parkDemo&&window.SorentoShifter)SorentoShifter.resetPose(model);
+        if(state.parkDemo){state.brake=true;state.isolated='selector';engine.isolate('selector');}
+        engine.refresh();refresh();return;
       case 'star':toggleList('stars',id);return;
       case 'task':toggleList('tasks',id);return;
       case 'done':toggleList('done',value);return;

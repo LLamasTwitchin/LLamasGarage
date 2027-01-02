@@ -1,0 +1,177 @@
+{
+  "vehicle": "kia-sorento-2011",
+  "asset": "assets/models/sorento-shifter.glb",
+  "accuracy": "Illustrative geometry \u2014 not dimensionally verified.",
+  "license": "Original LLamasGarage model. Not OEM CAD.",
+  "units": "Same local units as the existing selector groups.",
+  "components": {
+    "selector": {
+      "name": "Range selector housing",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "selectorBase": {
+      "name": "Selector base plate",
+      "origin": [
+        0.0,
+        -0.062,
+        0.0
+      ]
+    },
+    "selector-bolt-1": {
+      "name": "Selector mounting bolt 1",
+      "origin": [
+        -0.077,
+        -0.054,
+        -0.084
+      ]
+    },
+    "selector-bolt-2": {
+      "name": "Selector mounting bolt 2",
+      "origin": [
+        0.077,
+        -0.054,
+        -0.084
+      ]
+    },
+    "selector-bolt-3": {
+      "name": "Selector mounting bolt 3",
+      "origin": [
+        -0.077,
+        -0.054,
+        0.084
+      ]
+    },
+    "selector-bolt-4": {
+      "name": "Selector mounting bolt 4",
+      "origin": [
+        0.077,
+        -0.054,
+        0.084
+      ]
+    },
+    "selectorRod": {
+      "name": "Gear shift lever",
+      "origin": [
+        0.0,
+        -0.018,
+        0.0
+      ]
+    },
+    "selectorKnob": {
+      "name": "Shift lever knob",
+      "origin": [
+        0.0,
+        0.205,
+        0.0
+      ]
+    },
+    "selectorGate": {
+      "name": "Shift indicator assembly",
+      "origin": [
+        0.0,
+        0.071,
+        0.0
+      ]
+    },
+    "selectorShaft": {
+      "name": "Lever pivot shaft",
+      "origin": [
+        0.0,
+        -0.018,
+        0.0
+      ]
+    },
+    "selectorLink": {
+      "name": "Engaging lever",
+      "origin": [
+        -0.057,
+        -0.018,
+        0.0
+      ]
+    },
+    "selectorClip": {
+      "name": "Cable snap pin",
+      "origin": [
+        -0.068,
+        0.018,
+        0.0
+      ]
+    },
+    "cableClamp": {
+      "name": "Shift cable clamp",
+      "origin": [
+        -0.068,
+        0.018,
+        -0.108
+      ]
+    },
+    "shiftLock": {
+      "name": "Shift-lock actuator",
+      "origin": [
+        0.006,
+        -0.01,
+        -0.094
+      ]
+    },
+    "lockHolder": {
+      "name": "Solenoid holder",
+      "origin": [
+        0.006,
+        -0.026,
+        -0.094
+      ]
+    },
+    "lockCam": {
+      "name": "Shift-lock cam",
+      "origin": [
+        0.006,
+        0.044,
+        -0.094
+      ]
+    },
+    "parkSwitch": {
+      "name": "Park position switch",
+      "origin": [
+        0.043,
+        0.041,
+        0.021
+      ]
+    },
+    "sportSwitch": {
+      "name": "Sport mode switch housing",
+      "origin": [
+        0.057,
+        0.014,
+        0.0
+      ]
+    },
+    "shiftConnector": {
+      "name": "F06 selector connector",
+      "origin": [
+        -0.059,
+        0.014,
+        0.047
+      ]
+    },
+    "returnSpring": {
+      "name": "Selector return spring",
+      "origin": [
+        0.028,
+        -0.018,
+        0.0
+      ]
+    },
+    "selectorBushing": {
+      "name": "Pivot bushings",
+      "origin": [
+        0.0,
+        -0.018,
+        0.0
+      ]
+    }
+  }
+}

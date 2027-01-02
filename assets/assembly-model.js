@@ -728,6 +728,11 @@
       block('shiftConnector',ivory,[0,.014,0],.021,.007,.019);
       for(const z of [-3,-2,-1,0,1,2,3])for(const y of [-1,1])if(y<0||Math.abs(z)>1)
         block('shiftConnector',black,[-.012,y*.005,z*.0066],.002,.006,.004,.0004);
+      detail('returnSpring','Selector return spring',[.028,-.018,0],[.092,.046,.018],'Illustrative return spring beside the pivot. Free length and rate are unverified.');
+      torus('returnSpring',steel,zero,.012,.0016,'x');
+      detail('selectorBushing','Pivot bushings',[0,-.018,0],[0,-.092,.04],'Illustrative rubber bushings at the lever pivot. Confirm the retention design.');
+      torus('selectorBushing',rubber,[-.034,0,0],.011,.0034,'x');
+      torus('selectorBushing',rubber,[.034,0,0],.011,.0034,'x');
     }else if(cross){
       unit('cabin','selector','Range selector',[0,van?.746:.511,van?dash:.016],[.11,.227,.324],'Selects transmission range. Gate shape is schematic.',gm?'gear':'');
       cyl('selector',chrome,[0,.138,0],.017,.146);artist('selector').oval(black,[0,.212,0],.052,.046,.062);

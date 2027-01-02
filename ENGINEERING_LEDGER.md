@@ -1,5 +1,9 @@
 # LLamasGarage engineering ledger
 
+## v71 review · 2027-01-02
+
+The 2011 Sorento range selector now loads an original illustrative GLB over the existing component IDs. The study includes a molded housing, gate, lever, knob, pivot, bushings, return spring, shift-lock solenoid, cam, connector and mounting hardware. Explode, isolate, transparent housing, camera focus and a Park-lock demonstration are available in the parts explorer. Geometry, gate travel and fastener spacing remain unverified. No factory dimensions were added. Offline cache `llamasgarage-v71`.
+
 ## v70 review · 2027-01-02
 
 The [2011 Sorento owner manual, p. 5-18](https://cdn.dealereprocess.com/cdn/servicemanuals/kia/2011-sorento.pdf#page=232) requires the brake pedal, plus ignition ON or a running engine, before the lever can move from Park or Neutral into Reverse. [NHTSA 13V-114](https://static.nhtsa.gov/odi/rcl/2013/RCAK-13V114-9657.PDF) states that a malfunctioning stop lamp switch may keep the shifter from leaving Park. The [SD927-1 stop-lamp sheet](https://charm.li/Kia/2011/Sorento%202WD%20L4-2.4L/Repair%20and%20Diagnosis/Diagrams/Electrical%20Diagrams/Diagrams%20By%20Number/Diagram%20Set%20SD927%20%28Stop%20Lamps%29/) draws that switch with PCM and ABS branches. The Kia interlock path now includes the brake switch as a functional node. SD452 still does not draw the switch. Connector cavities, wire colors and G4KE versus G4KD pin mapping stay unresolved. SC098 VIN applicability remains unknown. No override or bypass steps were added. Offline cache `llamasgarage-v70`.

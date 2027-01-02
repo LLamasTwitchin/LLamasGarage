@@ -97,7 +97,7 @@ for(const [id,profile] of Object.entries(profiles)){
   const directory=V.fromDirectory(cfg,profile,rendered.WorkshopIndex[id],rendered.WorkshopDirectory[id]);
   assert.equal(JSON.stringify(directory.register.exportData()),JSON.stringify(indexEvidence[id]),id+' evidence mismatch');
 }
-const files=['mazda-axle.js','fleet-assemblies.js','engineering.js','verification.js','verification.css','workshop-sources.js','workshop-data.js','assembly-model.js','workshop-view.js','workshop.js','workshop-index.js','workshop.css'];
+const files=['mazda-axle.js','fleet-assemblies.js','engineering.js','verification.js','verification.css','workshop-sources.js','workshop-data.js','assembly-model.js','workshop-view.js','GLTFLoader-r145.js','sorento-shifter.js','workshop.js','workshop-index.js','workshop.css'];
 for(const name of files){
   assert(read('sw.js').includes('./assets/'+name)&&read('index.html').includes('./assets/'+name));
   if(name.endsWith('.js'))new vm.Script(read('assets/'+name));
