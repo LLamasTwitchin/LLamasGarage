@@ -272,6 +272,24 @@
       '<div class="ws-hw-list">'+ids.map((k,i)=>'<button type="button" data-hw-pick="'+k+'">'+('ABCD'[i])+' · '+names[i]+' ›</button>').join('')+'</div>';
     return {rows,diagram};
   }
+  // Bound each independent reading by ±e. This is a consistency check only.
+  function compareShaft(front,rear,total,error){
+    const positive=x=>Number.isFinite(Number(x))&&Number(x)>0;
+    if(!positive(front)||!positive(rear))return 'Enter A–C and C–D to test the equal-length assumption.';
+    const a=Number(front),b=Number(rear),c=Number(total),e=Number(error);
+    const gap=Math.abs(a-b);
+    const summary=gap===0?'Both entries are equal.':(a>b?'Front':'Rear')+' span is longer by '+Number(gap.toFixed(4))+' mm.';
+    if(!String(error??'').trim()||!Number.isFinite(e)||e<0)
+      return summary+' Enter a maximum error per reading to compare ranges.';
+    const two=2*e,three=3*e;
+    const eps=Number.EPSILON*16*Math.max(a,b,positive(total)?c:0,1);
+    if(positive(total)&&(c-a-b>three+eps||gap-c>three+eps))
+      return 'These three distances cannot form a triangle within the entered error. Recheck units and joint centers.';
+    const split=gap>two+eps?'Equal spans are ruled out within the entered error.':'The two measurement ranges overlap.';
+    if(!positive(total))return summary+' '+split+' Add A–D to check straightness.';
+    const straight=a+b-c>three+eps?'The straight model cannot explain the full span within this error.':'The straight-line sum agrees within this error.';
+    return summary+' '+split+' '+straight;
+  }
   function measurementCard(p){
     const drive=cfg.id==='mazda-b4000-1994'&&['shaft','front-joint','coupling-tube','bearing','joint','joint-cross','rear-tube','rear-joint','pinion-flange'].includes(p.id);
     const study=drive?shaftStudy(model.world,VehicleBodies.STAGE):null;
@@ -293,25 +311,41 @@
         '<input aria-label="'+label+' measured mm" type="number" step="any" min="0" placeholder="mm" autocomplete="off" data-distance="'+esc(key)+'" data-model="'+mm+'" value="'+esc(raw)+'">'+
         '<output aria-live="polite">'+difference(raw,mm)+'</output></label>';
     }).join('');
+    const check=drive?'<section data-shaft-test><h4>Test the midpoint</h4><p>Use straight center distances from the same setup. A–D is the direct end-to-end span. B–C is excluded. The optional error bound applies to each reading and is not a factory tolerance.</p>'+
+      '<label><span>Max error</span><input type="number" min="0" step="any" autocomplete="off" aria-label="Maximum error per reading in mm" placeholder="± mm" data-bound value="'+esc(readings.get(cfg.id+'/shaft/error')||'')+'"><span>± mm</span></label>'+
+      '<p role="status"></p></section>':'';
     return '<details class="ws-measure"><summary>'+title+'</summary><p>'+note+'</p><small>'+esc(cfg.config)+'</small>'+(study?study.diagram:'')+
       '<p>Enter measured mm. Difference = measured minus model. Readings stay here until reload.</p>'+
-      '<div><b>Model</b><b>Measured</b><b>Diff. mm</b></div>'+body+'<button type="button" data-reset-distances>Clear readings</button></details>';
+      '<div><b>Model</b><b>Measured</b><b>Diff. mm</b></div>'+body+check+'<button type="button" data-reset-distances>Clear readings</button></details>';
   }
   function bindMeasurements(panel){
     const card=panel.querySelector('.ws-measure');
     if(!card)return;
     const inputs=card.querySelectorAll('[data-distance]');
+    const bound=card.querySelector('[data-bound]'),errorKey=cfg.id+'/shaft/error';
+    function updateCheck(){
+      if(bound)card.querySelector('[data-shaft-test] [role=status]').textContent=
+        compareShaft(inputs[0].value,inputs[1].value,inputs[3].value,bound.value);
+    }
+    if(bound)bound.oninput=e=>{
+      e.stopPropagation();
+      if(bound.value!==''&&Number(bound.value)>=0)readings.set(errorKey,bound.value);else readings.delete(errorKey);
+      updateCheck();
+    };
+    updateCheck();
     for(const input of inputs)input.oninput=e=>{
       e.stopPropagation();
       const key=input.dataset.distance;
       if(Number(input.value)>0)readings.set(key,input.value);else readings.delete(key);
       input.nextElementSibling.textContent=difference(input.value,Number(input.dataset.model));
+      updateCheck();
     };
     card.querySelector('[data-reset-distances]').onclick=()=>{
       for(const input of inputs){
         readings.delete(input.dataset.distance);
         input.value='';input.nextElementSibling.textContent='—';
       }
+      if(bound){bound.value='';readings.delete(errorKey);updateCheck();}
     };
   }
   function inspection(p){

@@ -9,6 +9,16 @@ vm.runInNewContext(read('added-vehicles.js'),{window:w});
 const profiles={'dodge-grand-caravan-2012':{id:'dodge-grand-caravan-2012',model:{}},...w.extraVehicleProfiles};
 const ui=read('workshop.js'),fragment=ui.slice(ui.indexOf('function centerSpans('),ui.indexOf('function inspection(p)'));
 assert.equal(Object.keys(profiles).length,6);
+const check=vm.runInNewContext(fragment+';compareShaft',{});
+assert.match(check('',700,'',''),/Enter A/);
+assert.match(check(700,760,1460,''),/Rear span is longer by 60 mm.*maximum error/);
+assert.match(check(700,760,1460,1),/ruled out.*sum agrees/);
+assert.match(check(700,702,1402,1),/overlap/);
+assert.match(check(700,700,1380,1),/straight model cannot/);
+assert.match(check(700,700,1403,1),/sum agrees/);
+assert.match(check(700,700,1404,1),/cannot form/);
+assert.match(check(760,700,55,1),/cannot form/);
+assert.match(check(700,700,1400,0),/overlap.*sum agrees/);
 for(const [id,p] of Object.entries(profiles)){
   const cfg=D.catalog(id,p);
   for(const quality of ['low','high','ultra']){
