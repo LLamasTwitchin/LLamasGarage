@@ -1,5 +1,9 @@
 # LLamasGarage engineering ledger
 
+## v72 Sorento shifter studio
+
+[Model, original and updated screenshots, build and test results](docs/studio/README.md). The GLB is now anchored in selector space. The simulated brake gates lever motion. Factory geometry, stroke and timing remain unknown. Offline cache llamasgarage-v72.
+
 ## v71 review · 2027-01-02
 
 The 2011 Sorento range selector now loads an original illustrative GLB over the existing component IDs. The study includes a molded housing, gate, lever, knob, pivot, bushings, return spring, shift-lock solenoid, cam, connector and mounting hardware. Explode, isolate, transparent housing, camera focus and a Park-lock demonstration are available in the parts explorer. Geometry, gate travel and fastener spacing remain unverified. No factory dimensions were added. Offline cache `llamasgarage-v71`.

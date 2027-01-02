@@ -25,7 +25,7 @@
       "name": "Selector mounting bolt 1",
       "origin": [
         -0.077,
-        -0.054,
+        -0.02,
         -0.084
       ]
     },
@@ -33,7 +33,7 @@
       "name": "Selector mounting bolt 2",
       "origin": [
         0.077,
-        -0.054,
+        -0.02,
         -0.084
       ]
     },
@@ -41,7 +41,7 @@
       "name": "Selector mounting bolt 3",
       "origin": [
         -0.077,
-        -0.054,
+        -0.02,
         0.084
       ]
     },
@@ -49,7 +49,7 @@
       "name": "Selector mounting bolt 4",
       "origin": [
         0.077,
-        -0.054,
+        -0.02,
         0.084
       ]
     },

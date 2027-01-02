@@ -66,7 +66,7 @@
       const a=new T.Box3();
       if(state.mode==='motion')return a.setFromObject(lab);
       for(const m of parts){
-        if((all||m.visible)&&(!id||within(m.userData.owner,id))){
+        if(!m.userData.proceduralSelector&&(all||m.visible)&&(!id||within(m.userData.owner,id))){
           if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();
           a.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld));
         }
@@ -232,6 +232,7 @@
     }
     function isolate(id=null,dir=direction()){
       state.isolated=id;
+      if(id==='selector'&&state.quality==='auto'){scale=1;allocate();}
       update();fit(null,dir);
     }
     function preset(key){
@@ -244,7 +245,7 @@
     function hit(e){
       const box=canvas.getBoundingClientRect();
       ray.setFromCamera({x:2*(e.clientX-box.x)/box.width-1,y:1-2*(e.clientY-box.y)/box.height},camera);
-      return ray.intersectObjects(parts.filter(m=>m.visible),false).find(i=>{
+      return ray.intersectObjects(parts.filter(m=>m.visible&&!(state.housingClear&&m.userData.housing)),false).find(i=>{
         if(state.cut!=='off'&&clip.distanceToPoint(i.point)<0)return false;
         return !state.xray||!['body','cabin'].includes(path(i.object.userData.owner)[1])||state.isolated;
       })?.object?.userData.owner;
@@ -312,7 +313,7 @@
     function label(){
       projectSpan();
       const id=state.selected;
-      const show=state.labels&&allowed(id)&&state.mode!=='motion'&&id!=='vehicle';
+      const show=!(id==='selector'&&state.isolated==='selector'&&model.selectorAsset?.loaded)&&state.labels&&allowed(id)&&state.mode!=='motion'&&id!=='vehicle';
       note.hidden=true;leader.style.display='none';if(!show)return;
       const target=center(id);
       if(state.cut!=='off'&&clip.distanceToPoint(target)<-.03)return;
@@ -417,17 +418,20 @@
       const dt=last?Math.min(200,now-last):16;last=now;
       if(state.play)advance(dt*.236*state.speed*(state.mode==='electric'?state.currentRatio:1));
       if(state.parkDemo&&root.SorentoShifter){
-        state.parkT=Math.min(1,(state.parkT||0)+dt/1700);
+        state.parkT=Math.min(1,(state.parkT||0)+(reduced.matches?1:dt/2000));
         root.SorentoShifter.pose(model,state.parkT,!!state.brake);
         dirty=true;
-        if(state.parkT>=1)state.parkDemo=false;
+        if(state.parkT>=1){
+          state.parkDemo=false;
+          host.dispatchEvent(new Event('parkend'));
+        }
       }
       if(tween){
-        const t=Math.min(1,Math.max(0,(now-tween.time)/585));
+        const t=Math.min(1,Math.max(0,(now-tween.time)/(state.scope==="selector"?1250:585)));
         state.fraction=tween.start+(tween.end-tween.start)*t*t*(3-2*t);
         model.spread(state.fraction,state.level,state.scope,state.amounts);
         host.dispatchEvent(new CustomEvent('spread',{detail:state.fraction}));
-        if(t>=1){const reframe=tween.refit;tween=null;update();if(reframe)fit();host.dispatchEvent(new Event('spreadend'));}
+        if(t>=1){if(state.scope==='selector'&&state.quality==='auto'){scale=1;allocate();lastScaleChange=now;}const reframe=tween.refit;tween=null;update();if(reframe)fit();host.dispatchEvent(new Event('spreadend'));}
         invalidate();
       }
       if(focusTween){
@@ -437,7 +441,7 @@
       }
       const moved=control.update();
       if(dirty||moved){
-        if(state.quality==='auto'&&now-lastScaleChange>1100&&(moved||state.play||tween)){
+        if(state.isolated!=='selector'&&state.quality==='auto'&&now-lastScaleChange>1100&&(moved||state.play||tween)){
           slow=dt>40?slow+1:Math.max(0,slow-1);
           if(slow>5&&scale>.67||slow===0&&dt<19&&scale<1){
             scale=slow?Math.max(.67,scale-.17):Math.min(1,scale+.08);

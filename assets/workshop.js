@@ -66,7 +66,7 @@
         <div class="ws-pick">${button('example','Inspect a documented bolt','','ws-primary')}</div>
        </aside>
        <main class="ws-center">
-        <div class="ws-toolbar"><select id="ws-camera" aria-label="View preset">${Object.entries(cameras).map(([id,t])=>opt(id,t)).join('')}</select>
+        <div class="ws-toolbar">${cfg.make==='kia'?button('shifter','Shifter','','ws-primary'):''}<select id="ws-camera" aria-label="View preset">${Object.entries(cameras).map(([id,t])=>opt(id,t)).join('')}</select>
          ${button('fit','Fit')}${button('xray','X-ray')}${button('wire','Wireframe')}${button('settings','Display')}${button('full','Enlarge')}</div>
         <div class="ws-stage"><canvas aria-label="Interactive assembly. Drag to rotate, wheel to zoom, click a part to inspect."></canvas>
           <svg class="ws-lines" aria-hidden="true"><line stroke="#f5a247" stroke-width="1.35"/>
@@ -173,8 +173,23 @@
   function shifterStudy(id){
     if(cfg.id!=='kia-sorento-2011'||!model.within(id,'selector'))return '';
     const loaded=!!model.selectorAsset?.loaded;
-    return '<div class="ws-source"><b>Illustrative shifter study</b><small>'+(loaded?'Original GLB overlay.':'Procedural placeholder until the GLB loads.')+' Geometry is not dimensionally verified.</small></div>'+
-      '<div class="ws-inline">'+button('housing',state.housingClear?'Show housing':'Transparent housing')+button('brake',state.brake?'Release brake':'Apply brake')+button('parkdemo',state.parkDemo?'Stop Park-lock demo':'Park-lock demo')+'</div>';
+    const summary=state.parkDemo?'Releasing the cam and moving the lever':state.parkT===1?'Lever moved · reset to Park':state.brake?'Brake applied · cam released':'Park locked · apply brake first';
+    return '<section class="ws-source"><b>Park-lock demo</b><p aria-live="polite">'+(loaded?summary:'Using the simplified shifter')+'</p>'+
+      '<small>Illustrative mechanism. Geometry, travel and timing are unverified. Assumes normal electrical operation.</small>'+
+      '<div class="ws-inline">'+button('study','View assembly')+button('splitstudy',state.scope==='selector'&&state.fraction>.5?'Assemble':'Explode shifter')+
+      (loaded?button('housing',state.housingClear?'Show housing':'Transparent housing')+
+       button('brake',state.parkT>0?'Return to Park':state.brake?'Release brake':'Apply brake')+
+       (state.parkDemo||state.parkT===1?'':button('parkdemo','Try shift')):'')+
+      '</div><div class="ws-inline">'+button('path','Lock cam','lockCam')+button('path','Actuator','shiftLock')+button('path','Connector','shiftConnector')+'</div></section>';
+  }
+  function resetStudy(){
+    state.parkT=0;state.parkDemo=false;state.brake=false;
+    if(window.SorentoShifter)SorentoShifter.resetPose(model);
+  }
+  function frameStudy(){
+    state.only=null;clearAudit();state.fasteners=true;state.xray=false;state.hidden.clear();
+    tab='card';state.scope='selector';state.level=5;state.amounts={};state.mode='parts';state.play=false;
+    expose('selector');engine.isolate('selector');engine.angle('quarter');
   }
   function selectorLinks(id,book){
     if(cfg.id!=='kia-sorento-2011')return '';
@@ -735,6 +750,7 @@
   }
   function select(id,zoom=false){
     if(!model.items.has(id))return;
+    if(state.brake&&!model.within(id,'selector'))resetStudy();
     if(state.mode==='differential'){
       state.mode='parts';state.phase=0;state.play=false;
     }
@@ -761,6 +777,7 @@
     if(matchMedia('(max-width:920px)').matches&&zoom)$('.ws-center').scrollIntoView({block:'start'});
   }
   function mode(next,value){
+    if(cfg.make==='kia'){resetStudy();state.housingClear=false;}
     state.wheelbase=false;clearAudit();state.only=null;state.multi.clear();engine.measure(null);tab='card';answer='';state.mode=next;state.play=false;state.phase=0;
     state.hidden.clear();state.isolated=null;state.underside=state.bay=false;$('#ws-camera').value='quarter';$('#ws-settings').hidden=true;state.wire=false;state.xray=false;state.cut='off';state.opacity=1;
     $('#ws-plane').value='off';$('#ws-alpha').value='100';state.scope='vehicle';state.level=5;
@@ -889,16 +906,19 @@
           if(route?.nodes.includes(id)||state.mode==='electric'&&id==='negative'){expose(id);engine.refresh();refresh();}else select(id);
         });
         state=engine.state;state.multi=new Set();engine.quality(saved.quality);
-        $('.ws-stage').addEventListener('spreadend',sync);
+        $('.ws-stage').addEventListener('spreadend',()=>{sync();if(state.scope==='selector')info();});
+        $('.ws-stage').addEventListener('parkend',()=>refresh(false));
         $('.ws-stage').addEventListener('spread',e=>{
           if(!$('#ws-spread'))return;$('[data-act=spread]').textContent=e.detail>.95?'Reassemble':'Expand';$('#ws-spread').value=Math.round(e.detail*100);$('.ws-spread output').textContent=Math.round(e.detail*100)+'%';
         });
         $('.ws-stage').addEventListener('stroke',e=>cycleReadout(e.detail));
         if(cfg.id==='kia-sorento-2011'&&window.SorentoShifter){
+          const target=model,view=engine;
           SorentoShifter.apply(THREE,model).then(ok=>{
+            if(model!==target||engine!==view)return;
             if(!ok||!engine)return;
             engine.adopt(model.parts.filter(m=>m.userData.glbSelector));
-            if(state.isolated==='selector'||model.within(state.selected,'selector'))engine.fit(state.isolated||'selector');
+            if(state.isolated&&model.within(state.isolated,'selector'))engine.fit(state.isolated);
             refresh();
           });
         }
@@ -990,21 +1010,31 @@
         const g=itemsGroup();state.scope=g.id;state.level=5;expose(id);state.isolated=g.id;
         engine.spread(0,true,false);engine.spread(1);break;
       }
-      case 'spread':state.wheelbase=false;engine.spread(state.fraction>.95?0:1);break;
+      case 'spread':if(state.brake)resetStudy();state.wheelbase=false;engine.spread(state.fraction>.95?0:1);break;
       case 'restore':reset();return;
       case 'housing':
         state.housingClear=!state.housingClear;
         if(window.SorentoShifter)SorentoShifter.setHousingTransparent(model,state.housingClear);
         engine.refresh();refresh();return;
+      case 'shifter':
+        mode('parts');frameStudy();engine.spread(0,true);engine.angle('quarter');refresh();return;
+      case 'study':
+        resetStudy();frameStudy();engine.spread(0);refresh(false);return;
+      case 'splitstudy':{
+        const collapse=state.scope==='selector'&&state.fraction>.5;
+        resetStudy();frameStudy();engine.spread(collapse?0:1);refresh(false);return;
+      }
       case 'brake':
-        state.brake=!state.brake;
-        if(window.SorentoShifter)SorentoShifter.pose(model,state.brake?0.2:0,state.brake);
-        engine.refresh();refresh();return;
+        if(state.brake)resetStudy();
+        else{
+          frameStudy();engine.spread(0,true);state.brake=true;
+          SorentoShifter.pose(model,.32,true);
+        }
+        engine.refresh();refresh(false);return;
       case 'parkdemo':
-        state.parkDemo=!state.parkDemo;state.parkT=0;
-        if(!state.parkDemo&&window.SorentoShifter)SorentoShifter.resetPose(model);
-        if(state.parkDemo){state.brake=true;state.isolated='selector';engine.isolate('selector');}
-        engine.refresh();refresh();return;
+        if(!state.brake){inform('Park remains locked. Apply the simulated brake first.');return;}
+        frameStudy();engine.spread(0,true);state.parkDemo=true;state.parkT=.32;
+        engine.refresh();refresh(false);return;
       case 'star':toggleList('stars',id);return;
       case 'task':toggleList('tasks',id);return;
       case 'done':toggleList('done',value);return;

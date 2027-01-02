@@ -13,7 +13,7 @@ const map=JSON.parse(text('assets/models/sorento-shifter-map.json'));
 assert.equal(map.accuracy,'Illustrative geometry — not dimensionally verified.');
 assert.match(map.license,/Original LLamasGarage/);
 for(const id of Object.keys(map.components))assert(names.has(id),'missing GLB node '+id);
-assert(fs.existsSync(path.join(root,'assets/models/sorento-shifter.blend')));
+assert(fs.existsSync(path.join(root,'tools/blender/sorento-shifter.blend')));
 assert(fs.existsSync(path.join(root,'tools/blender/sorento-shifter.py')));
 assert(text('index.html').includes('./assets/GLTFLoader-r145.js'));
 assert(text('index.html').includes('./assets/sorento-shifter.js'));

@@ -1,0 +1,75 @@
+'use strict';
+const {chromium}=require('playwright'),{server}=require('./workshop-test-server.cjs');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const dir='docs/studio';
+async function run(){
+ const b=await chromium.launch({args:['--enable-unsafe-swiftshader'],executablePath:process.env.PWEXE});
+ try{
+ const p=await b.newPage({viewport:{width:1500,height:980},serviceWorkers:'block'});
+ const errors=[];
+ p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+ p.setDefaultTimeout(12000);
+ const url='http://127.0.0.1:'+server.address().port+'/LLamasGarage/index.html#vehicle=kia-sorento-2011&section=simulator&part=selector&mode=parts&isolate=selector&spread=0';
+ const frame=async()=>p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+ const shot=async name=>{await frame();await p.locator('.ws-stage').screenshot({path:dir+'/'+name+'.jpg',quality:92});};
+ const btn=act=>p.locator('#ws-info [data-act="'+act+'"]').first();
+ const click=async act=>{await btn(act).click();await frame()};
+ await p.route('**/sorento-shifter.glb',r=>r.abort());
+ await p.goto(url);
+ await btn('study').waitFor();
+ await p.waitForTimeout(850);
+ await shot('before');
+ await p.unroute('**/sorento-shifter.glb');
+ await p.reload();
+ await btn('brake').waitFor();
+ await p.waitForTimeout(850);
+ await shot('assembled');
+ await click('parkdemo');
+ assert(await p.getByText(/Park remains locked/).first().isVisible());
+ await click('housing');
+ await shot('transparent');
+ await click('brake');
+ await p.evaluate(()=>{
+   window.sampleTimes=[];
+   const tick=now=>{window.sampleTimes.push(now);if(window.sampleTimes.length<150)requestAnimationFrame(tick)};
+   requestAnimationFrame(tick);
+ });
+ await click('parkdemo');
+ await p.getByText('Return to Park',{exact:true}).first().waitFor();
+ await p.getByText(/Lever moved/).first().waitFor();
+ console.log('Demo sample',await p.evaluate(()=>{
+   const t=window.sampleTimes;
+   return {frames:t.length,elapsedMs:Math.round(t.at(-1)-t[0]),fps:Math.round(1000*(t.length-1)/(t.at(-1)-t[0]))};
+ }));
+ await shot('released');
+ await click('brake');
+ await click('housing');
+ await click('splitstudy');
+ await p.waitForTimeout(2050);
+ await shot('exploded');
+ await click('splitstudy');
+ await p.waitForTimeout(2050);
+ await p.locator('[data-act="shifter"]').first().click();
+ await btn('focus').click();
+ await p.locator('#ws-info [data-act="path"][data-value="lockCam"]').first().click();
+ await btn('isolate').click();
+ await frame();
+ const offline=await b.newPage({viewport:{width:1280,height:900}});
+ offline.setDefaultTimeout(18000);
+ offline.on('pageerror',e=>errors.push(e.message));
+ await offline.goto(url);
+ await offline.evaluate(async()=>{await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready});
+ await offline.context().setOffline(true);
+ await offline.reload();
+ await offline.locator('#ws-info [data-act="brake"]').first().waitFor();
+ console.log('Offline shifter loaded');
+ assert.deepEqual(errors,[]);
+ const buf=fs.readFileSync('assets/models/sorento-shifter.glb');
+ const gltf=JSON.parse(buf.subarray(20,20+buf.readUInt32LE(12)).toString());
+ const primitives=gltf.meshes.flatMap(m=>m.primitives);
+ console.log({bytes:buf.length,primitives:primitives.length,triangles:primitives.reduce((s,m)=>s+gltf.accessors[m.indices].count/3,0),materials:gltf.materials.length});
+ console.log(await p.evaluate(()=>performance.getEntriesByType('resource').filter(e=>e.name.includes('shifter.glb')).map(e=>({ms:e.duration,bytes:e.decodedBodySize}))));
+ }finally{await b.close()}
+}
+server.listen(0,'127.0.0.1',()=>run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close()));

@@ -685,7 +685,7 @@
           'Secure against movement. Removal steps 1–5 cover the knob, console, sports mode connector and cable retention before the four bolts in step 6. Use the complete service procedure.',.011);
         items.get(id).mates=['selectorBase','body'];
       }
-      detail('selectorRod','Gear shift lever',[0,-.018,0],[0,.137,0],'Transfers knob movement to the pivot. No gate travel is simulated.');
+      detail('selectorRod','Gear shift lever',[0,-.018,0],[0,.137,0],'Transfers knob movement to the pivot. The Park-lock demo illustrates release without specifying actual gate travel.');
       cyl('selectorRod',chrome,[0,.11,0],.009,.218);
       cyl('selectorRod',steel,zero,.025,.057,'x');
       cyl('selectorRod',black,[0,.044,0],.017,.06);
