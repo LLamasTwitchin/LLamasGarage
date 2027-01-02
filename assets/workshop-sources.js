@@ -964,15 +964,15 @@
       "accessed": "2026-12-28"
     },
     "span": {
-      "title": "KBB · 2011 Kia Sorento",
-      "section": "Dimensions, Weights & Capacities · Wheel Base",
-      "scope": "2011 Sorento XM. All four columns include this span. The FWD reference excludes SX body dimensions.",
-      "grade": "C",
+      "title": "Kia Motors America · 2011 Sorento US owner’s manual (hosted copy)",
+      "section": "8-2 · Dimensions · I010000AAM-EU",
+      "scope": "2011 Sorento XM. US model dimensions. No wheel-specific split.",
+      "grade": "B",
       "date": "Unknown",
       "revision": "Unknown",
-      "accessed": "2026-12-29",
+      "accessed": "2027-01-02",
       "status": "Published model reference only. Installed equipment unconfirmed.",
-      "url": "https://www.kbb.com/kia/sorento/2011/specs/",
+      "url": "https://cdn.dealereprocess.org/cdn/servicemanuals/kia/2011-sorento.pdf#page=386",
       "claims": [
         {
           "kind": "dimension",
@@ -984,11 +984,11 @@
           "binds": true,
           "authenticates": false,
           "verified": false,
-          "value": 106.3,
-          "unit": "in",
+          "value": 2700,
+          "unit": "mm",
           "to": "Rear axle centerline",
           "numericalToleranceIn": 0.05,
-          "description": "Common to the FWD and AWD columns. Overall length varies by trim. No axle or brake option follows from this span.",
+          "description": "Metric wheelbase with a rounded 106.3 in companion value. This span does not establish axle or brake options.",
           "from": "Front axle centerline",
           "requires": "XM"
         }

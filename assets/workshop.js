@@ -315,7 +315,12 @@
     const check=drive?'<section data-shaft-test><h4>Test the midpoint</h4><p>Use straight center distances from the same setup. A–D is the direct end-to-end span. B–C is excluded. The optional error bound applies to each reading and is not a factory tolerance.</p>'+
       '<label><span>Max error</span><input type="number" min="0" step="any" autocomplete="off" aria-label="Maximum error per reading in mm" placeholder="± mm" data-bound value="'+esc(readings.get(cfg.id+'/shaft/error')||'')+'"><span>± mm</span></label>'+
       '<p role="status"></p></section>':'';
-    const reference=!drive&&!rotor&&cfg.id==='mazda-b4000-1994'?
+    const reference=!drive&&!rotor&&cfg.id==='kia-sorento-2011'?
+      '<div class="ws-source"><a target="_blank" rel="noopener noreferrer" href="https://cdn.dealereprocess.org/cdn/servicemanuals/kia/2011-sorento.pdf#page=386">2011 Sorento US manual · 8-2 and 8-3 ↗</a>'+
+      '<p>Kia lists 1618 mm front track, 1621 mm rear track and a 2700 mm wheelbase. The model uses the metric values. Kia rounds inches to one decimal.</p>'+
+      '<a target="_blank" rel="noopener noreferrer" href="https://www.auto-brochures.com/makes/Kia/Sorento/Kia_US%20Sorento_2011-2.pdf#page=21">US brochure · Wheels by trim, pp. 21–22 ↗</a>'+
+      '<p>The model shows the LX example (P235/65R17 on 7.0J×17). The EX example uses P235/60R18 on 7.0J×18. Kia gives one track pair without a wheel-size breakdown. Check the vehicle label and fitted wheels before comparing.</p></div>':
+      !drive&&!rotor&&cfg.id==='mazda-b4000-1994'?
       '<div class="ws-source"><a target="_blank" rel="noopener noreferrer" href="https://importarchive.com/brochures/mazda/mazdatruck1994_02/mazdatruck1994_02_022.jpg">1994 Mazda Truck · Dimensions table ↗</a>'+
       '<p>Use Cab Plus 4x2. The 114 in Long Bed wheelbase is a different body.</p>'+
       '<a target="_blank" rel="noopener noreferrer" href="https://www.autodetective.com/directory/1994/mazda/b-series/trim/b4000-le-cab-plus-2wd/">1994 B4000 LE Cab Plus 2WD · AutoDetective ↗</a>'+

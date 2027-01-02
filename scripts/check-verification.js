@@ -126,7 +126,7 @@ for(const [id,p] of Object.entries(profiles)){
     ford:{recorded:126,unit:'in',grade:'A',dimensions:1},
     mazda:{recorded:125,unit:'in',grade:'C',dimensions:1},
     jeep:{recorded:105.9,unit:'in',grade:'C',dimensions:7},
-    kia:{recorded:106.3,unit:'in',grade:'C',dimensions:7},
+    kia:{recorded:2700,unit:'mm',grade:'B',dimensions:7},
     chevy:{recorded:112.5,unit:'in',grade:'C',dimensions:7},
     dodge:{recorded:3078,unit:'mm',grade:'A',dimensions:8}
   };

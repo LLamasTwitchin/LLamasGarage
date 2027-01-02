@@ -9,7 +9,7 @@
   const wjIn={length:181.7,width:72.3,height:69.4,wheelbase:105.9,frontOverhang:32.1,rearOverhang:43.7,trackFront:59.5,trackRear:59.5,groundClearance:9.1,tire:[235,75,16]};
   const b4In={length:202.7,width:69.4,height:64.0,wheelbase:125,frontOverhang:32.9,rearOverhang:44.8,trackFront:56.7,trackRear:57.3,groundClearance:6.7,tire:[225,70,14],bedFloor:71.8,bedFloorIn:25.8,bedSide:16.4};
   const eqIn={length:187.8,width:72.5,height:66.3,wheelbase:112.5,frontOverhang:37.65,rearOverhang:37.65,trackFront:62.9,trackRear:62.1,groundClearance:6.9,tire:[225,65,17]};
-  const soIn={length:183.9,width:74.2,height:67.3,wheelbase:106.3,frontOverhang:36.96,rearOverhang:40.64,trackFront:63.7,trackRear:63.8,groundClearance:7.5,tire:[235,65,17]};
+  const soIn={length:183.9,width:74.2,height:67.3,wheelbase:2700/25.4,frontOverhang:36.96,rearOverhang:183.9-36.96-2700/25.4,trackFront:1618/25.4,trackRear:1621/25.4,groundClearance:7.5,tire:[235,65,17]};
   const sorentoLimit='StartMyCar engine-bay table for the 2011 Sorento (XM), which cites the 2011 owner manual. Retrieved 13 December 2026. Not a photo of this cover. The cover label wins. The separate interior 4WD entry uses the owner-supplied layout and Kia SD452-1.';
   function bayFuse(n,amp,name,extra){
     return Object.assign({n:n,amp:amp,name:name,group:'Powertrain',cavity:String(n),panel:'Engine compartment',limit:sorentoLimit},extra||{});
@@ -495,7 +495,7 @@
         kind:'three-webgl-procedural',
         bodyStyle:'crossover',
         mark:'KS',
-        geometry:'Dimension-matched 2011 Sorento shell for the 183.9 x 74.2 x 67.3 in row. Wheelbase 106.3 in. Track 63.7 / 63.8 in. Overhangs 36.96 / 40.64 in keep that wheelbase and close the US length; a 184.4 in export row lists 37.2 / 40.9. Rocker uses the 7.5 in ground clearance on the Edmunds and KBB rows for this length and height. Tire P235/65R17 is the base size, not confirmed for this Sorento. SX length and height differ. The section is the 2011 XM face: cowl behind the front arch, flat roof, raked hatch, tiger-nose grille, swept lamps. Not factory CAD, not the Equinox mesh, and not the Grand Caravan mesh.',
+        geometry:'Dimension-matched 2011 Sorento shell for the 183.9 x 74.2 x 67.3 in row. Wheelbase 106.3 in. Track 63.7 / 63.8 in. Estimated overhangs round to 36.96 / 40.64 in. a 184.4 in export row lists 37.2 / 40.9. Rocker uses the 7.5 in ground clearance on the Edmunds and KBB rows for this length and height. P235/65R17 is the LX example, not confirmed for this Sorento. SX length and height differ. The section is the 2011 XM face: cowl behind the front arch, flat roof, raked hatch, tiger-nose grille, swept lamps. Not factory CAD, not the Equinox mesh, and not the Grand Caravan mesh.',
         bodyIn:soIn,
         ...lay(soIn),
         palette:{body:'#5e6a72',wheel:'#858e8b',interior:'#30383a'},
@@ -737,7 +737,7 @@
             '10V599, Kia SC087. Rear brake calipers. Certain 2011 Sorento vehicles built 14 September 2010 through 4 October 2010.',
             '11E041. Curt aftermarket tow-harness converter, not a Kia production campaign. Only if that Curt harness was installed.'
           ]},
-          {h:'Published exterior',p:['Kelley Blue Book lists 183.9 inches long, 74.2 inches wide, and 67.3 inches high for three trims, and 183.5 by 74.2 by 68.3 for the SX. Wheelbase is 106.3 inches on all four rows. Fuel is 18 gallons. The width column is also labeled width with mirrors at 74.2. Edmunds lists 74.2 as width without mirrors on those trims. The model uses 183.9, 74.2, and 67.3. Track is 63.7 front and 63.8 rear from the same spec family, not from the KBB row. A 184.4 inch export row lists overhangs 37.2 / 40.9. This shell keeps the 106.3 inch wheelbase and shortens those overhangs to 36.96 / 40.64 so they close on 183.9. Tire P235/65R17 is the base size. The rocker is the 7.5 inch ground clearance Edmunds and Kelley Blue Book list on this 183.9 by 67.3 row. Paint is unknown. The gray is a teaching color.'],items:[]},
+          {h:'Published exterior',p:['Kelley Blue Book lists 183.9 inches long, 74.2 inches wide, and 67.3 inches high for three trims, and 183.5 by 74.2 by 68.3 for the SX. Wheelbase is 106.3 inches on all four rows. Fuel is 18 gallons. The width column is also labeled width with mirrors at 74.2. Edmunds lists 74.2 as width without mirrors on those trims. The model uses 183.9, 74.2, and 67.3. The US manual (8-2) gives 1618 mm front track, 1621 mm rear track and a 2700 mm wheelbase. A 184.4 inch export row lists overhangs 37.2 / 40.9. This shell keeps the 106.3 inch wheelbase and shortens those overhangs to 36.96 / 40.64 so they close on 183.9. P235/65R17 is the LX example. The rocker is the 7.5 inch ground clearance Edmunds and Kelley Blue Book list on this 183.9 by 67.3 row. Paint is unknown. The gray is a teaching color.'],items:[]},
           {h:'What this profile does not have',p:['No VIN, local owner-manual PDF or photo of this fuse cover. The Grand Caravan TIPM, walks, and quiz are a different vehicle. A service campaign about a Remy alternator and an ECM update was not in the recall file retrieved 13 December 2026, so it is not used. The cause of the shift lock issue is still unknown.'],items:[]}
         ],
         links:[

@@ -36,6 +36,14 @@ for(const [id,p] of Object.entries(profiles)){
     v.forEach((mm,i)=>assert(Math.abs(mm-nominal[i]*25.4)<1e-6,id+' wheel center error '+i));
     assert.equal(initial.includes('autodetective.com'),cfg.make==='mazda');
     assert.equal(initial.includes('mazdatruck1994_02_022.jpg'),cfg.make==='mazda');
+    assert.equal(initial.includes('2011-sorento.pdf'),cfg.make==='kia');
+    if(cfg.make==='kia'){
+      assert.deepEqual(Array.from(v,x=>+x.toFixed(4)),[1618,1621,2700,2700]);
+      assert.deepEqual(Array.from(v,x=>+(x/25.4).toFixed(1)),[63.7,63.8,106.3,106.3]);
+      assert.deepEqual(Array.from(spec.tire),[235,65,17]);
+      assert.match(initial,/P235\/65R17 on 7.0J×17.*P235\/60R18 on 7.0J×18/);
+      assert(!card('front-left-rotor').includes('2011-sorento.pdf'));
+    }
     if(cfg.make==='mazda'){
       assert.deepEqual(nominal,[56.7,57.3,125,125]);
       assert(initial.includes('3175.0 mm'));

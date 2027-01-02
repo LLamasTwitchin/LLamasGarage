@@ -83,8 +83,8 @@ async function review(){
     assert.equal(exported.branchIndex.filter(b=>b.caseId==='case-8'&&b.status==='conditional').length,2);
     assert(exported.branchIndex.every(row=>row.vehicle===kia&&!row.verified));
     assert.equal(exported.measurements.length,1);
-    assert.equal(exported.measurements[0].recorded,106.3);
-    assert.equal(exported.measurements[0].unit,'in');
+    assert.equal(exported.measurements[0].recorded,2700);
+    assert.equal(exported.measurements[0].unit,'mm');
     assert.equal(exported.measurements[0].authenticates,false);
     assert.equal(exported.measurements[0].applicable,true);
     assert.equal(exported.counts.verifiedDimensions,0);
