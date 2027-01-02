@@ -307,14 +307,18 @@
     const body=rows.map(([label,value],i)=>{
       const mm=Number(value.toFixed(1)),key=cfg.id+'/'+(drive?'shaft':rotor?p.id:'wheels')+'/'+i;
       const raw=readings.get(key)||'';
-      return '<label><span>'+label+'<b>'+mm.toFixed(1)+' mm</b></span>'+
+      const inches=drive||rotor?'':'<small>'+(value/25.4).toFixed(2)+' in</small>';
+      return '<label><span>'+label+'<b>'+mm.toFixed(1)+' mm</b>'+inches+'</span>'+
         '<input aria-label="'+label+' measured mm" type="number" step="any" min="0" placeholder="mm" autocomplete="off" data-distance="'+esc(key)+'" data-model="'+mm+'" value="'+esc(raw)+'">'+
         '<output aria-live="polite">'+difference(raw,mm)+'</output></label>';
     }).join('');
     const check=drive?'<section data-shaft-test><h4>Test the midpoint</h4><p>Use straight center distances from the same setup. A–D is the direct end-to-end span. B–C is excluded. The optional error bound applies to each reading and is not a factory tolerance.</p>'+
       '<label><span>Max error</span><input type="number" min="0" step="any" autocomplete="off" aria-label="Maximum error per reading in mm" placeholder="± mm" data-bound value="'+esc(readings.get(cfg.id+'/shaft/error')||'')+'"><span>± mm</span></label>'+
       '<p role="status"></p></section>':'';
-    return '<details class="ws-measure"><summary>'+title+'</summary><p>'+note+'</p><small>'+esc(cfg.config)+'</small>'+(study?study.diagram:'')+
+    const reference=!drive&&!rotor&&cfg.id==='mazda-b4000-1994'?
+      '<div class="ws-source"><a target="_blank" rel="noopener noreferrer" href="https://www.autodetective.com/directory/1994/mazda/b-series/trim/b4000-le-cab-plus-2wd/">1994 B4000 LE Cab Plus 2WD · AutoDetective ↗</a>'+
+      '<p>Vehicle Specifications lists a 125 in wheelbase, 56.7 in front track and 57.3 in rear track. These nominal values match the model. Check cab and trim before comparing.</p></div>':'';
+    return '<details class="ws-measure"><summary>'+title+'</summary><p>'+note+'</p><small>'+esc(cfg.config)+'</small>'+(study?study.diagram:'')+reference+
       '<p>Enter measured mm. Difference = measured minus model. Readings stay here until reload.</p>'+
       '<div><b>Model</b><b>Measured</b><b>Diff. mm</b></div>'+body+check+'<button type="button" data-reset-distances>Clear readings</button></details>';
   }

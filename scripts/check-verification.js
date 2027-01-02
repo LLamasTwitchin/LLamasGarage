@@ -114,7 +114,8 @@ for(const [id,p] of Object.entries(profiles)){
     assert.equal(row.applicable,true);
     assert.equal(row.grade,'C');
     assert(Math.abs(row.measured-meshIn)<1e-4,row.measured+' vs mesh '+meshIn);
-    assert(Math.abs(row.difference)<=0.05&&Math.abs(row.difference)>0);
+    assert.equal(row.measured,125);
+    assert.equal(Math.abs(row.difference),0);
     assert.equal(row.numericalTolerance,0.05);
     assert.equal(v.grade('rearAxle','geometry'),'E');
     assert.equal(v.grade('rearAxle','location'),'E');
@@ -164,7 +165,7 @@ for(const [id,p] of Object.entries(profiles)){
   const factor=expect.unit==='mm'?25.4:1;
   const mesh=(model.world.get('rearAxle').z-model.world.get('frontAxle').z)/(0.0254*B.STAGE)*factor;
   assert(Math.abs(spanRow.measured-mesh)<1e-4,cfg.make+' '+spanRow.measured+' vs '+mesh);
-  assert(Math.abs(spanRow.difference)>0&&Math.abs(spanRow.difference)<=spanRow.numericalTolerance);
+  assert.equal(Math.abs(spanRow.difference),0,cfg.make+' wheelbase should match the bound profile');
   assert.equal(m.dimensions,expect.dimensions,cfg.make);
   assert.equal(m.verifiedDimensions,0);
   assert.equal(v.grade('rearAxle','geometry'),'E');

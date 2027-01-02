@@ -162,7 +162,7 @@
     const span=(z('rearAxle')-z('frontAxle'))/(0.0254*bodies.STAGE);
     const aligned=['front','rear'].every(end=>['left','right'].every(side=>
       Math.abs(z(end+'Axle')-z(end+'-'+side+'-wheel'))<1e-6));
-    const round=n=>Math.round(n*10000)/10000;
+    const round=n=>{const v=Math.round(n*10000)/10000;return Object.is(v,-0)?0:v;};
     const measurements=[],rotorChecks=[];
     const rejected=[],confirmed=new Set();
     function reject(ref,claim,reason){
@@ -527,7 +527,7 @@
               ${flat||!row.applicable?'':row.key==='height'?'<button type="button" data-act="wheelbase" data-value="height" aria-pressed="'+(wheelbase==='height')+'">'+(wheelbase==='height'?'Hide height':'Show height on model')+'</button>':'<button type="button" data-act="wheelbase" aria-pressed="'+(wheelbase===true)+'">'+(wheelbase===true?'Hide wheelbase':'Show wheelbase on model')+'</button>'}
               <details><summary>Measurement method · ${esc(row.grade)}</summary>
                 <p>${esc(src.section)}. ${esc(row.note)}</p>
-                <p>${row.key==='height'?'Ground to highest coachwork vertex before disassembly. The numerical allowance covers mesh rounding. Vehicle equipment and clearance remain unknown.':'Assembled model coordinates, checked against all four wheel centers. Numerical tolerance '+row.numericalTolerance+' '+row.unit+' accounts for station rounding. Not a manufacturing tolerance. This span does not grade the rear axle.'}</p>
+                <p>${row.key==='height'?'Ground to highest coachwork vertex before disassembly. The numerical allowance covers mesh rounding. Vehicle equipment and clearance remain unknown.':'Assembled model coordinates, checked against all four wheel centers. Numerical tolerance '+row.numericalTolerance+' '+row.unit+' applies only to model checks. Factory tolerances and axle identity remain unconfirmed.'}</p>
               </details></section>`;
           }).join('')}
           ${rotorTable({rotorChecks},model.items)}

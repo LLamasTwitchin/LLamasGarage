@@ -10,11 +10,11 @@
   const inch=n=>n*0.0254;
   const stage=n=>inch(n)*STAGE;
   const round=n=>Math.round(n*1000)/1000;
-  // Axle stations are rounded independently to 0.001 stage unit. The span helper uses
-  // that same rounding so a recorded wheelbase can be compared with the mesh.
+  // Preserve the profile dimensions through placement. Round only display values.
   function stations(spec){
     const half=stage(spec.length)/2;
-    return {front:round(-half+stage(spec.frontOverhang)),rear:round(-half+stage(spec.frontOverhang)+stage(spec.wheelbase))};
+    const front=-half+stage(spec.frontOverhang);
+    return {front,rear:front+stage(spec.wheelbase)};
   }
   function axleSpanInches(spec){
     if(!spec||![spec.length,spec.frontOverhang,spec.wheelbase].every(Number.isFinite))return null;
@@ -92,7 +92,7 @@
     return {
       proportions:{width:round(inch(spec.width)),length:round(inch(spec.length)),height:round(inch(spec.height))},
       standIn:{nose:round(-half),tail:round(half),width:round(stage(spec.width)/SX)},
-      axles:{front,rear,trackFront:round(track(spec.trackFront)),trackRear:round(track(spec.trackRear))}
+      axles:{front,rear,trackFront:track(spec.trackFront),trackRear:track(spec.trackRear)}
     };
   }
   function closes(spec){

@@ -30,6 +30,16 @@ for(const [id,p] of Object.entries(profiles)){
     assert.equal((initial.match(/data-distance=/g)||[]).length,4);
     assert.equal(initial,card('front-left-wheel'));
     const v=spans().map(r=>r[1]);
+    // Compare wheel centers against the profile inputs, independently of layout().
+    const spec=B.boundBody(p,cfg).model.bodyIn;
+    const nominal=[spec.trackFront,spec.trackRear,spec.wheelbase,spec.wheelbase];
+    v.forEach((mm,i)=>assert(Math.abs(mm-nominal[i]*25.4)<1e-6,id+' wheel center error '+i));
+    assert.equal(initial.includes('autodetective.com'),cfg.make==='mazda');
+    if(cfg.make==='mazda'){
+      assert.deepEqual(nominal,[56.7,57.3,125,125]);
+      assert(initial.includes('3175.0 mm'));
+      assert(initial.includes('125.00 in')&&initial.includes('56.70 in')&&initial.includes('57.30 in'));
+    }
     const a=m.dimensions.axles;
     const target=[2*a.trackFront*B.SX,2*a.trackRear*B.SX,a.rear-a.front,a.rear-a.front];
     v.forEach((mm,i)=>assert(Math.abs(mm-target[i]*1000/B.STAGE)<.001));
