@@ -28,7 +28,7 @@ if(!lab.includes('not a professional certificate'))fail('quiz must say it is not
 if(!lab.includes('not connector pin numbers'))fail('component roles must reject pin numbers');
 if(/\bpin\s*\d+/i.test(lab))fail('component library invented a pin number');
 if(!comms.includes('10051775')||!comms.includes('not a fuse'))fail('manufacturer communication record is missing its limit');
-if(!sw.includes('llamasgarage-v62'))fail('service worker cache is not llamasgarage-v62');
+if(!sw.includes('llamasgarage-v63'))fail('service worker cache is not llamasgarage-v63');
 if(!sw.includes('./assets/vehicle-bodies.js')||!sw.includes('./assets/added-vehicles.js'))fail('vehicle body scripts are not in the offline cache');
 if(!html.includes('assets/vehicle-bodies.js'))fail('vehicle-bodies.js is not linked from index.html');
 if(!html.includes('assets/added-vehicles.js')||!html.includes('id="vehicle-switch"'))fail('vehicle switch is not wired from index.html');

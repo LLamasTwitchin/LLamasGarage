@@ -234,6 +234,59 @@
     const target=cfg.cases.find(row=>row.id===c.next?.[choice]);
     return target?'<button type="button" class="ws-next" data-follow="'+esc(target.id)+'">Related check · '+esc(target.title)+' ›</button>':'';
   }
+  // Snapshot coordinates are captured once, before any explosion or camera change.
+  function centerSpans(world,stage){
+    const [fl,fr,rl,rr]=['front-left','front-right','rear-left','rear-right'].map(k=>world.get(k+'-wheel'));
+    if(![fl,fr,rl,rr].every(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z))||
+       !(stage>0&&isFinite(stage)&&fr.x>fl.x&&rr.x>rl.x&&rl.z>fl.z&&rr.z>fr.z))return [];
+    return [['Front track',fr.x-fl.x],['Rear track',rr.x-rl.x],
+      ['Left wheelbase',rl.z-fl.z],['Right wheelbase',rr.z-fr.z]].map(([k,n])=>[k,n*1000/stage]);
+  }
+  const readings=new Map();
+  function difference(value,mm){
+    const x=Number(value);
+    if(!value||!Number.isFinite(x)||x<=0)return '—';
+    const diff=Math.round((x-mm)*10)/10;
+    return (diff>0?'+':'')+diff.toFixed(1);
+  }
+  function measurementCard(p){
+    const rotor=/^front-(left|right)-rotor$/.test(p.id);
+    if(!rotor&&!['vehicle','rolling','frontAxle','rearAxle'].includes(p.id)&&
+       !/^(front|rear)-(left|right)-(wheel|end)$/.test(p.id))return '';
+    const r=p.renderedRotor;
+    const rows=rotor?(r&&p.rotorDimensions&&p.refs.includes('rotor')?
+      [['Outer diameter',r.diameter],['Disc thickness',r.thickness],['Overall height',r.height],['Center bore',r.bore]]:[]):centerSpans(model.world,VehicleBodies.STAGE);
+    if(!rows.length||rows.some(([,v])=>!Number.isFinite(v)||v<=0))return '';
+    const title=rotor?'Front rotor comparison':'Wheel center comparison';
+    const note=rotor?'Assembled mesh, catalog example only. Fitment and service limits unverified.':'Assembled model. Track is lateral wheel-center spacing. Wheelbase is longitudinal spacing on each side. Installed dimensions unverified.';
+    const body=rows.map(([label,value],i)=>{
+      const mm=Number(value.toFixed(1)),key=cfg.id+'/'+(rotor?p.id:'wheels')+'/'+i;
+      const raw=readings.get(key)||'';
+      return '<label><span>'+label+'<b>'+mm.toFixed(1)+' mm</b></span>'+
+        '<input aria-label="'+label+' measured mm" type="number" step="any" min="0" placeholder="mm" autocomplete="off" data-distance="'+esc(key)+'" data-model="'+mm+'" value="'+esc(raw)+'">'+
+        '<output aria-live="polite">'+difference(raw,mm)+'</output></label>';
+    }).join('');
+    return '<details class="ws-measure"><summary>'+title+'</summary><p>'+note+'</p><small>'+esc(cfg.config)+'</small>'+
+      '<p>Enter measured mm. Difference = measured minus model. Readings stay here until reload.</p>'+
+      '<div><b>Model</b><b>Measured</b><b>Diff. mm</b></div>'+body+'<button type="button" data-reset-distances>Clear readings</button></details>';
+  }
+  function bindMeasurements(panel){
+    const card=panel.querySelector('.ws-measure');
+    if(!card)return;
+    const inputs=card.querySelectorAll('[data-distance]');
+    for(const input of inputs)input.oninput=e=>{
+      e.stopPropagation();
+      const key=input.dataset.distance;
+      if(Number(input.value)>0)readings.set(key,input.value);else readings.delete(key);
+      input.nextElementSibling.textContent=difference(input.value,Number(input.dataset.model));
+    };
+    card.querySelector('[data-reset-distances]').onclick=()=>{
+      for(const input of inputs){
+        readings.delete(input.dataset.distance);
+        input.value='';input.nextElementSibling.textContent='—';
+      }
+    };
+  }
   function inspection(p){
     const links=graph.edges.get(p.id)||[];
     const names=Object.keys(register.records.get(p.id));
@@ -471,7 +524,7 @@
     }else{
       if(aliases[id])html+='<small>Also indexed under '+esc(aliases[id])+'</small>';
       html+='<p>'+esc(p.role)+'</p><div class="ws-inline">'+button('focus','Focus')+button('isolate',state.isolated===id?'Show all':'Isolate')+button('sub','Explode group')+button('hide',state.hidden.has(id)?'Show':'Hide',id)+'</div>';
-      html+=selectorLinks(id,register)+inspection(p);
+      html+=selectorLinks(id,register)+measurementCard(p)+inspection(p);
       html+=catalogCard(id,register);
       if(p.specs.length)for(const k of p.specs){
         html+=specCard(p,k,register);
@@ -491,6 +544,7 @@
     }
     out.innerHTML=html;
     bindSelectorFace(out);
+    bindMeasurements(out);
     for(const b of out.querySelectorAll('[data-hw-pick],[data-hw-path],[data-follow]')){
       b.onclick=()=>{
         const {hwPick,hwPath,follow}=b.dataset;

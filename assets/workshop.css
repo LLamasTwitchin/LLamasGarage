@@ -191,3 +191,10 @@
 #workbench .ws-path-note{font-size:11px}
 #workbench #ws-reading{font-variant-numeric:tabular-nums}
 #workbench .ws-saved button:disabled{opacity:.55;cursor:default}
+
+#workbench .ws-measure{margin:12px 0;border-block:1px solid var(--rule);padding:10px 0;font-variant-numeric:tabular-nums}
+#workbench .ws-measure summary{cursor:pointer;font-weight:700;font-size:14px}
+#workbench .ws-measure>div,#workbench .ws-measure label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,30%) minmax(0,25%);align-items:center;gap:4px;margin:8px 0;font-size:12px;overflow-wrap:anywhere}
+#workbench .ws-measure span b{display:block}
+#workbench .ws-measure input{width:100%;min-width:0;box-sizing:border-box;padding:6px 3px;font-size:13px}
+#workbench .ws-measure output,#workbench .ws-measure>div b:last-child{text-align:right}
